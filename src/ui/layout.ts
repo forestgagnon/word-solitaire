@@ -2,6 +2,8 @@ export const CARD_RATIO = 1.4; // height / width
 export const DOWN_STEP = 0.18; // face-down overlap, in card heights
 export const UP_STEP = 0.28; // face-up overlap, in card heights
 const MIN_SCALE = 0.3; // never squeeze overlap below this share of the normal step
+export const MAX_RATIO = 2; // cards may grow taller than CARD_RATIO when the viewport has room
+const WANT_TABLEAU_CARDS = 6.5; // tableau height to keep, in card heights, before cards stretch
 const MAX_CARD_W = 96;
 const GAP = 6;
 
@@ -33,14 +35,23 @@ export function computeLayout(i: LayoutInput): Layout {
     cardW = Math.min(byRail, byTableau, byWidth, MAX_CARD_W);
     tableauH = i.height;
   } else {
-    const byWidth = (i.width - (i.cols - 1) * GAP) / i.cols;
+    // the top row holds every slot plus the stock and the waste, so it may be wider than the tableau
+    const cols = Math.max(i.cols, i.slots + 2);
+    const byWidth = (i.width - (cols - 1) * GAP) / cols;
     // the top row (one card) plus at least MIN_TABLEAU_CARDS card heights must fit
     const byHeight = (i.height - 2 * GAP) / ((1 + MIN_TABLEAU_CARDS) * CARD_RATIO);
     cardW = Math.min(byWidth, byHeight, MAX_CARD_W);
     tableauH = i.height - cardW * CARD_RATIO - 2 * GAP;
   }
   cardW = Math.max(24, Math.floor(cardW * 100) / 100);
-  return { cardW, cardH: cardW * CARD_RATIO, tableauH: Math.max(0, tableauH) };
+  let ratio = CARD_RATIO;
+  if (!i.landscape) {
+    // height to spare: make the cards taller (the width stays) while the tableau keeps its room
+    const fit = (i.height - 2 * GAP) / (cardW * (1 + WANT_TABLEAU_CARDS));
+    ratio = Math.min(MAX_RATIO, Math.max(CARD_RATIO, fit));
+    tableauH = i.height - cardW * ratio - 2 * GAP;
+  }
+  return { cardW, cardH: cardW * ratio, tableauH: Math.max(0, tableauH) };
 }
 
 export interface ColumnSteps {
@@ -49,12 +60,28 @@ export interface ColumnSteps {
   total: number; // column height in card heights
 }
 
+export const MAX_GROW = 2; // tallest overlap stretch when the viewport has room to spare
+
+/** Height above the last card of a column, in card heights, at the normal overlap. */
+export function columnSpan(down: number, up: number): number {
+  return down * DOWN_STEP + Math.max(0, up - 1) * UP_STEP;
+}
+
+/**
+ * Shared overlap stretch for all columns: 1 when the tallest column already fills the room,
+ * up to MAX_GROW when there is space to spare (cards show more of their face, not more width).
+ */
+export function growFor(maxSpan: number, availUnits: number): number {
+  if (maxSpan <= 0 || !Number.isFinite(availUnits)) return 1;
+  return Math.min(MAX_GROW, Math.max(1, (availUnits - 1) / maxSpan));
+}
+
 /** Overlap steps for a column; squeezed when the normal layout would be taller than `availUnits` card heights. */
-export function columnSteps(down: number, up: number, availUnits: number): ColumnSteps {
-  const span = down * DOWN_STEP + Math.max(0, up - 1) * UP_STEP; // height above the last card
-  let scale = 1;
-  if (span > 0 && span + 1 > availUnits) {
-    scale = Math.min(1, Math.max(MIN_SCALE, (availUnits - 1) / span));
+export function columnSteps(down: number, up: number, availUnits: number, grow = 1): ColumnSteps {
+  const span = columnSpan(down, up);
+  let scale = grow;
+  if (span > 0 && span * grow + 1 > availUnits) {
+    scale = Math.min(grow, Math.max(MIN_SCALE, (availUnits - 1) / span));
   }
   return {
     downStep: DOWN_STEP * scale,
@@ -68,7 +95,34 @@ export function longestToken(text: string): number {
   return text.split(/\s+/).reduce((m, t) => Math.max(m, t.length), 0);
 }
 
+const NARROW = new Set('iljtfrI.,\'1');
+const WIDE = new Set('mwMW');
+
+/** Rough width in em of the widest unbreakable piece of a text (narrow letters count less, m and w more). */
+export function textEm(text: string): number {
+  let widest = 0;
+  for (const token of text.split(/\s+/)) {
+    let w = 0;
+    for (const ch of token) {
+      if (WIDE.has(ch)) w += 0.92;
+      else if (NARROW.has(ch)) w += 0.36;
+      else if (ch !== ch.toLowerCase()) w += 0.7; // capitals
+      else w += 0.6;
+    }
+    widest = Math.max(widest, w);
+  }
+  return Math.max(2.4, widest);
+}
+
 /** Font size in px for a word that must fit on one line inside a card of the given width (mirrors the CSS). */
-export function wordFontSize(cardW: number, token: number): number {
-  return Math.min(cardW * 0.22, (cardW - 8) / (Math.max(4, token) * 0.58));
+export function wordFontSize(cardW: number, em: number): number {
+  return Math.min(cardW * 0.22, (cardW - 8) / Math.max(2.4, em));
+}
+
+export const CAT_MIN_FONT = 7;
+const CAT_BOLD = 1.08; // category names are bolder than words
+
+/** Font size in px for a category name inside a card of the given width (mirrors the CSS). */
+export function catNameFontSize(cardW: number, em: number): number {
+  return Math.max(CAT_MIN_FONT, Math.min(cardW * 0.18, (cardW - 9) / (Math.max(2.4, em) * CAT_BOLD)));
 }

@@ -59,6 +59,15 @@ describe('storage', () => {
     expect(loadSettings(s).packs).toEqual(DEFAULT_SETTINGS.packs);
   });
 
+  it('seenIntro defaults to false and validates its type', () => {
+    const s = fake();
+    expect(loadSettings(s).seenIntro).toBe(false);
+    s.m.set(SETTINGS_KEY, JSON.stringify({ seenIntro: true }));
+    expect(loadSettings(s).seenIntro).toBe(true);
+    s.m.set(SETTINGS_KEY, JSON.stringify({ seenIntro: 1 }));
+    expect(loadSettings(s).seenIntro).toBe(false);
+  });
+
   it('returns null / defaults for corrupt data', () => {
     const s = fake();
     s.m.set(GAME_KEY, '{not json');

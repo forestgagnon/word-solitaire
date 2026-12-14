@@ -30,14 +30,14 @@ export function StockWaste({ game, selected, shake, hintStock, hintWaste, draggi
         {fan.map((id, i) => {
           const card = game.cards[id]!;
           const top = i === fan.length - 1;
-          const offset = (fan.length - 1 - i) * 0.22;
+          const offset = (fan.length - 1 - i) * 0.16;
           const style = { left: `calc(var(--card-w) * -${offset.toFixed(2)})` };
           return top ? (
             <CardView
               key={id}
               game={game}
               card={card}
-              label={`${card.text}, ${game.categories[card.categoryId]?.name ?? ''}, waste`}
+              label={card.kind === 'category' ? `${card.text}, category, waste` : `${card.text}, waste`}
               selected={selected}
               shake={shake}
               hint={hintWaste}
@@ -50,7 +50,7 @@ export function StockWaste({ game, selected, shake, hintStock, hintWaste, draggi
             <div key={id} class="card fanned" style={style} aria-hidden="true" />
           );
         })}
-        {fan.length === 0 && <div class="card placeholder-card" aria-hidden="true" />}
+        {fan.length === 0 && <div class="waste-empty" aria-hidden="true" />}
       </div>
     </div>
   );

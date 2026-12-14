@@ -11,16 +11,17 @@ export interface ColumnViewProps {
   shake: boolean;
   hintFrom?: number | null; // cardIndex of the hinted run's base
   hintTo?: boolean;
+  grow?: number; // shared overlap stretch when the viewport is taller than needed
   availUnits: number; // tableau height in card heights; long columns compress to fit
   dragFrom: number | null; // cardIndex of the run being dragged, or null
   onDown(index: number, cardIndex: number, e: PointerEvent): void;
   onTap(t: Tap): void;
 }
 
-export function ColumnView({ game, index, selectedFrom, highlight, shake, hintFrom = null, hintTo = false, availUnits, dragFrom, onDown, onTap }: ColumnViewProps) {
+export function ColumnView({ game, index, selectedFrom, highlight, shake, hintFrom = null, hintTo = false, availUnits, grow = 1, dragFrom, onDown, onTap }: ColumnViewProps) {
   const col = game.columns[index]!;
   const empty = col.down.length === 0 && col.up.length === 0;
-  const { downStep, upStep, total } = columnSteps(col.down.length, col.up.length, availUnits);
+  const { downStep, upStep, total } = columnSteps(col.down.length, col.up.length, availUnits, grow);
   const label = `column ${index + 1}`;
   return (
     <div
@@ -48,7 +49,7 @@ export function ColumnView({ game, index, selectedFrom, highlight, shake, hintFr
             key={id}
             game={game}
             card={card}
-            label={`${card.text}, ${game.categories[card.categoryId]?.name ?? ''}, ${label}`}
+            label={card.kind === 'category' ? `${card.text}, category, ${label}` : `${card.text}, ${label}`}
             selected={sel}
             hint={hintFrom !== null && i >= hintFrom}
             dragging={dragFrom !== null && i >= dragFrom}

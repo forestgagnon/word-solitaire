@@ -1,9 +1,5 @@
 import type { Card, GameState } from '../game';
-import { longestToken } from '../ui/layout';
-
-export function catIndex(game: GameState, card: Card): number {
-  return Math.max(0, game.categoryOrder.indexOf(card.categoryId));
-}
+import { textEm } from '../ui/layout';
 
 export interface CardViewProps {
   game: GameState;
@@ -14,12 +10,13 @@ export interface CardViewProps {
   hint?: boolean;
   dragging?: boolean; // original of a card being dragged: dimmed
   floating?: boolean; // clone shown in the drag layer
+  decorative?: boolean; // picture only: hidden from assistive tech and not focusable
   style?: Record<string, string | number>;
   onClick?: (e: MouseEvent) => void;
   onPointerDown?: (e: PointerEvent) => void;
 }
 
-export function CardView({ game, card, label, selected, shake, hint, dragging, floating, style, onClick, onPointerDown }: CardViewProps) {
+export function CardView({ game, card, label, selected, shake, hint, dragging, floating, decorative, style, onClick, onPointerDown }: CardViewProps) {
   const total = game.categories[card.categoryId]?.wordCount ?? 0;
   const cls =
     `card ${card.kind}` + (selected ? ' selected' : '') + (shake ? ' shake' : '') + (hint ? ' hint' : '') +
@@ -29,10 +26,10 @@ export function CardView({ game, card, label, selected, shake, hint, dragging, f
       type="button"
       class={cls}
       aria-label={label}
-      data-card={floating ? undefined : card.id}
-      aria-hidden={floating ? true : undefined}
-      tabIndex={floating ? -1 : undefined}
-      style={{ '--cat': `var(--cat-${catIndex(game, card) % 8})`, '--len': Math.max(4, longestToken(card.text)), ...style }}
+      data-card={floating || decorative ? undefined : card.id}
+      aria-hidden={floating || decorative ? true : undefined}
+      tabIndex={floating || decorative ? -1 : undefined}
+      style={{ '--em': textEm(card.text).toFixed(2), ...style }}
       onClick={onClick}
       onPointerDown={onPointerDown}
     >

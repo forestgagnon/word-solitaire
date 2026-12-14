@@ -10,6 +10,7 @@ export interface Settings {
   theme: Theme;
   packs: string[];
   haptics: boolean; // vibration feedback, off by default
+  seenIntro: boolean; // the first-run "How to play" overlay has been shown
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -19,6 +20,7 @@ export const DEFAULT_SETTINGS: Settings = {
   theme: 'system',
   packs: ['everyday', 'trivia'],
   haptics: false,
+  seenIntro: false,
 };
 
 export function configFor(s: Settings): DealConfig {

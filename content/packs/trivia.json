@@ -71,7 +71,7 @@
     },
     {
       "id": "constellations",
-      "name": "Constellations",
+      "name": "Star groups",
       "words": [
         "Orion",
         "Cassiopeia",
@@ -588,7 +588,7 @@
     },
     {
       "id": "scientists",
-      "name": "Scientists and mathematicians",
+      "name": "Scientists",
       "words": [
         "Einstein",
         "Galileo",

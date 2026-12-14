@@ -22,13 +22,55 @@ describe('App', () => {
     expect(screen.getByRole('button', { name: 'Undo' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Settings' })).toBeTruthy();
     expect(container.querySelectorAll('.column').length).toBeGreaterThanOrEqual(4);
-    expect(container.querySelectorAll('.waste .card').length).toBe(1); // placeholder only
-    expect(container.querySelector('.waste .placeholder-card')).toBeTruthy();
+    expect(container.querySelectorAll('.waste .card').length).toBe(0); // empty outline only
+    expect(container.querySelector('.waste .waste-empty')).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: /^Stock, \d+ cards$/ }));
-    expect(container.querySelector('.waste .placeholder-card')).toBeNull();
+    expect(container.querySelector('.waste .waste-empty')).toBeNull();
     expect(container.querySelector('.waste .card.word, .waste .card.category')).toBeTruthy();
     expect((screen.getByRole('button', { name: 'Undo' }) as HTMLButtonElement).disabled).toBe(false);
+  });
+
+  it('shows the how-to-play overlay once and remembers it', () => {
+    const storage = fakeStorage();
+    render(<App storage={storage} />);
+    expect(screen.getByRole('dialog', { name: 'How to play' })).toBeTruthy();
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(screen.queryByRole('dialog')).toBeNull();
+    cleanup();
+    render(<App storage={storage} />);
+    expect(screen.queryByRole('dialog')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Settings' }));
+    fireEvent.click(screen.getByRole('button', { name: 'How to play' }));
+    expect(screen.getByRole('dialog', { name: 'How to play' })).toBeTruthy();
+  });
+
+  it('no card or slot carries a per-category colour', () => {
+    const storage = fakeStorage();
+    storage.setItem('ws:v1:settings', JSON.stringify({ seenIntro: true }));
+    const { container } = render(<App storage={storage} />);
+    fireEvent.click(screen.getByRole('button', { name: /^Stock, \d+ cards$/ }));
+    const els = container.querySelectorAll('.card, .slot');
+    expect(els.length).toBeGreaterThan(5);
+    for (const el of Array.from(els)) {
+      const style = el.getAttribute('style') ?? '';
+      expect(style).not.toMatch(/--cat|color|background|border/i);
+    }
+    expect(container.querySelector('.colour-hints')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Settings' }));
+    expect(screen.queryByRole('checkbox', { name: /colour/i })).toBeNull();
+  });
+
+  it('asks before replacing a game in progress', () => {
+    const storage = fakeStorage();
+    storage.setItem('ws:v1:settings', JSON.stringify({ seenIntro: true }));
+    render(<App storage={storage} />);
+    fireEvent.click(screen.getByRole('button', { name: /^Stock, \d+ cards$/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'New' }));
+    fireEvent.click(screen.getByRole('button', { name: /^New game · Medium$/ }));
+    expect(screen.getByRole('dialog', { name: 'Start a new game?' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
   });
 
   it('opens settings and shows the move counter in counted mode', () => {

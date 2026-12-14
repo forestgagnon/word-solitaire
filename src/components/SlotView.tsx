@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { GameState } from '../game';
 import { prefersReducedMotion } from '../ui/flip';
+import { textEm } from '../ui/layout';
 
 export const GATHER_MS = 300;
 export const CHECK_MS = 600;
@@ -16,7 +17,6 @@ export interface SlotViewProps {
 
 interface Finished {
   name: string;
-  ci: number;
   count: number;
 }
 
@@ -32,7 +32,7 @@ export function SlotView({ game, index, highlight, hintTo, onDown, onTap }: Slot
     if (was === null || slot.categoryId !== null || !game.completed.includes(was)) return;
     if (prefersReducedMotion()) return;
     const cat = game.categories[was]!;
-    setDone({ name: cat.name, ci: Math.max(0, game.categoryOrder.indexOf(was)) % 8, count: cat.wordCount });
+    setDone({ name: cat.name, count: cat.wordCount });
     setPhase('gather');
     const t1 = setTimeout(() => setPhase('check'), GATHER_MS);
     const t2 = setTimeout(() => setPhase(null), GATHER_MS + CHECK_MS);
@@ -51,7 +51,7 @@ export function SlotView({ game, index, highlight, hintTo, onDown, onTap }: Slot
           type="button"
           class={`${cls} open finishing ${phase}`}
           data-pile={pile}
-          style={{ '--cat': `var(--cat-${done.ci})` }}
+          style={{ '--em': textEm(done.name).toFixed(2) }}
           aria-label={`Slot ${index + 1}, ${done.name} complete`}
           onClick={onTap}
         >
@@ -77,13 +77,12 @@ export function SlotView({ game, index, highlight, hintTo, onDown, onTap }: Slot
   }
   const cat = game.categories[slot.categoryId]!;
   const last = slot.words.length > 0 ? game.cards[slot.words[slot.words.length - 1]!]?.text : '';
-  const ci = Math.max(0, game.categoryOrder.indexOf(cat.id)) % 8;
   return (
     <button
       type="button"
       class={cls + ' open'}
       data-pile={pile}
-      style={{ '--cat': `var(--cat-${ci})` }}
+      style={{ '--em': textEm(cat.name).toFixed(2) }}
       aria-label={`Slot ${index + 1}, ${cat.name}, ${slot.words.length} of ${cat.wordCount}`}
       onPointerDown={onDown}
       onClick={onTap}

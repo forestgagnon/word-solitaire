@@ -6,7 +6,7 @@ import { useBoardLayout } from '../app/useLayout';
 import type { Tap, UiState } from '../ui/controller';
 import { samePile, type Pick } from '../ui/destinations';
 import type { Point } from '../ui/drag';
-import { CARD_RATIO } from '../ui/layout';
+import { CARD_RATIO, columnSpan, growFor } from '../ui/layout';
 import { CardView } from './CardView';
 import { ColumnView } from './ColumnView';
 import { Popover, type PopoverInfo } from './Popover';
@@ -57,9 +57,12 @@ export function Board({ game, ui, dealing, celebrate, onTap, onDrop }: BoardProp
   const style: Record<string, string | number> = { '--cols': cols };
   if (layout) {
     style['--card-w'] = `${layout.cardW}px`;
+    style['--card-h'] = `${layout.cardH}px`;
     style['--avail-h'] = `${layout.tableauH}px`;
   }
   const availUnits = layout ? layout.tableauH / layout.cardH : 99;
+  const maxSpan = game.columns.reduce((m, c) => Math.max(m, columnSpan(c.down.length, c.up.length)), 0);
+  const grow = layout ? growFor(maxSpan, availUnits) : 1;
 
   return (
     <div
@@ -118,6 +121,7 @@ export function Board({ game, ui, dealing, celebrate, onTap, onDrop }: BoardProp
               selectedFrom={selectedFrom}
               dragFrom={dragCol}
               availUnits={availUnits}
+              grow={grow}
               highlight={hl({ pile: 'column', index: i })}
               shake={shaking({ pile: 'column', index: i })}
               hintFrom={hintFrom}
@@ -155,7 +159,7 @@ export function Board({ game, ui, dealing, celebrate, onTap, onDrop }: BoardProp
                   left: `${drag.x + c.dx}px`,
                   top: `${drag.y + c.dy}px`,
                   width: `${drag.w}px`,
-                  height: `${drag.w * CARD_RATIO}px`,
+                  height: `${drag.w * (layout ? layout.cardH / layout.cardW : CARD_RATIO)}px`,
                   transition: drag.returning ? 'left 150ms ease-out, top 150ms ease-out' : 'none',
                   pointerEvents: 'none',
                 }}
