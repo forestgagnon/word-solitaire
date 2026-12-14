@@ -36,8 +36,7 @@
       ],
       "excludeWith": [
         "metals",
-        "planets",
-        "roman-gods"
+        "planets"
       ]
     },
     {
@@ -65,7 +64,6 @@
       "excludeWith": [
         "constellations",
         "elements",
-        "roman-gods",
         "sky"
       ]
     },
@@ -99,9 +97,7 @@
         "space"
       ],
       "excludeWith": [
-        "greek-gods",
         "planets",
-        "roman-gods",
         "sky"
       ]
     },
@@ -402,214 +398,137 @@
       ]
     },
     {
-      "id": "greek-gods",
-      "name": "Greek gods",
+      "id": "plant-parts",
+      "name": "Parts of a plant",
       "words": [
-        "Zeus",
-        "Hera",
-        "Poseidon",
-        "Athena",
-        "Apollo",
-        "Artemis",
-        "Ares",
-        "Aphrodite",
-        "Hermes",
-        "Demeter",
-        "Hephaestus",
-        "Dionysus",
-        "Hades",
-        "Hestia",
-        "Persephone",
-        "Pan",
-        "Eros",
-        "Helios",
-        "Selene",
-        "Gaia"
+        "petal",
+        "stem",
+        "root",
+        "leaf",
+        "pistil",
+        "stamen",
+        "sepal",
+        "pollen",
+        "anther",
+        "stigma",
+        "bud",
+        "thorn",
+        "bulb",
+        "seed",
+        "node",
+        "tendril"
       ],
       "tags": [
         "trivia",
-        "mythology"
+        "science",
+        "nature"
+      ]
+    },
+    {
+      "id": "computer-parts",
+      "name": "Computer parts",
+      "words": [
+        "keyboard",
+        "monitor",
+        "processor",
+        "motherboard",
+        "hard drive",
+        "webcam",
+        "router",
+        "modem",
+        "trackpad",
+        "chip",
+        "cable",
+        "touchscreen",
+        "USB stick",
+        "memory card",
+        "heat sink"
+      ],
+      "tags": [
+        "trivia",
+        "science"
       ],
       "excludeWith": [
-        "constellations",
-        "roman-gods"
+        "office-items"
       ]
     },
     {
-      "id": "roman-gods",
-      "name": "Roman gods",
+      "id": "machine-parts",
+      "name": "Machine parts",
       "words": [
-        "Jupiter",
-        "Juno",
-        "Neptune",
-        "Minerva",
-        "Mars",
-        "Venus",
-        "Mercury",
-        "Vulcan",
-        "Ceres",
-        "Diana",
-        "Bacchus",
-        "Vesta",
-        "Pluto",
-        "Saturn",
-        "Cupid",
-        "Janus",
-        "Flora",
-        "Fortuna",
-        "Faunus",
-        "Terra"
+        "gear",
+        "lever",
+        "pulley",
+        "axle",
+        "spring",
+        "bolt",
+        "washer",
+        "piston",
+        "valve",
+        "cog",
+        "crank",
+        "hinge",
+        "bearing",
+        "sprocket",
+        "ratchet",
+        "flywheel"
       ],
       "tags": [
         "trivia",
-        "mythology"
+        "science"
       ],
       "excludeWith": [
-        "constellations",
-        "elements",
-        "greek-gods",
-        "planets"
+        "car-parts",
+        "tools"
       ]
     },
     {
-      "id": "norse-gods",
-      "name": "Norse gods",
+      "id": "rocks-minerals",
+      "name": "Rocks and minerals",
       "words": [
-        "Odin",
-        "Thor",
-        "Loki",
-        "Freya",
-        "Frigg",
-        "Baldur",
-        "Tyr",
-        "Heimdall",
-        "Njord",
-        "Freyr",
-        "Sif",
-        "Idun",
-        "Bragi",
-        "Vidar",
-        "Vali",
-        "Forseti"
+        "granite",
+        "basalt",
+        "marble",
+        "quartz",
+        "obsidian",
+        "limestone",
+        "sandstone",
+        "slate",
+        "shale",
+        "pumice",
+        "feldspar",
+        "mica",
+        "talc",
+        "gypsum",
+        "pyrite",
+        "galena",
+        "flint"
       ],
       "tags": [
         "trivia",
-        "mythology"
+        "science",
+        "nature"
       ]
     },
     {
-      "id": "art-movements",
-      "name": "Art movements",
+      "id": "lab-equipment",
+      "name": "Lab equipment",
       "words": [
-        "Cubism",
-        "Realism",
-        "Baroque",
-        "Rococo",
-        "Dadaism",
-        "Fauvism",
-        "Futurism",
-        "Surrealism",
-        "Romanticism",
-        "Pop Art",
-        "Art Nouveau",
-        "Art Deco",
-        "Bauhaus",
-        "Minimalism",
-        "Gothic",
-        "Renaissance",
-        "Pointillism",
-        "Mannerism",
-        "Symbolism"
-      ],
-      "tags": [
-        "trivia",
-        "arts"
-      ]
-    },
-    {
-      "id": "painters",
-      "name": "Painters",
-      "words": [
-        "Rembrandt",
-        "Monet",
-        "Picasso",
-        "Van Gogh",
-        "Raphael",
-        "Vermeer",
-        "Renoir",
-        "Cezanne",
-        "Degas",
-        "Manet",
-        "Goya",
-        "Matisse",
-        "Turner",
-        "Constable",
-        "Rubens",
-        "Titian",
-        "Botticelli",
-        "Klimt",
-        "Gauguin",
-        "Seurat"
-      ],
-      "tags": [
-        "trivia",
-        "arts"
-      ]
-    },
-    {
-      "id": "composers",
-      "name": "Classical composers",
-      "words": [
-        "Bach",
-        "Mozart",
-        "Beethoven",
-        "Haydn",
-        "Handel",
-        "Brahms",
-        "Chopin",
-        "Liszt",
-        "Schubert",
-        "Vivaldi",
-        "Verdi",
-        "Wagner",
-        "Tchaikovsky",
-        "Debussy",
-        "Mahler",
-        "Dvorak",
-        "Grieg",
-        "Ravel",
-        "Schumann",
-        "Rossini"
-      ],
-      "tags": [
-        "trivia",
-        "arts"
-      ]
-    },
-    {
-      "id": "scientists",
-      "name": "Scientists",
-      "words": [
-        "Einstein",
-        "Galileo",
-        "Darwin",
-        "Curie",
-        "Pasteur",
-        "Faraday",
-        "Kepler",
-        "Copernicus",
-        "Archimedes",
-        "Euclid",
-        "Pythagoras",
-        "Edison",
-        "Mendel",
-        "Halley",
-        "Linnaeus",
-        "Lavoisier",
-        "Fermi",
-        "Hooke",
-        "Brahe",
-        "Lister"
+        "beaker",
+        "flask",
+        "burette",
+        "pipette",
+        "test tube",
+        "crucible",
+        "microscope",
+        "centrifuge",
+        "petri dish",
+        "thermometer",
+        "goggles",
+        "dropper",
+        "pestle",
+        "lab coat",
+        "tripod"
       ],
       "tags": [
         "trivia",
@@ -646,6 +565,81 @@
       "excludeWith": [
         "time-units",
         "units-of-measure"
+      ]
+    },
+    {
+      "id": "geometry-terms",
+      "name": "Geometry terms",
+      "words": [
+        "polygon",
+        "diameter",
+        "chord",
+        "tangent",
+        "vertex",
+        "arc",
+        "perimeter",
+        "hypotenuse",
+        "diagonal",
+        "angle",
+        "sector",
+        "midpoint",
+        "axis",
+        "bisector",
+        "segment",
+        "ray"
+      ],
+      "tags": [
+        "trivia",
+        "math"
+      ]
+    },
+    {
+      "id": "math-branches",
+      "name": "Branches of math",
+      "words": [
+        "algebra",
+        "geometry",
+        "calculus",
+        "topology",
+        "statistics",
+        "probability",
+        "arithmetic",
+        "logic",
+        "trigonometry",
+        "set theory",
+        "game theory",
+        "graph theory",
+        "analysis"
+      ],
+      "tags": [
+        "trivia",
+        "math"
+      ]
+    },
+    {
+      "id": "particles",
+      "name": "Subatomic particles",
+      "words": [
+        "proton",
+        "neutron",
+        "electron",
+        "quark",
+        "gluon",
+        "photon",
+        "muon",
+        "neutrino",
+        "positron",
+        "boson",
+        "lepton",
+        "hadron",
+        "pion",
+        "kaon",
+        "baryon",
+        "meson"
+      ],
+      "tags": [
+        "trivia",
+        "science"
       ]
     },
     {
