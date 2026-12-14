@@ -97,6 +97,7 @@ export interface DealConfig {
   slots: number;              // must be >= 1 and < categories (validated)
   columns: number;            // e.g. 5
   faceDown: number[];         // face-down cards per column; length === columns, e.g. [0,1,2,3,4]
+  drawCount: 1 | 3;           // cards turned per draw (player setting, default 1)
 }
 
 export interface GameState {
@@ -119,7 +120,7 @@ export type PileRef =
   | { pile: 'slot'; index: number };
 
 export type Move =
-  | { type: 'draw' }                                  // stock -> waste, one card
+  | { type: 'draw' }                                  // stock -> waste, drawCount cards
   | { type: 'recycle' }                               // waste -> stock when stock is empty
   | { type: 'move'; from: PileRef; to: PileRef; count: number }; // count >= 1
 ```
@@ -128,9 +129,9 @@ Built-in presets, exported from `deal.ts`:
 
 ```ts
 export const PRESETS = {
-  easy:   { categories: 4, wordsPerCategory: [4, 5], slots: 3, columns: 4, faceDown: [0, 1, 1, 2] },
-  medium: { categories: 6, wordsPerCategory: [4, 6], slots: 4, columns: 5, faceDown: [0, 1, 2, 2, 3] },
-  hard:   { categories: 8, wordsPerCategory: [5, 7], slots: 4, columns: 6, faceDown: [1, 2, 2, 3, 3, 4] },
+  easy:   { categories: 4, wordsPerCategory: [4, 5], slots: 3, columns: 4, faceDown: [0, 1, 1, 2], drawCount: 1 },
+  medium: { categories: 6, wordsPerCategory: [4, 6], slots: 4, columns: 5, faceDown: [0, 1, 2, 2, 3], drawCount: 1 },
+  hard:   { categories: 8, wordsPerCategory: [5, 7], slots: 4, columns: 6, faceDown: [1, 2, 2, 3, 3, 4], drawCount: 1 },
 } satisfies Record<string, DealConfig>;
 ```
 
@@ -175,7 +176,7 @@ Normalise words for comparison with `trim().toLowerCase()`.
 
 ## 6. Starter pack (`content/packs/core.json`)
 
-12 categories, 10-12 words each, family-friendly, plain everyday words, our own lists. Suggested: Birds, Fruits, Vegetables (excludeWith fruits), Colors, Weather, Tools, Sports, Instruments, Planets & Space, Jobs, Kitchen Items, Clothing. Each word at most 12 characters. Make sure `validatePack` returns no problems (a test asserts this). Full content comes in milestone 3.
+12 categories, 10-12 words each, family-friendly, plain everyday words, our own lists. Suggested: Birds, Fruits, Vegetables (excludeWith fruits), Colors, Weather, Tools, Sports, Instruments, Planets & Space, Jobs, Kitchen Items, Clothing. Each word at most 12 characters. Make sure `validatePack` returns no problems (a test asserts this). Use the tag `everyday` on these. Full content (about 60 everyday categories plus a `trivia` pack) comes in milestone 3.
 
 ## 7. Dealing (`deal.ts`)
 
@@ -184,7 +185,7 @@ export function validateConfig(config: DealConfig): string[];   // problems, emp
 export function dealGame(pack: Pack, config: DealConfig, seed: string): GameState;
 ```
 
-`validateConfig`: categories >= 2, 1 <= slots < categories, columns >= 1, `faceDown.length === columns`, all faceDown >= 0, 1 <= min <= max.
+`validateConfig`: drawCount is 1 or 3, categories >= 2, 1 <= slots < categories, columns >= 1, `faceDown.length === columns`, all faceDown >= 0, 1 <= min <= max.
 
 `dealGame` (throws `Error` with a clear message if config is invalid or the pack cannot satisfy it):
 
@@ -214,7 +215,7 @@ export function isWon(state: GameState): boolean;
 ```
 
 ### draw
-Legal iff `stock.length > 0`. Pops top of stock, pushes to waste.
+Legal iff `stock.length > 0`. Moves `min(drawCount, stock.length)` cards one at a time from the top of the stock to the waste (so the last one moved is the playable top). Counts as one move.
 
 ### recycle
 Legal iff `stock.length === 0 && waste.length > 0`. Stock becomes waste reversed (so the first card drawn originally is drawn first again); waste empties.
@@ -275,7 +276,7 @@ col 2: ## ## kale(Vegetables)
 - `rng.test.ts`: determinism snapshot; shuffle is a permutation; different seeds differ.
 - `content.test.ts`: core pack has no problems; each problem type is detected on a small bad pack.
 - `deal.test.ts`: determinism; card counts match config; each column has `faceDown[i]` down and 1 up; no word shared across chosen categories; `excludeWith` respected; invalid configs throw; all three presets deal for 50 seeds without throwing.
-- `rules.test.ts`: build small hand-made states (write a `makeState` test helper) and cover each rule: draw, recycle order, waste source, column runs (valid and invalid), category card only at run base, word on its category card, empty column accepts anything, slot opens only with a category card, duplicate category slot rejected, words onto matching slot, auto-flip, slot clears at full count, win detection, `moves` increments, inputs not mutated (deep-freeze), `applyMove` throws on illegal move.
+- `rules.test.ts`: build small hand-made states (write a `makeState` test helper) and cover each rule: draw (drawCount 1 and 3, including fewer than 3 left), recycle with drawCount 3, recycle order, waste source, column runs (valid and invalid), category card only at run base, word on its category card, empty column accepts anything, slot opens only with a category card, duplicate category slot rejected, words onto matching slot, auto-flip, slot clears at full count, win detection, `moves` increments, inputs not mutated (deep-freeze), `applyMove` throws on illegal move.
 - `legal-moves.test.ts`: every move from `listLegalMoves` passes `canMove`; on random deals, a random playout of 300 steps picking from `listLegalMoves` never throws and keeps the card total constant (count all cards across piles + completed categories' cards).
 - `history.test.ts`: play then undo returns a state deep-equal to the original; undo on fresh history is a no-op.
 
