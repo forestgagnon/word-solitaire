@@ -97,3 +97,21 @@ describe('dealGame', () => {
     }
   });
 });
+
+describe('word casing', () => {
+  it('keeps the capitalisation from the pack on word cards', async () => {
+    const { dealGame } = await import('../../src/game/deal');
+    const pack = {
+      id: 't', name: 't', version: 1,
+      categories: [
+        { id: 'gods', name: 'Gods', words: ['Zeus', 'Hera', 'Apollo', 'Athena', 'Ares', 'Hermes', 'Artemis', 'Hades'] },
+        { id: 'fruit', name: 'Fruit', words: ['apple', 'pear', 'plum', 'peach', 'lime', 'lemon', 'grape', 'melon'] },
+      ],
+    };
+    const s = dealGame(pack, { categories: 2, wordsPerCategory: [8, 8], slots: 2, columns: 2, faceDown: [0, 0], drawCount: 1 }, 'x');
+    const texts = Object.values(s.cards).filter((c) => c.kind === 'word').map((c) => c.text);
+    expect(texts).toContain('Zeus');
+    expect(texts).toContain('apple');
+    expect(Object.keys(s.cards)).toContain('w:gods:zeus');
+  });
+});

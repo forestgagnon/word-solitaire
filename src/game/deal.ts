@@ -83,14 +83,14 @@ export function dealGame(pack: Pack, config: DealConfig, seed: string): GameStat
   for (const cat of chosen) {
     const [min, max] = config.wordsPerCategory;
     const n = Math.min(randInt(rng, min, max), cat.words.length);
-    const words = pickN(rng, cat.words.map(normalizeWord), n);
+    const words = pickN(rng, cat.words.map((w) => w.trim()), n);
     categories[cat.id] = { id: cat.id, name: cat.name, wordCount: words.length };
     categoryOrder.push(cat.id);
     const catId = `c:${cat.id}`;
     cards[catId] = { id: catId, kind: 'category', categoryId: cat.id, text: cat.name };
     deck.push(catId);
     for (const word of words) {
-      const id = `w:${cat.id}:${word}`;
+      const id = `w:${cat.id}:${normalizeWord(word)}`;
       cards[id] = { id, kind: 'word', categoryId: cat.id, text: word };
       deck.push(id);
     }
