@@ -841,3 +841,21 @@ button.primary {
     font-size: 20px;
   }
 }
+
+/* Turnovers left on the stock, and moves over par. */
+.card.stock {
+  position: relative;
+}
+.passes-left {
+  position: absolute;
+  bottom: 3px;
+  right: 4px;
+  font: 700 calc(var(--card-w) * 0.17) system-ui, sans-serif;
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+  padding: 1px 4px;
+  border-radius: 8px;
+}
+.score-item.over .score-value {
+  color: #ffb4a8;
+}

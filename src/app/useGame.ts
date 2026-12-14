@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import {
   canMove,
+  scoredMoves,
   createHistory,
   dealGame,
   GAME_CONFIG,
@@ -156,8 +157,8 @@ export function useGame(storage: StorageLike): GameApi {
       let next = s;
       if (played) next = recordPlayed(next);
       if (won) {
-        next = recordWon(next, state.moves);
-        if (meta.mode === 'daily' && meta.date) next = recordDaily(next, meta.date, state.moves);
+        next = recordWon(next, scoredMoves(state), meta.par);
+        if (meta.mode === 'daily' && meta.date) next = recordDaily(next, meta.date, scoredMoves(state));
       }
       return next;
     });

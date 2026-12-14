@@ -23,6 +23,11 @@ export const GAME_CONFIG: DealConfig = {
   wordsPerCategory: [...PRESETS.hard.wordsPerCategory] as [number, number],
   faceDown: [...PRESETS.hard.faceDown],
   drawCount: 3,
+  // Fewer slots, no run moves between columns, two turnovers, and no deals the obvious move wins.
+  slots: 3,
+  columnRuns: false,
+  maxRecycles: 2,
+  rejectObvious: true,
 };
 
 export type PresetName = keyof typeof PRESETS;

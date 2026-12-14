@@ -6,23 +6,28 @@ export interface Stats {
   bestMoves: number | null;
   dailyResults: Record<string, number>;
   hintsUsed: number;
+  parOrBetter: number; // wins at or under par
+  bestVsPar: number | null; // lowest (moves - par) over all wins with a par
 }
 
 export const STATS_KEY = 'ws:v1:stats';
 
 export function emptyStats(): Stats {
-  return { played: 0, won: 0, bestMoves: null, dailyResults: {}, hintsUsed: 0 };
+  return { played: 0, won: 0, bestMoves: null, dailyResults: {}, hintsUsed: 0, parOrBetter: 0, bestVsPar: null };
 }
 
 export function recordPlayed(s: Stats): Stats {
   return { ...s, played: s.played + 1 };
 }
 
-export function recordWon(s: Stats, moves: number): Stats {
+export function recordWon(s: Stats, moves: number, par: number | null = null): Stats {
+  const vs = par === null ? null : moves - par;
   return {
     ...s,
     won: s.won + 1,
     bestMoves: s.bestMoves === null ? moves : Math.min(s.bestMoves, moves),
+    parOrBetter: s.parOrBetter + (vs !== null && vs <= 0 ? 1 : 0),
+    bestVsPar: vs === null ? s.bestVsPar : s.bestVsPar === null ? vs : Math.min(s.bestVsPar, vs),
   };
 }
 
@@ -73,6 +78,8 @@ export function loadStats(storage: StorageLike): Stats {
       }
     }
     out.hintsUsed = num(v.hintsUsed) ?? 0;
+    out.parOrBetter = num(v.parOrBetter) ?? 0;
+    out.bestVsPar = typeof v.bestVsPar === 'number' && Number.isFinite(v.bestVsPar) ? v.bestVsPar : null;
   } catch {
     // defaults
   }

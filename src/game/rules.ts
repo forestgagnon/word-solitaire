@@ -50,7 +50,11 @@ function slotAccepts(state: GameState, slot: Slot, run: readonly CardId[]): bool
 
 export function canMove(state: GameState, move: Move): boolean {
   if (move.type === 'draw') return state.stock.length > 0;
-  if (move.type === 'recycle') return state.stock.length === 0 && state.waste.length > 0;
+  if (move.type === 'recycle') {
+    const max = state.config.maxRecycles;
+    if (max !== undefined && (state.recycles ?? 0) >= max) return false;
+    return state.stock.length === 0 && state.waste.length > 0;
+  }
 
   const run = sourceRun(state, move.from, move.count);
   if (!run) return false;
@@ -61,6 +65,7 @@ export function canMove(state: GameState, move: Move): boolean {
     const dest = state.columns[move.to.index];
     if (!dest) return false;
     if (dest.down.length === 0 && dest.up.length === 0) return true;
+    if (state.config.columnRuns === false && move.count > 1) return false;
     if (dest.up.length === 0) return false;
     const top = card(state, dest.up[dest.up.length - 1] as CardId);
     return base.kind === 'word' && top.categoryId === base.categoryId;
@@ -79,10 +84,23 @@ export function applyMove(state: GameState, move: Move): GameState {
     const n = Math.min(state.config.drawCount, state.stock.length);
     const stock = state.stock.slice(0, state.stock.length - n);
     const drawn = state.stock.slice(state.stock.length - n).reverse();
-    return { ...state, stock, waste: [...state.waste, ...drawn], moves: state.moves + 1 };
+    return {
+      ...state,
+      stock,
+      waste: [...state.waste, ...drawn],
+      moves: state.moves + 1,
+      stockTurns: (state.stockTurns ?? 0) + 1,
+    };
   }
   if (move.type === 'recycle') {
-    return { ...state, stock: state.waste.slice().reverse(), waste: [], moves: state.moves + 1 };
+    return {
+      ...state,
+      stock: state.waste.slice().reverse(),
+      waste: [],
+      moves: state.moves + 1,
+      recycles: (state.recycles ?? 0) + 1,
+      stockTurns: (state.stockTurns ?? 0) + 1,
+    };
   }
 
   const run = sourceRun(state, move.from, move.count) as CardId[];
@@ -129,6 +147,22 @@ export function applyMove(state: GameState, move: Move): GameState {
   }
 
   return { ...state, waste, columns, slots, completed, moves: state.moves + 1 };
+}
+
+/** The score: card moves only. Turning the stock is free. */
+export function scoredMoves(state: GameState): number {
+  return state.moves - (state.stockTurns ?? 0);
+}
+
+/** Card moves in a line of play (what par counts). */
+export function countScored(moves: readonly Move[]): number {
+  return moves.filter((m) => m.type === 'move').length;
+}
+
+/** Recycles left, or null when unlimited. */
+export function recyclesLeft(state: GameState): number | null {
+  const max = state.config.maxRecycles;
+  return max === undefined ? null : Math.max(0, max - (state.recycles ?? 0));
 }
 
 export function isWon(state: GameState): boolean {

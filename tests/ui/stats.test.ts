@@ -58,6 +58,8 @@ describe('stats', () => {
       bestMoves: 33,
       dailyResults: { '2026-12-01': 60 },
       hintsUsed: 7,
+      parOrBetter: 0,
+      bestVsPar: null,
     });
   });
 
@@ -69,5 +71,17 @@ describe('stats', () => {
     st.setItem('ws:v1:stats', '{oops');
     expect(loadStats(st)).toEqual(emptyStats());
     expect(emptyStats().hintsUsed).toBe(0);
+  });
+
+  it('tracks wins against par', () => {
+    let s = recordWon(emptyStats(), 50, 48);
+    expect(s.parOrBetter).toBe(0);
+    expect(s.bestVsPar).toBe(2);
+    s = recordWon(s, 45, 48);
+    expect(s.parOrBetter).toBe(1);
+    expect(s.bestVsPar).toBe(-3);
+    s = recordWon(s, 40, null);
+    expect(s.parOrBetter).toBe(1);
+    expect(s.bestVsPar).toBe(-3);
   });
 });

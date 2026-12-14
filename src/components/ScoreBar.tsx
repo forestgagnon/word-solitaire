@@ -3,12 +3,13 @@ export interface ScoreBarProps {
   par: number | null;
 }
 
-/** Bold score strip across the top of the screen: moves so far and the deal's par. */
+/** Bold score strip across the top of the screen: card moves so far (turning the stock is free) and par. */
 export function ScoreBar({ moves, par }: ScoreBarProps) {
-  const label = par === null ? `Moves ${moves}` : `Moves ${moves} · Par ${par}`;
+  const over = par !== null && moves > par;
+  const label = par === null ? `Moves ${moves}` : `Moves ${moves} · Par ${par}${over ? ' · over par' : ''}`;
   return (
     <header class="scorebar" aria-label="Score">
-      <div class="score-item">
+      <div class={'score-item' + (over ? ' over' : '')}>
         <span class="score-label">Moves</span>
         <span class="score-value" aria-live="polite">{moves}</span>
       </div>

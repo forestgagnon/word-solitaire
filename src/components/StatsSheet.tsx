@@ -31,6 +31,11 @@ export function StatsSheet({ stats, onReset, onClose }: StatsSheetProps) {
             </tr>
           </tbody>
         </table>
+        <p>Wins at or under par: {stats.parOrBetter}</p>
+        <p>
+          Best against par:{' '}
+          {stats.bestVsPar === null ? '–' : stats.bestVsPar === 0 ? 'on par' : stats.bestVsPar < 0 ? `${-stats.bestVsPar} under` : `${stats.bestVsPar} over`}
+        </p>
         <p>Daily deals solved: {dailySolvedCount(stats)}</p>
         <p>Hints used: {stats.hintsUsed}</p>
         {confirming ? (

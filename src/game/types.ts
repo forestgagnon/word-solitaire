@@ -31,6 +31,9 @@ export interface DealConfig {
   columns: number;
   faceDown: number[]; // face-down cards per column; length === columns
   drawCount: 1 | 3;
+  maxRecycles?: number; // times the waste may be turned back into the stock; undefined = unlimited
+  columnRuns?: boolean; // false = only one card at a time moves onto a non-empty column
+  rejectObvious?: boolean; // generator skips deals that playing the obvious move always wins
 }
 
 export interface GameState {
@@ -45,6 +48,8 @@ export interface GameState {
   slots: Slot[];
   completed: CategoryId[]; // in completion order
   moves: number; // applied moves (draws and recycles included)
+  recycles?: number; // times the waste has been turned over
+  stockTurns?: number; // draws and recycles; these do not count toward the score
 }
 
 export type PileRef =
