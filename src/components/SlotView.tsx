@@ -6,10 +6,11 @@ export interface SlotViewProps {
   game: GameState;
   index: number;
   highlight: boolean;
+  hintTo?: boolean;
   onTap(): void;
 }
 
-export function SlotView({ game, index, highlight, onTap }: SlotViewProps) {
+export function SlotView({ game, index, highlight, hintTo, onTap }: SlotViewProps) {
   const slot = game.slots[index]!;
   const prev = useRef(slot.categoryId);
   const [clearing, setClearing] = useState(false);
@@ -26,7 +27,7 @@ export function SlotView({ game, index, highlight, onTap }: SlotViewProps) {
     };
   }, [slot.categoryId, game.completed]);
 
-  const cls = 'slot' + (highlight ? ' hl' : '') + (clearing ? ' clearing' : '');
+  const cls = 'slot' + (highlight ? ' hl' : '') + (hintTo ? ' hint-to' : '') + (clearing ? ' clearing' : '');
   if (slot.categoryId === null) {
     return (
       <button

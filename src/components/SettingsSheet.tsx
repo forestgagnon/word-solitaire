@@ -1,8 +1,10 @@
+import { PACKS } from '../content/packs';
 import type { Settings } from '../ui/settings';
 
 export interface SettingsSheetProps {
   settings: Settings;
   onChange(partial: Partial<Settings>): void;
+  onStats(): void;
   onClose(): void;
 }
 
@@ -32,7 +34,7 @@ function Segmented<T extends string | number>(props: {
   );
 }
 
-export function SettingsSheet({ settings, onChange, onClose }: SettingsSheetProps) {
+export function SettingsSheet({ settings, onChange, onStats, onClose }: SettingsSheetProps) {
   return (
     <div class="overlay sheet-overlay" onClick={onClose}>
       <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="settings-title" onClick={(e) => e.stopPropagation()}>
@@ -56,7 +58,31 @@ export function SettingsSheet({ settings, onChange, onClose }: SettingsSheetProp
           ]}
           onPick={(drawCount) => onChange({ drawCount: drawCount as 1 | 3 })}
         />
-        <p class="note">Difficulty and draw apply to your next game.</p>
+        <p class="note">Difficulty, draw and packs apply to your next game.</p>
+        <div class="setting" role="group" aria-label="Word packs">
+          <span class="setting-label">Word packs</span>
+          <div class="pack-list">
+            {PACKS.map((p) => {
+              const on = settings.packs.includes(p.id);
+              const last = on && settings.packs.length === 1;
+              return (
+                <label key={p.id} class="pack-option">
+                  <input
+                    type="checkbox"
+                    checked={on}
+                    disabled={last}
+                    onChange={(e) => {
+                      const checked = (e.currentTarget as HTMLInputElement).checked;
+                      const next = checked ? [...settings.packs, p.id] : settings.packs.filter((x) => x !== p.id);
+                      if (next.length > 0) onChange({ packs: PACKS.map((x) => x.id).filter((id) => next.includes(id)) });
+                    }}
+                  />
+                  {p.name}
+                </label>
+              );
+            })}
+          </div>
+        </div>
         <label class="setting toggle">
           <span class="setting-label">Counted mode (show move count)</span>
           <input
@@ -85,7 +111,10 @@ export function SettingsSheet({ settings, onChange, onClose }: SettingsSheetProp
           <li>Fill a slot with every word of its category to clear it. Clear all categories to win.</li>
         </ul>
         <p class="note">No ads. No tracking. Your progress stays on this device.</p>
-        <button type="button" class="primary" onClick={onClose}>Close</button>
+        <div class="dialog-actions">
+          <button type="button" onClick={onStats}>Stats</button>
+          <button type="button" class="primary" onClick={onClose}>Close</button>
+        </div>
       </div>
     </div>
   );

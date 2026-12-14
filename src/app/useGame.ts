@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'preact/hooks';
+import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import {
   createHistory,
   dealGame,
@@ -8,17 +8,31 @@ import {
   type GameState,
   type History,
 } from '../game';
-import { activePack } from '../content/packs';
-import { handleTap, IDLE, type Tap, type UiState } from '../ui/controller';
+import { packFor } from '../content/packs';
+import { applyHint, handleTap, IDLE, type Tap, type UiState } from '../ui/controller';
+import { dailyConfig, dailyKey, dailyPack, dailySeed } from '../ui/daily';
 import { randomSeed } from '../ui/seed';
-import { configFor, type Settings } from '../ui/settings';
+import { configFor, type Difficulty, type Settings } from '../ui/settings';
 import {
-  loadGame,
+  addHints,
+  emptyStats,
+  loadStats,
+  recordDaily,
+  recordPlayed,
+  recordWon,
+  saveStats,
+  type Stats,
+} from '../ui/stats';
+import {
+  defaultMeta,
+  loadSavedGame,
   loadSettings,
   saveGame,
   saveSettings,
+  type GameMeta,
   type StorageLike,
 } from '../ui/storage';
+import { getSolver } from './solver';
 
 export function defaultStorage(): StorageLike {
   try {
@@ -28,32 +42,135 @@ export function defaultStorage(): StorageLike {
   }
 }
 
-function freshHistory(settings: Settings): History {
-  return createHistory(dealGame(activePack(), configFor(settings), randomSeed()));
+export function difficultyOf(state: GameState): Difficulty {
+  const n = state.config.categories;
+  return n <= 4 ? 'easy' : n <= 6 ? 'medium' : 'hard';
+}
+
+interface Dealt {
+  history: History;
+  meta: GameMeta;
+}
+
+/** Plain deal with no solver check; used as a placeholder and as the fallback. */
+function plainDeal(settings: Settings): Dealt {
+  const state = dealGame(packFor(settings.packs), configFor(settings), randomSeed());
+  return { history: createHistory(state), meta: { ...defaultMeta(), counted: settings.showMoves } };
+}
+
+async function dealRandom(settings: Settings): Promise<Dealt> {
+  try {
+    const deal = await getSolver().generate(packFor(settings.packs), configFor(settings), randomSeed());
+    return {
+      history: createHistory(deal.state),
+      meta: { ...defaultMeta(), par: deal.par, counted: settings.showMoves },
+    };
+  } catch {
+    return plainDeal(settings);
+  }
+}
+
+async function dealDaily(key: string, settings: Settings): Promise<Dealt> {
+  const base = { ...defaultMeta(), mode: 'daily' as const, date: key, counted: settings.showMoves };
+  try {
+    const deal = await getSolver().generate(dailyPack(), dailyConfig(), dailySeed(key));
+    return { history: createHistory(deal.state), meta: { ...base, par: deal.par } };
+  } catch {
+    return { history: createHistory(dealGame(dailyPack(), dailyConfig(), dailySeed(key))), meta: base };
+  }
+}
+
+export interface ToastMsg {
+  id: number;
+  text: string;
 }
 
 export interface GameApi {
   game: GameState;
   ui: UiState;
   settings: Settings;
+  meta: GameMeta;
+  stats: Stats;
   won: boolean;
   canUndo: boolean;
+  /** True once a move has been made in a game that is not yet won. */
+  inProgress: boolean;
+  dealing: boolean;
+  hinting: boolean;
+  toast: ToastMsg | null;
   tap(t: Tap): void;
   clearShake(): void;
   undo(): void;
+  hint(): void;
   newGame(): void;
+  startDaily(): void;
+  dismissToast(): void;
+  resetStats(): void;
   setSettings(partial: Partial<Settings>): void;
 }
 
 export function useGame(storage: StorageLike): GameApi {
   const [settings, setSettingsState] = useState<Settings>(() => loadSettings(storage));
-  const [history, setHistory] = useState<History>(
-    () => loadGame(storage) ?? freshHistory(loadSettings(storage)),
-  );
+  const [initial] = useState<{ dealt: Dealt; fresh: boolean }>(() => {
+    const saved = loadSavedGame(storage);
+    return saved
+      ? { dealt: saved, fresh: false }
+      : { dealt: plainDeal(loadSettings(storage)), fresh: true };
+  });
+  const [history, setHistory] = useState<History>(initial.dealt.history);
+  const [meta, setMeta] = useState<GameMeta>(initial.dealt.meta);
+  const [stats, setStats] = useState<Stats>(() => loadStats(storage));
   const [ui, setUi] = useState<UiState>(IDLE);
+  const [dealing, setDealing] = useState(false);
+  const [hinting, setHinting] = useState(false);
+  const [toast, setToast] = useState<ToastMsg | null>(null);
 
-  useEffect(() => saveGame(storage, history), [history, storage]);
+  const latest = useRef({ history, settings, meta });
+  latest.current = { history, settings, meta };
+  const dealToken = useRef(0);
+  const toastId = useRef(0);
+
+  useEffect(() => saveGame(storage, history, meta), [history, meta, storage]);
   useEffect(() => saveSettings(storage, settings), [settings, storage]);
+  useEffect(() => saveStats(storage, stats), [stats, storage]);
+
+  const showToast = useCallback((text: string) => setToast({ id: ++toastId.current, text }), []);
+
+  // Stats: count a game when its first move is made, and a win once.
+  useEffect(() => {
+    const state = history.present;
+    const played = history.past.length > 0 && !meta.recorded;
+    const won = isWon(state) && !meta.wonRecorded;
+    if (!played && !won) return;
+    const d = difficultyOf(state);
+    setStats((s) => {
+      let next = s;
+      if (played) next = recordPlayed(next, d);
+      if (won) {
+        next = recordWon(next, d, state.moves);
+        if (meta.mode === 'daily' && meta.date) next = recordDaily(next, meta.date, state.moves);
+      }
+      return next;
+    });
+    setMeta((m) => ({ ...m, ...(played || won ? { recorded: true } : {}), ...(won ? { wonRecorded: true } : {}) }));
+  }, [history, meta.recorded, meta.wonRecorded, meta.mode, meta.date]);
+
+  const deal = useCallback(async (make: () => Promise<Dealt>, onlyIfUntouched = false) => {
+    const token = ++dealToken.current;
+    setDealing(true);
+    const dealt = await make();
+    if (token !== dealToken.current) return;
+    setDealing(false);
+    if (onlyIfUntouched && latest.current.history.past.length > 0) return;
+    setHistory(dealt.history);
+    setMeta(dealt.meta);
+    setUi(IDLE);
+  }, []);
+
+  // First visit: swap the placeholder deal for one the solver has checked, unless play has begun.
+  useEffect(() => {
+    if (initial.fresh) void deal(() => dealRandom(latest.current.settings), true);
+  }, []);
 
   const tap = useCallback(
     (t: Tap) => {
@@ -64,22 +181,61 @@ export function useGame(storage: StorageLike): GameApi {
     [history, ui],
   );
 
+  // A hint fades by itself after 4 seconds.
+  useEffect(() => {
+    if (!ui.hint) return;
+    const t = setTimeout(() => setUi((u) => (u.hint ? { ...u, hint: null } : u)), 4000);
+    return () => clearTimeout(t);
+  }, [ui.hint]);
+
+  const hint = useCallback(() => {
+    if (hinting) return;
+    const state = history.present;
+    setHinting(true);
+    getSolver()
+      .hint(state)
+      .then((result) => {
+        if (latest.current.history.present !== state) return;
+        setMeta((m) => ({ ...m, hintsUsed: m.hintsUsed + 1 }));
+        setStats((s) => addHints(s, 1));
+        const r = applyHint(IDLE, result);
+        setUi(r.ui);
+        if (r.toast) showToast(r.toast);
+      })
+      .catch(() => {})
+      .finally(() => setHinting(false));
+  }, [history, hinting, showToast]);
+
+  const startDaily = useCallback(() => {
+    const key = dailyKey(new Date());
+    const cur = latest.current.meta;
+    if (cur.mode === 'daily' && cur.date === key) return;
+    void deal(() => dealDaily(key, latest.current.settings));
+  }, [deal]);
+
   return {
     game: history.present,
     ui,
     settings,
+    meta,
+    stats,
     won: isWon(history.present),
     canUndo: history.past.length > 0,
+    inProgress: history.past.length > 0 && !isWon(history.present),
+    dealing,
+    hinting,
+    toast,
     tap,
     clearShake: useCallback(() => setUi((u) => (u.shake ? { ...u, shake: null } : u)), []),
     undo: useCallback(() => {
       setHistory((h) => undoHistory(h));
       setUi(IDLE);
     }, []),
-    newGame: useCallback(() => {
-      setHistory(freshHistory(settings));
-      setUi(IDLE);
-    }, [settings]),
+    hint,
+    newGame: useCallback(() => void deal(() => dealRandom(latest.current.settings)), [deal]),
+    startDaily,
+    dismissToast: useCallback(() => setToast(null), []),
+    resetStats: useCallback(() => setStats(emptyStats()), []),
     setSettings: useCallback((partial: Partial<Settings>) => {
       setSettingsState((s) => ({ ...s, ...partial }));
     }, []),

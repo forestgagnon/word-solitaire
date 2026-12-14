@@ -6,17 +6,19 @@ export interface StockWasteProps {
   game: GameState;
   selected: boolean;
   shake: boolean;
+  hintStock?: boolean;
+  hintWaste?: boolean;
   onTap(t: Tap): void;
 }
 
-export function StockWaste({ game, selected, shake, onTap }: StockWasteProps) {
+export function StockWaste({ game, selected, shake, hintStock, hintWaste, onTap }: StockWasteProps) {
   const n = game.stock.length;
   const fan = game.config.drawCount === 3 ? game.waste.slice(-3) : game.waste.slice(-1);
   return (
     <div class="stock-waste">
       <button
         type="button"
-        class={'card stock' + (n === 0 ? ' empty' : ' back')}
+        class={'card stock' + (n === 0 ? ' empty' : ' back') + (hintStock ? ' hint' : '')}
         aria-label={n > 0 ? `Stock, ${n} cards` : game.waste.length > 0 ? 'Stock empty, tap to recycle waste' : 'Stock empty'}
         onClick={() => onTap({ on: 'stock' })}
       >
@@ -36,6 +38,7 @@ export function StockWaste({ game, selected, shake, onTap }: StockWasteProps) {
               label={`${card.text}, ${game.categories[card.categoryId]?.name ?? ''}, waste`}
               selected={selected}
               shake={shake}
+              hint={hintWaste}
               style={style}
               onClick={() => onTap({ on: 'waste' })}
             />
