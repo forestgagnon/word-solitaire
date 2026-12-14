@@ -10,8 +10,7 @@ export interface Stats {
   bestVsPar: number | null; // lowest (moves - par) over all wins with a par
 }
 
-// The /hard experiment shares an origin with the main game, so it keeps its own keys.
-export const STATS_KEY = 'wsh:v1:stats';
+export const STATS_KEY = 'ws:v1:stats';
 
 export function emptyStats(): Stats {
   return { played: 0, won: 0, bestMoves: null, dailyResults: {}, hintsUsed: 0, parOrBetter: 0, bestVsPar: null };

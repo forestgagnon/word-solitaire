@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { applyMove, canMove, countScored, GAME_CONFIG, recyclesLeft, scoredMoves } from '../../src/game';
 import { makeState } from './helpers';
 
-describe('/hard experiment rules', () => {
+describe('harder rules', () => {
   it('limits turnovers of the stock', () => {
     let s = makeState({ stock: ['a:a1'] });
     s = { ...s, config: { ...s.config, maxRecycles: 1 } };

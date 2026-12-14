@@ -47,7 +47,7 @@ describe('App', () => {
 
   it('no card or slot carries a per-category colour', () => {
     const storage = fakeStorage();
-    storage.setItem('wsh:v1:settings', JSON.stringify({ seenIntro: true }));
+    storage.setItem('ws:v1:settings', JSON.stringify({ seenIntro: true }));
     const { container } = render(<App storage={storage} />);
     fireEvent.click(screen.getByRole('button', { name: /^Stock, \d+ cards/ }));
     const els = container.querySelectorAll('.card, .slot');
@@ -63,7 +63,7 @@ describe('App', () => {
 
   it('asks before replacing a game in progress', () => {
     const storage = fakeStorage();
-    storage.setItem('wsh:v1:settings', JSON.stringify({ seenIntro: true }));
+    storage.setItem('ws:v1:settings', JSON.stringify({ seenIntro: true }));
     render(<App storage={storage} />);
     fireEvent.click(screen.getByRole('button', { name: /^Stock, \d+ cards/ }));
     fireEvent.click(screen.getByRole('button', { name: 'New' }));

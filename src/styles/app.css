@@ -842,7 +842,7 @@ button.primary {
   }
 }
 
-/* /hard experiment: turnovers left on the stock, and moves over par. */
+/* Turnovers left on the stock, and moves over par. */
 .card.stock {
   position: relative;
 }

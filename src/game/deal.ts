@@ -17,13 +17,13 @@ export const PRESETS = {
   hard: { categories: 8, wordsPerCategory: [5, 7], slots: 4, columns: 6, faceDown: [1, 2, 2, 3, 3, 4], drawCount: 1 },
 } satisfies Record<string, DealConfig>;
 
-/** The one mode: hard layout, turning three cards at a time, with the /hard experiment's rules. */
+/** The one mode: hard layout, turning three cards at a time. */
 export const GAME_CONFIG: DealConfig = {
   ...PRESETS.hard,
   wordsPerCategory: [...PRESETS.hard.wordsPerCategory] as [number, number],
   faceDown: [...PRESETS.hard.faceDown],
   drawCount: 3,
-  // The /hard experiment: fewer slots, no run moves between columns, two turnovers, no obvious deals.
+  // Fewer slots, no run moves between columns, two turnovers, and no deals the obvious move wins.
   slots: 3,
   columnRuns: false,
   maxRecycles: 2,

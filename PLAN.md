@@ -173,6 +173,9 @@ Later ideas: custom packs, share a deal by link (seed in the URL), color-blind f
 - Daily deal and local stats, with no streak pressure.
 - Hosting: GitHub Pages, deployed on every push to main. The repo is public.
 - License: GPL-3.0-or-later (code and word lists).
+- Update 2026-12-14: one mode only, always the hard layout with three-card draw. Rules tightened after playtesting found it too easy: 3 slots for 8 categories, only one card at a time moves onto a non-empty column, the stock can be turned over twice, and the dealer skips deals that playing the obvious move always wins.
+- Update 2026-12-14: score and par count card moves only (turning the stock is free). The win screen judges the result against par, and stats track wins at or under par.
+- Update 2026-12-14: categories are things, not people (no painters, scientists, composers or gods).
 
 ## 9. Working rules
 

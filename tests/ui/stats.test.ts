@@ -41,7 +41,7 @@ describe('stats', () => {
   it('migrates per-difficulty stats by summing and taking the lowest best', () => {
     const st = fake();
     st.setItem(
-      'wsh:v1:stats',
+      'ws:v1:stats',
       JSON.stringify({
         byDifficulty: {
           easy: { played: 5, won: 4, bestMoves: 40 },
@@ -68,7 +68,7 @@ describe('stats', () => {
     const s = addHints(recordPlayed(emptyStats()), 3);
     saveStats(st, s);
     expect(loadStats(st)).toEqual(s);
-    st.setItem('wsh:v1:stats', '{oops');
+    st.setItem('ws:v1:stats', '{oops');
     expect(loadStats(st)).toEqual(emptyStats());
     expect(emptyStats().hintsUsed).toBe(0);
   });
