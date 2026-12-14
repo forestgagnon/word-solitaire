@@ -143,6 +143,7 @@ export function FxCanvas({ api }: { api: RunApi }) {
       reduced: api.reduced,
       wordOf: (id) => game?.cards[id]?.text,
       categoryName: (id) => game?.categories[id]?.name,
+      boss: run?.floor?.kind === 'boss',
     });
     const cat = api.fx.events.find((e) => e.type === 'category');
     const slot = cat && cat.type === 'category' ? cat.slot : null;

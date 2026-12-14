@@ -184,8 +184,7 @@ export class Synth {
     switch (name) {
       case 'gem': {
         const f = stepFreq(arg);
-        this.tone(ctx, t, f, 0.16, 'triangle', 0.5);
-        this.tone(ctx, t, f * 2, 0.09, 'sine', 0.18);
+        this.tone(ctx, t, f, 0.12, 'triangle', 0.3);
         break;
       }
       case 'coin':
@@ -198,8 +197,9 @@ export class Synth {
         this.tone(ctx, t + 0.02, 660, 0.18, 'square', 0.12);
         break;
       case 'category':
-        [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => this.tone(ctx, t + i * 0.06, f, 0.28, 'square', 0.16));
-        this.tone(ctx, t, 130.8, 0.5, 'triangle', 0.35);
+        // a short two-note chime: a category is a step, not a fanfare
+        this.tone(ctx, t, 783.99, 0.18, 'triangle', 0.22);
+        this.tone(ctx, t + 0.08, 1046.5, 0.26, 'triangle', 0.2);
         break;
       case 'levelUp':
         [392, 523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98].forEach((f, i) => {

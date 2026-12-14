@@ -38,14 +38,27 @@ describe('event to effect mapping', () => {
   it('maps xp to gems, a float and a pitched blip', () => {
     const fx = effectsFor([{ type: 'xp', amount: 4, cardId: 'c1' }, { type: 'combo', n: 3 }], ctx);
     expect(fx.filter((e) => e.kind === 'gem')).toHaveLength(1);
-    expect(fx.find((e) => e.kind === 'float')).toMatchObject({ text: '+4' });
+    expect(fx.some((e) => e.kind === 'float' || e.kind === 'letters')).toBe(false);
     expect(fx.find((e) => e.kind === 'sfx')).toMatchObject({ name: 'gem', arg: 2 });
   });
 
-  it('a category gives burst, shockwave rings, coins and fanfare', () => {
+  it('a category is a small beat: a ring, a few coins and a chime, no burst or confetti', () => {
     const fx = effectsFor([{ type: 'category', categoryId: 'k', slot: 1 }], ctx);
     const kinds = fx.map((e) => e.kind);
-    expect(kinds).toEqual(expect.arrayContaining(['burst', 'ring', 'coins', 'letters', 'sfx']));
+    expect(kinds).toEqual(expect.arrayContaining(['ring', 'coins', 'sfx']));
+    expect(kinds).not.toContain('burst');
+    expect(kinds).not.toContain('letters');
+    for (const e of fx) if (e.kind === 'coins') expect(e.count).toBeLessThanOrEqual(3);
+  });
+
+  it('a floor win outshines a category, and the boss win outshines both', () => {
+    const size = (fx: ReturnType<typeof effectsFor>) =>
+      fx.reduce((n, e) => n + (e.kind === 'burst' ? e.n : e.kind === 'rain' ? e.n : e.kind === 'coins' ? e.count : 0), 0);
+    const cat = size(effectsFor([{ type: 'category', categoryId: 'k', slot: 0 }], ctx));
+    const floor = size(effectsFor([{ type: 'floorWon' }], ctx));
+    const boss = size(effectsFor([{ type: 'floorWon' }], { ...ctx, boss: true }));
+    expect(floor).toBeGreaterThan(cat * 5);
+    expect(boss).toBeGreaterThan(floor * 2);
   });
 
   it('reduced motion keeps few particles and no letter confetti', () => {

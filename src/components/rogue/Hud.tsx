@@ -83,7 +83,7 @@ export function ComboCounter({ combo, overdrive }: { combo: number; overdrive: n
   const [crumble, setCrumble] = useState<number | null>(null);
   const [prev, setPrev] = useState(combo);
   useEffect(() => {
-    if (combo === 0 && prev >= 2) {
+    if (combo === 0 && prev >= 3) {
       setCrumble(prev);
       const t = setTimeout(() => setCrumble(null), 700);
       setPrev(0);
@@ -92,7 +92,7 @@ export function ComboCounter({ combo, overdrive }: { combo: number; overdrive: n
     setPrev(combo);
   }, [combo]);
   const n = crumble ?? combo;
-  if (n < 2) return null;
+  if (n < 3) return null;
   const mult = comboMultiplier(n, overdrive);
   const step = Math.min(6, Math.floor(n / 2));
   return (

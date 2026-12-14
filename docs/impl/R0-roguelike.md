@@ -213,15 +213,14 @@ Not minimalist. Night-time arcade survival look, our own art.
 - **Cards**: chunky "sticker" tiles: dark slate face with a 2px bright outline, a hard offset shadow, rounded corners, slight bevel. Category cards have a gold frame and a small crown glyph. Face-down cards: animated rune pattern with a sweeping foil sheen. Decoys look like normal words until they reach the pit (the player has to spot them).
 - **HUD top**: full-width XP bar (cyan, glowing, with tick shimmer when filling) with a level badge; hearts (pixel hearts that shatter when lost); gold counter that rolls up; step indicator "FLOOR 3 / 9" with the door icon; the fuse bar for the move budget with `moves / budget`.
 - **Bottom action bar**: Undo (charges), Peek (charges), Hint (charges), Pause. Charges show as pips. Buttons are big, chunky, with press squish.
-- **Feedback per event**:
-  - word into slot: an XP gem pops from the card, arcs to the XP bar with a trail, "+1" float text, small pitch-rising blip (pitch rises with combo).
-  - combo: a counter on the right edge, "x4 COMBO", scaling bounce on each step, crackle at multiplier steps; a break makes it crumble.
-  - rune: its name slams in over the slot ("TWIN!") with a short burst.
-  - category complete: slot bursts into particles, coins spray and fly to the gold counter, 120 ms white flash, 6px screen shake, banner "BIRDS CLEARED".
-  - level up: time stops, background darkens, radial rays spin behind "LEVEL UP!", three upgrade cards fly in with rarity glow; picking one stamps it and bursts.
-  - floor won: "FLOOR CLEARED" slam, tally counts up leftover moves into gold with coin rain.
-  - floor lost: red flash, the fuse sputters out, a heart shatters.
-  - chest: chest bounces, cracks open with light beams, reel spins and lands with a fanfare.
+- **Reward ladder** (revised after playtest: celebrate in proportion to the achievement, save the loud moments for rare events):
+  1. *Every placement*: one gem drifts to the XP bar with a soft blip. No text, no confetti.
+  2. *Category complete*: a single gold ring, three coins to the gold counter, a two-note chime, a small "+3 GOLD". No banner, shake, flash or burst. It is a step toward the floor, not a finale.
+  3. *Build payoffs* (rune triggers, combo milestones): the rune name pops over the slot with a small burst of the word's letters; the combo counter appears from x3 and sparks only every third link.
+  4. *Level-up* (mid-floor choice): time stops, rays, a flash, cards fly in.
+  5. *Floor won*: "FLOOR CLEARED", burst, coin rain, tally.
+  6. *Boss won*: the biggest moment of the run: shake, flash, a much larger burst and rain, then the victory screen.
+  Losses (heart lost, floor lost) keep their red flash and shards.
 - **Screens**: Title (big animated logo, Start run, Continue, records, sound toggle), Map (vertical path of the 9 steps, the 3 doors for the current step as big animated door cards with icons and a one-line description; Elite and Boss show their traits), Floor, Level-up modal, Floor end, Chest, Shop, Campfire, Altar, Run over / Victory (score tally, records, New run).
 - **Icons**: our own inline SVGs (simple chunky shapes), one per upgrade, curse, trait and door. No icon fonts, no external images.
 - **Sound**: tiny WebAudio synth, no audio files: gem blip (pitch with combo), coin clink, level-up arpeggio, chest fanfare, heart break, button tick. Default on; toggle on the title screen and in pause. Audio starts only after the first tap.

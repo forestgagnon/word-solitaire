@@ -31,6 +31,8 @@ export interface EffectContext {
   wordOf(cardId: string): string | undefined;
   /** Name of a category on the floor. */
   categoryName(categoryId: string): string | undefined;
+  /** True when the floor that just ended was the boss: the run's biggest moment. */
+  boss?: boolean;
 }
 
 const CYAN = '#3ef0ff';
@@ -62,13 +64,9 @@ export function effectsFor(events: readonly FxEvent[], ctx: EffectContext): Effe
     switch (e.type) {
       case 'xp': {
         const from: Anchor = e.cardId ? { card: e.cardId } : (fromSlot ?? { target: 'center' });
-        out.push({ kind: 'gem', from, count: r ? 1 : gemCount(e.amount) });
-        out.push({ kind: 'float', at: from, text: `+${e.amount}`, color: CYAN });
+        // Everyday reward: a gem drifts to the bar and a soft blip. No text, no confetti.
+        out.push({ kind: 'gem', from, count: r ? 1 : Math.min(2, gemCount(e.amount)) });
         out.push({ kind: 'sfx', name: 'gem', arg: comboStep(comboN) });
-        if (!r && comboN >= 4 && e.cardId) {
-          const word = ctx.wordOf(e.cardId);
-          if (word) out.push({ kind: 'letters', at: from, word });
-        }
         break;
       }
       case 'gold': {
@@ -79,21 +77,21 @@ export function effectsFor(events: readonly FxEvent[], ctx: EffectContext): Effe
         break;
       }
       case 'combo':
-        if (e.n >= 2) {
+        if (e.n >= 3) {
           out.push({ kind: 'pulse', target: 'combo' });
-          if (!r && e.n >= 3) out.push({ kind: 'sparks', at: { target: 'combo' }, n: Math.min(24, 4 + e.n * 2), palette: e.n >= 6 ? 'rainbow' : 'gold' });
+          // sparks every third link, not on every link
+          if (!r && e.n % 3 === 0) out.push({ kind: 'sparks', at: { target: 'combo' }, n: Math.min(16, 4 + e.n), palette: 'gold' });
         }
         break;
       case 'comboBreak':
         out.push({ kind: 'sfx', name: 'comboBreak' });
-        if (!r) out.push({ kind: 'shards', at: { target: 'combo' }, n: 8 });
         break;
       case 'rune': {
         const at: Anchor = { card: e.cardId };
         out.push({ kind: 'sfx', name: 'rune' });
+        // A rune is a build paying off: a little louder than a placement, the word's letters spill out.
         if (!r) {
-          out.push({ kind: 'burst', at, n: 18, palette: 'violet' });
-          out.push({ kind: 'ring', at, color: '#b26bff', size: 90 });
+          out.push({ kind: 'burst', at, n: 10, palette: 'violet' });
           const word = ctx.wordOf(e.cardId);
           if (word) out.push({ kind: 'letters', at, word });
         }
@@ -101,15 +99,10 @@ export function effectsFor(events: readonly FxEvent[], ctx: EffectContext): Effe
       }
       case 'category': {
         const at: Anchor = { slot: e.slot };
+        // A category is a step toward the floor, not a finale: one ring, a few coins, a chime.
         out.push({ kind: 'sfx', name: 'category' });
-        out.push({ kind: 'burst', at, n: r ? 6 : 30, palette: 'gold', power: 1.2 });
-        out.push({ kind: 'coins', from: at, count: r ? 2 : 10 });
-        if (!r) {
-          out.push({ kind: 'ring', at, color: '#ffffff', size: 150 });
-          out.push({ kind: 'ring', at, color: GOLD, size: 110 });
-          const name = ctx.categoryName(e.categoryId);
-          if (name) out.push({ kind: 'letters', at, word: name });
-        }
+        out.push({ kind: 'coins', from: at, count: r ? 1 : 3 });
+        if (!r) out.push({ kind: 'ring', at, color: GOLD, size: 80 });
         break;
       }
       case 'levelUp':
@@ -125,14 +118,18 @@ export function effectsFor(events: readonly FxEvent[], ctx: EffectContext): Effe
         out.push({ kind: 'sfx', name: 'fuse' });
         out.push({ kind: 'sparks', at: { target: 'fuse' }, n: r ? 3 : 20, palette: 'red' });
         break;
-      case 'floorWon':
+      case 'floorWon': {
+        // The floor is the main payoff; the boss is the biggest moment of the run.
+        const boss = ctx.boss === true;
         out.push({ kind: 'sfx', name: 'floorWon' });
-        out.push({ kind: 'burst', at: { target: 'center' }, n: r ? 8 : 60, palette: 'rainbow', power: 1.5 });
+        out.push({ kind: 'burst', at: { target: 'center' }, n: r ? 8 : boss ? 120 : 50, palette: boss ? 'rainbow' : 'gold', power: boss ? 2 : 1.4 });
         if (!r) {
-          out.push({ kind: 'ring', at: { target: 'center' }, color: CYAN, size: 220 });
-          out.push({ kind: 'rain', n: 40 });
+          out.push({ kind: 'ring', at: { target: 'center' }, color: CYAN, size: boss ? 320 : 200 });
+          out.push({ kind: 'rain', n: boss ? 90 : 30 });
+          if (boss) out.push({ kind: 'ring', at: { target: 'center' }, color: GOLD, size: 240 });
         }
         break;
+      }
       case 'floorLost':
         out.push({ kind: 'sfx', name: 'floorLost' });
         break;

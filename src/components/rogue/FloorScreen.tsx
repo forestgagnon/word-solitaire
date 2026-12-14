@@ -19,20 +19,18 @@ function popsFor(events: FxEvent[], run: RunState): { pops: Pop[]; banner: Pop |
   let xp = 0;
   let gold = 0;
   let order = 0;
-  const cats = run.floor?.history.present.categories ?? {};
   for (const e of events) {
     if (e.type === 'xp') xp += e.amount;
     else if (e.type === 'gold') gold += e.amount;
     else if (e.type === 'rune') pops.push({ key: `r${order}`, cls: 'pop-rune', text: e.label, delay: 120 * order++ });
     else if (e.type === 'refund') pops.push({ key: `f${order}`, cls: 'pop-refund', text: `-${e.amount} MOVES`, delay: 120 * order++ });
-    else if (e.type === 'category') {
-      banner = { key: `c${e.categoryId}`, cls: 'banner-cat', text: `${(cats[e.categoryId]?.name ?? 'CATEGORY').toUpperCase()} CLEARED`, delay: 0 };
-    } else if (e.type === 'budgetLow') pops.push({ key: 'low', cls: 'pop-low', text: 'FUSE IS LOW!', delay: 200 });
+    else if (e.type === 'budgetLow') pops.push({ key: 'low', cls: 'pop-low', text: 'FUSE IS LOW!', delay: 200 });
     else if (e.type === 'secondWind') banner = { key: 'sw', cls: 'banner-cat', text: 'SECOND WIND', delay: 0 };
     else if (e.type === 'floorWon') banner = { key: 'won', cls: 'banner-cat won', text: 'FLOOR CLEARED', delay: 0 };
     else if (e.type === 'floorLost') banner = { key: 'lost', cls: 'banner-cat lost', text: 'FLOOR LOST', delay: 0 };
   }
-  if (xp > 0) pops.unshift({ key: 'xp', cls: 'pop-xp', text: `+${xp} XP`, delay: 0 });
+  // Plain placements stay quiet: the XP bar fills on its own. Text only when something extra happened.
+  if (xp > 0 && pops.length > 0) pops.unshift({ key: 'xp', cls: 'pop-xp', text: `+${xp} XP`, delay: 0 });
   if (gold > 0) pops.push({ key: 'gold', cls: 'pop-gold', text: `+${gold} GOLD`, delay: 160 });
   return { pops, banner };
 }
@@ -87,12 +85,11 @@ export function FloorScreen({ api, onPause }: { api: RunApi; onPause(): void }) 
     if (api.fx.id === 0 || api.reduced) return;
     const t = api.fx.events.map((e) => e.type);
     const timers: ReturnType<typeof setTimeout>[] = [];
-    if (t.includes('category')) {
+    if (t.includes('floorWon') && run.floor?.kind === 'boss') {
       setImpact('shake');
       setFlash('white');
       timers.push(setTimeout(() => setImpact(null), 450), setTimeout(() => setFlash(null), 140));
-    }
-    else if (t.includes('levelUp')) {
+    } else if (t.includes('levelUp')) {
       setFlash('white');
       timers.push(setTimeout(() => setFlash(null), 140));
     }
