@@ -5,6 +5,10 @@ on:
     branches: [main]
   workflow_dispatch:
 
+env:
+  # The roguelike experiment is built from this branch into /rogue/ when it exists.
+  ROGUE_BRANCH: claude/project-thread-xgyvgh
+
 permissions:
   contents: read
   pages: write
@@ -29,6 +33,17 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+      - name: Build the roguelike experiment into /rogue/ (never blocks the main deploy)
+        continue-on-error: true
+        run: |
+          if git ls-remote --exit-code --heads origin "$ROGUE_BRANCH" > /dev/null; then
+            git fetch --depth 1 origin "$ROGUE_BRANCH"
+            git worktree add "$RUNNER_TEMP/rogue" FETCH_HEAD
+            cd "$RUNNER_TEMP/rogue"
+            npm ci
+            npm run build
+            cp -r dist "$GITHUB_WORKSPACE/dist/rogue"
+          fi
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
