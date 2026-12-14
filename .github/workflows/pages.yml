@@ -8,6 +8,8 @@ on:
 env:
   # The roguelike experiment is built from this branch into /rogue/ when it exists.
   ROGUE_BRANCH: claude/project-thread-xgyvgh
+  # The harder-rules experiment is built from this branch into /hard/ when it exists.
+  HARD_BRANCH: claude/project-thread-dab10i
 
 permissions:
   contents: read
@@ -43,6 +45,17 @@ jobs:
             npm ci
             npm run build
             cp -r dist "$GITHUB_WORKSPACE/dist/rogue"
+          fi
+      - name: Build the harder-rules experiment into /hard/ (never blocks the main deploy)
+        continue-on-error: true
+        run: |
+          if git ls-remote --exit-code --heads origin "$HARD_BRANCH" > /dev/null; then
+            git fetch --depth 1 origin "$HARD_BRANCH"
+            git worktree add "$RUNNER_TEMP/hard" FETCH_HEAD
+            cd "$RUNNER_TEMP/hard"
+            npm ci
+            npm run build
+            cp -r dist "$GITHUB_WORKSPACE/dist/hard"
           fi
       - uses: actions/upload-pages-artifact@v5
         with:

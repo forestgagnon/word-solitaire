@@ -498,65 +498,6 @@
       ]
     },
     {
-      "id": "art-movements",
-      "name": "Art movements",
-      "words": [
-        "Cubism",
-        "Realism",
-        "Baroque",
-        "Rococo",
-        "Dadaism",
-        "Fauvism",
-        "Futurism",
-        "Surrealism",
-        "Romanticism",
-        "Pop Art",
-        "Art Nouveau",
-        "Art Deco",
-        "Bauhaus",
-        "Minimalism",
-        "Gothic",
-        "Renaissance",
-        "Pointillism",
-        "Mannerism",
-        "Symbolism"
-      ],
-      "tags": [
-        "trivia",
-        "arts"
-      ]
-    },
-    {
-      "id": "painters",
-      "name": "Painters",
-      "words": [
-        "Rembrandt",
-        "Monet",
-        "Picasso",
-        "Van Gogh",
-        "Raphael",
-        "Vermeer",
-        "Renoir",
-        "Cezanne",
-        "Degas",
-        "Manet",
-        "Goya",
-        "Matisse",
-        "Turner",
-        "Constable",
-        "Rubens",
-        "Titian",
-        "Botticelli",
-        "Klimt",
-        "Gauguin",
-        "Seurat"
-      ],
-      "tags": [
-        "trivia",
-        "arts"
-      ]
-    },
-    {
       "id": "composers",
       "name": "Classical composers",
       "words": [
@@ -614,6 +555,9 @@
       "tags": [
         "trivia",
         "science"
+      ],
+      "excludeWith": [
+        "mathematicians"
       ]
     },
     {
@@ -646,6 +590,88 @@
       "excludeWith": [
         "time-units",
         "units-of-measure"
+      ]
+    },
+    {
+      "id": "mathematicians",
+      "name": "Math pioneers",
+      "words": [
+        "Euler",
+        "Gauss",
+        "Fermat",
+        "Riemann",
+        "Fibonacci",
+        "Hilbert",
+        "Noether",
+        "Turing",
+        "Ramanujan",
+        "Leibniz",
+        "Descartes",
+        "Cantor",
+        "Lovelace",
+        "Hypatia",
+        "Galois",
+        "Lagrange",
+        "Laplace",
+        "Cauchy",
+        "Poincare",
+        "Napier"
+      ],
+      "tags": [
+        "trivia",
+        "math"
+      ],
+      "excludeWith": [
+        "scientists"
+      ]
+    },
+    {
+      "id": "math-branches",
+      "name": "Branches of math",
+      "words": [
+        "algebra",
+        "geometry",
+        "calculus",
+        "topology",
+        "statistics",
+        "probability",
+        "arithmetic",
+        "logic",
+        "trigonometry",
+        "set theory",
+        "game theory",
+        "graph theory",
+        "analysis"
+      ],
+      "tags": [
+        "trivia",
+        "math"
+      ]
+    },
+    {
+      "id": "particles",
+      "name": "Subatomic particles",
+      "words": [
+        "proton",
+        "neutron",
+        "electron",
+        "quark",
+        "gluon",
+        "photon",
+        "muon",
+        "neutrino",
+        "positron",
+        "boson",
+        "lepton",
+        "hadron",
+        "pion",
+        "kaon",
+        "baryon",
+        "meson"
+      ],
+      "tags": [
+        "trivia",
+        "science"
       ]
     },
     {

@@ -29,8 +29,8 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,webmanifest}'],
         navigateFallback: 'index.html',
-        // /rogue/ is a separate app (the roguelike experiment) with its own service worker
-        navigateFallbackDenylist: [/\/rogue\//],
+        // /rogue/ and /hard/ are separate apps (experiments) with their own service workers
+        navigateFallbackDenylist: [/\/rogue\//, /\/hard\//],
         cleanupOutdatedCaches: true,
       },
     }),
