@@ -32,7 +32,7 @@ function safeMove(state: GameState, legal: Move[]): Move | null {
 }
 
 /** Legal moves in the order the search tries them, with equivalent moves collapsed. */
-function orderedMoves(state: GameState, legal: Move[]): Move[] {
+export function orderedMoves(state: GameState, legal: Move[]): Move[] {
   const toSlot: Move[] = [];
   const flipping: Move[] = [];
   const other: Move[] = [];

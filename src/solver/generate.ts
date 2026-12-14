@@ -1,5 +1,6 @@
 import { dealGame, type DealConfig, type GameState, type Move, type Pack } from '../game';
 import { solve } from './solver';
+import { shortestLine, type ShortenOptions } from './shorten';
 
 export interface WinnableDeal {
   state: GameState;
@@ -12,6 +13,8 @@ export interface WinnableDeal {
 export interface GenerateOptions {
   maxAttempts?: number;
   maxNodes?: number;
+  /** Options for the par search (node budget is primary; time is a safety cap). */
+  shorten?: ShortenOptions;
 }
 
 /** Tries baseSeed, baseSeed-1, baseSeed-2, ... and returns the first deal the solver wins. */
@@ -27,7 +30,8 @@ export function generateWinnableDeal(
     const state = dealGame(pack, config, seed);
     const result = solve(state, opts.maxNodes === undefined ? {} : { maxNodes: opts.maxNodes });
     if (result.status === 'solved') {
-      return { state, seed, solution: result.moves, par: result.moves.length, attempts: attempt + 1 };
+      const solution = shortestLine(state, result.moves, opts.shorten);
+      return { state, seed, solution, par: solution.length, attempts: attempt + 1 };
     }
   }
   throw new Error(`No winnable deal found for "${baseSeed}" in ${maxAttempts} attempts`);
