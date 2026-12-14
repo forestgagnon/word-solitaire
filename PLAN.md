@@ -84,7 +84,7 @@ Number of categories, words per category, number of slots, number of columns, fa
 | Storage | `localStorage` for settings, IndexedDB for game history | Offline, no server |
 | Offline | `vite-plugin-pwa` (Workbox) + web app manifest | Installable, caches all assets and content |
 | Tests | Vitest (logic), Playwright (mobile viewport e2e) | |
-| Hosting | GitHub Pages or Cloudflare Pages, static | Free, no backend |
+| Hosting | GitHub Pages (static, deployed by GitHub Actions) | Free, no backend |
 | CI | GitHub Actions: typecheck, lint, tests, content lint, build | |
 
 No backend in v1. Rendering uses DOM elements with CSS transforms rather than canvas: text stays crisp, accessibility is easier, and the card count is small.
@@ -160,9 +160,20 @@ word-solitaire/
 
 Later ideas: custom packs, share a deal by link (seed in the URL), color-blind friendly category tints, multiple languages.
 
-## 8. Open questions
+## 8. Decisions (draft: suggested defaults, being confirmed)
 
-- Draw 1 vs. draw 3 from the stock? Plan assumes draw 1.
-- Should category cards also be allowed to land on an empty column (to free space), or only in slots? Plan allows empty columns.
-- Do we want any sound? Default plan: none in v1.
-- Name and visual style.
+- Single player only.
+- Stock draw is a setting: one card (default) or three.
+- Category cards may sit in an empty column.
+- Fewer slots than categories (the main puzzle).
+- Counted mode (move count as score) is optional; Relaxed is the default.
+- Content is family-friendly, general everyday categories. Custom packs come later.
+- Clean, minimal look with light and dark themes. No sound in v1.
+- Name: Word Solitaire.
+- Daily deal and local stats, with no streak pressure.
+- Hosting: GitHub Pages. The repo will be made public at deploy time.
+
+## 9. Working rules
+
+- The repo will become public. Never commit secrets, tokens, personal data, or private notes. No `.env` files are needed (there is no backend).
+- Each milestone gets a detailed implementation plan in `docs/impl/` before code is written.
