@@ -4,6 +4,7 @@ import { SettingsSheet } from '../components/SettingsSheet';
 import { Toolbar } from '../components/Toolbar';
 import { WinDialog } from '../components/WinDialog';
 import type { StorageLike } from '../ui/storage';
+import { UpdateNotice } from './UpdateNotice';
 import { defaultStorage, useGame } from './useGame';
 
 export function App({ storage }: { storage?: StorageLike }) {
@@ -34,6 +35,7 @@ export function App({ storage }: { storage?: StorageLike }) {
 
   return (
     <div class="app">
+      <UpdateNotice />
       <Board game={g.game} ui={g.ui} onTap={g.tap} />
       <Toolbar
         moves={g.game.moves}

@@ -10,6 +10,7 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "test:pwa": "npm run build && vitest run tests/pwa",
     "test:watch": "vitest",
     "deal": "tsx scripts/print-deal.ts",
     "solve-stats": "tsx scripts/solve-stats.ts",
@@ -26,6 +27,7 @@
     "tsx": "^4.23.16",
     "typescript": "^7.0.2",
     "vite": "^8.4.3",
+    "vite-plugin-pwa": "^2.0.0",
     "vitest": "^4.1.0"
   }
 }
