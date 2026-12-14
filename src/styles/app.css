@@ -198,7 +198,7 @@ button {
 .slot.open::after {
   content: '\25C6';
   position: absolute;
-  top: 2px;
+  bottom: calc(var(--card-w) * 0.06);
   right: calc(var(--card-w) * 0.06);
   font-size: calc(var(--card-w) * 0.13);
   line-height: 1;
