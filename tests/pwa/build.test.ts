@@ -9,8 +9,8 @@ describe.skipIf(!existsSync(dist))('PWA build output', () => {
 
   it('has a manifest with the required fields and relative URLs', () => {
     const m = manifest();
-    expect(m.name).toBe('Word Solitaire');
-    expect(m.short_name).toBe('Word Solitaire');
+    expect(m.name).toBe('Word Rogue');
+    expect(m.short_name).toBe('Word Rogue');
     expect(m.description).toBeTruthy();
     expect(m.display).toBe('standalone');
     expect(m.orientation).toBe('any');
