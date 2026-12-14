@@ -77,9 +77,11 @@ button {
 }
 
 .app {
-  min-height: 100%;
-  padding: calc(var(--pad) + env(safe-area-inset-top)) var(--pad)
-    calc(var(--toolbar-h) + 16px + env(safe-area-inset-bottom));
+  height: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  padding: calc(var(--pad) + env(safe-area-inset-top)) calc(var(--pad) + env(safe-area-inset-right))
+    calc(var(--toolbar-h) + 16px + env(safe-area-inset-bottom)) calc(var(--pad) + env(safe-area-inset-left));
   box-sizing: border-box;
 }
 
@@ -90,6 +92,7 @@ button {
   );
   --card-h: calc(var(--card-w) * 1.4);
   touch-action: manipulation;
+  -webkit-touch-callout: none;
   user-select: none;
   -webkit-user-select: none;
   margin: 0 auto;
@@ -142,17 +145,32 @@ button {
   -webkit-user-select: none;
   transition: transform 0.12s;
 }
+.card.word,
+.card.category {
+  touch-action: none;
+}
 .column > .card {
   position: absolute;
   left: 0;
+  /* overlapped cards show only their top strip, so keep the text at the top */
+  justify-content: flex-start;
+  padding-top: calc(var(--card-h) * 0.04);
+}
+.column > .card.category {
+  gap: 2px;
 }
 .card.word {
   border-bottom: 5px solid var(--cat);
 }
 .word-text {
-  font-size: min(calc(var(--card-w) * 0.22), calc(var(--card-w) * 1.7 / var(--len)));
+  /* --len is the longest unbreakable piece; two-word entries wrap onto two lines */
+  font-size: min(calc(var(--card-w) * 0.22), calc((var(--card-w) - 8px) / (var(--len) * 0.58)));
   font-weight: 600;
   max-width: 100%;
+  padding: 0 2px;
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+  line-height: 1.15;
   text-align: center;
 }
 .card.category,
@@ -166,7 +184,7 @@ button {
   padding: 4px 2px;
 }
 .cat-name {
-  font-size: min(calc(var(--card-w) * 0.18), calc(var(--card-w) * 1.5 / var(--len)));
+  font-size: min(calc(var(--card-w) * 0.18), calc((var(--card-w) - 6px) / (var(--len) * 0.7)));
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.02em;
@@ -269,8 +287,91 @@ button {
   font-size: calc(var(--card-w) * 0.2);
   font-weight: 700;
 }
-.slot.clearing {
-  animation: clear 0.3s ease-out;
+.slot.finishing.gather {
+  animation: gather 0.3s ease-in forwards;
+}
+.slot.finishing.check {
+  justify-content: center;
+}
+.slot-check {
+  font-size: calc(var(--card-w) * 0.45);
+  line-height: 1;
+  min-height: 1em;
+  animation: pop 0.25s ease-out;
+}
+.card.dragging {
+  opacity: 0.35;
+}
+.card.floating {
+  position: fixed;
+  z-index: 20;
+  box-shadow: 0 10px 22px var(--shadow);
+  pointer-events: none;
+  touch-action: none;
+}
+.drag-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  pointer-events: none;
+}
+.popover {
+  position: fixed;
+  z-index: 30;
+  width: 180px;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  background: var(--panel);
+  color: var(--fg);
+  border: 1px solid var(--card-border);
+  border-radius: 10px;
+  box-shadow: 0 6px 18px var(--shadow);
+  pointer-events: none;
+  font-size: 0.9rem;
+}
+.popover-words {
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.popover-count {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.board.celebrate .slots {
+  animation: pulse 0.7s ease-in-out 1;
+}
+.confetti {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 9;
+}
+.confetti span {
+  position: absolute;
+  top: -10%;
+  left: var(--x);
+  font-weight: 700;
+  color: var(--accent);
+  opacity: 0;
+  animation: fall 1.2s ease-in var(--d) forwards;
+}
+@keyframes gather {
+  to { opacity: 0.2; transform: scale(0.8); }
+}
+@keyframes pop {
+  from { transform: scale(0.4); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+@keyframes pulse {
+  50% { transform: scale(1.06); }
+}
+@keyframes fall {
+  15% { opacity: 0.9; }
+  to { transform: translateY(70vh) rotate(12deg); opacity: 0; }
 }
 
 .card.selected {
@@ -288,10 +389,6 @@ button {
   25% { transform: translateX(-5px); }
   75% { transform: translateX(5px); }
 }
-@keyframes clear {
-  from { opacity: 0.2; transform: scale(1.1); }
-  to { opacity: 1; transform: scale(1); }
-}
 
 .toolbar {
   position: fixed;
@@ -299,7 +396,8 @@ button {
   right: 0;
   bottom: 0;
   height: calc(var(--toolbar-h) + env(safe-area-inset-bottom));
-  padding: 0 var(--pad) env(safe-area-inset-bottom);
+  padding: 0 calc(var(--pad) + env(safe-area-inset-right)) env(safe-area-inset-bottom)
+    calc(var(--pad) + env(safe-area-inset-left));
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -414,10 +512,53 @@ button.primary {
   font-size: 0.9rem;
 }
 
+/* Landscape on a phone: slots and stock/waste in a left rail, tableau to the right. */
+@media (orientation: landscape) and (max-height: 500px) {
+  :root {
+    --toolbar-h: 52px;
+  }
+  .app {
+    padding-bottom: calc(var(--toolbar-h) + 8px + env(safe-area-inset-bottom));
+  }
+  .board {
+    display: flex;
+    align-items: flex-start;
+    gap: calc(var(--gap) * 2);
+    width: 100%;
+  }
+  .top-row {
+    flex-direction: column;
+    flex: none;
+    min-height: 0;
+    margin-bottom: 0;
+    gap: var(--gap);
+  }
+  .stock-waste {
+    order: -1;
+    width: calc(var(--card-w) * 2 + var(--gap));
+  }
+  .slots {
+    display: grid;
+    grid-template-columns: repeat(2, var(--card-w));
+  }
+  .tableau {
+    flex: 1;
+    justify-content: space-between;
+  }
+  .toolbar {
+    height: calc(var(--toolbar-h) + env(safe-area-inset-bottom));
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .card.shake,
-  .slot.clearing {
+  .slot.finishing,
+  .slot-check,
+  .board.celebrate .slots {
     animation: none;
+  }
+  .confetti {
+    display: none;
   }
   .card {
     transition: none;
