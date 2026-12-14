@@ -68,3 +68,10 @@ describe('parsePileAttr', () => {
     expect(parsePileAttr(undefined)).toBeNull();
   });
 });
+
+describe('parsePileAttr pockets', () => {
+  it('reads pocket-N', async () => {
+    const { parsePileAttr } = await import('../../src/ui/drag');
+    expect(parsePileAttr('pocket-1')).toEqual({ pile: 'pocket', index: 1 });
+  });
+});

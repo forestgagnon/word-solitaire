@@ -133,3 +133,25 @@ describe('sound gate', () => {
     expect(stepFreq(5)).toBeCloseTo(stepFreq(0) * 2);
   });
 });
+
+describe('fuel effects', () => {
+  const ctx = { reduced: false, wordOf: () => undefined, categoryName: () => undefined };
+  it('a grant is a small beat: a tick and a pulse, no particles', async () => {
+    const { effectsFor } = await import('../../src/fx/effects');
+    const fx = effectsFor([{ type: 'fuelGrant', amount: 40 }], ctx);
+    expect(fx.map((e) => e.kind).sort()).toEqual(['pulse', 'sfx']);
+  });
+  it('a burn is louder than a grant, and calmer when free', async () => {
+    const { effectsFor } = await import('../../src/fx/effects');
+    const loud = effectsFor([{ type: 'fuelBurn', amount: 20, free: false }], ctx);
+    const free = effectsFor([{ type: 'fuelBurn', amount: 20, free: true }], ctx);
+    expect(loud.length).toBeGreaterThan(effectsFor([{ type: 'fuelGrant', amount: 9 }], ctx).length);
+    expect(loud.some((e) => e.kind === 'burst' && e.palette === 'red')).toBe(true);
+    expect(free.some((e) => e.kind === 'burst' && e.palette === 'cyan')).toBe(true);
+  });
+  it('fuel low sparks the tank', async () => {
+    const { effectsFor } = await import('../../src/fx/effects');
+    const fx = effectsFor([{ type: 'fuelLow' }], ctx);
+    expect(fx.some((e) => e.kind === 'sparks' && 'target' in e.at && e.at.target === 'fuel')).toBe(true);
+  });
+});

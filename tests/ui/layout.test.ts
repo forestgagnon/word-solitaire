@@ -156,3 +156,31 @@ describe('tall viewports', () => {
     expect(tall.tableauH / tall.cardH).toBeGreaterThan(3.5);
   });
 });
+
+describe('pockets', () => {
+  it('Boss tier (7 columns, 3 slots, stock, waste, pit) plus Spare Column plus 2 pockets fits 390x844', () => {
+    const width = 390 - 16;
+    const height = 844 - 330; // HUD and action bar
+    const l = computeLayout({ width, height, cols: 8, slots: 3, landscape: false, pit: true, pockets: 2 });
+    const tableau = 8 * l.cardW + 7 * 6;
+    const pocketRow = 2 * l.cardW + 6;
+    expect(tableau).toBeLessThanOrEqual(width + 0.5);
+    expect(pocketRow).toBeLessThanOrEqual(width + 0.5);
+    // top row, pocket row and tableau share the height
+    const used = l.cardH + 0.62 * l.cardH + l.tableauH + 3 * 6;
+    expect(used).toBeLessThanOrEqual(height + 0.5);
+    expect(l.tableauH).toBeGreaterThan(l.cardH * 3.5 - 1);
+  });
+
+  it('pockets take height from the tableau and never widen the card', () => {
+    const a = computeLayout({ width: 374, height: 520, cols: 7, slots: 3, landscape: false, pit: true });
+    const b = computeLayout({ width: 374, height: 520, cols: 7, slots: 3, landscape: false, pit: true, pockets: 2 });
+    expect(b.cardW).toBeLessThanOrEqual(a.cardW);
+    expect(b.tableauH).toBeLessThan(a.tableauH);
+  });
+
+  it('landscape rail reserves the pocket row', () => {
+    const l = computeLayout({ width: 740, height: 300, cols: 7, slots: 4, landscape: true, pockets: 2 });
+    expect(l.cardH * (3 + 0.62) + 3 * 6).toBeLessThanOrEqual(300 + 0.5);
+  });
+});

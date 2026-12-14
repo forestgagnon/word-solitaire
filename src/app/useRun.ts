@@ -24,7 +24,7 @@ import {
 import * as G from '../game';
 import { generateToughDeal } from '../solver/generate';
 import { solve } from '../solver/solver';
-import { applyHint, handleTap, IDLE, type Tap, type UiState } from '../ui/controller';
+import { applyHint, handleTap, IDLE, powerTap, tapPile, type PowerAction, type PowerMode, type Tap, type UiState } from '../ui/controller';
 import { setMotionOverride } from '../ui/flip';
 import { randomSeed } from '../ui/seed';
 import { getSolver } from './solver';
@@ -41,12 +41,45 @@ export interface FxBatch {
   events: FxEvent[];
 }
 
+/** A small flight for a power move: the card sinks into the stock (bury) or rises to the waste (dig). */
+export interface PowerFx {
+  id: number;
+  kind: PowerMode;
+  from: { left: number; top: number; width: number; height: number };
+  to: { left: number; top: number; width: number; height: number };
+  /** Text on the flying card (bury only; the card is face up). */
+  text: string | null;
+}
+
 export interface ToastMsg {
   id: number;
   text: string;
 }
 
 let cachedPack: ReturnType<typeof packFor> | null = null;
+type Box = PowerFx['from'];
+const boxOf = (el: Element | null): Box | null => {
+  if (!el) return null;
+  const r = el.getBoundingClientRect();
+  return r.width === 0 && r.height === 0 ? null : { left: r.left, top: r.top, width: r.width, height: r.height };
+};
+
+/** Where a power move starts and ends on screen, read before the state changes. Null when nothing is measurable. */
+function measurePower(game: G.GameState, a: PowerAction): Omit<PowerFx, 'id'> | null {
+  if (typeof document === 'undefined') return null;
+  if (a.kind === 'bury') {
+    const id = a.from.pile === 'waste' ? game.waste[game.waste.length - 1] : a.from.pile === 'column' ? game.columns[a.from.index]?.up.at(-1) : undefined;
+    if (!id) return null;
+    const from = boxOf(document.querySelector(`[data-card="${id}"]`));
+    const to = boxOf(document.querySelector('.card.stock'));
+    return from && to ? { kind: 'bury', from, to, text: game.cards[id]?.text ?? null } : null;
+  }
+  const backs = document.querySelectorAll(`[data-pile="column-${a.column}"] > .card.back`);
+  const from = boxOf(backs[backs.length - 1] ?? null);
+  const to = boxOf(document.querySelector('.waste'));
+  return from && to ? { kind: 'dig', from, to, text: null } : null;
+}
+
 const pack = () => (cachedPack ??= packFor(DEFAULT_PACK_IDS));
 
 export interface RunApi {
@@ -58,6 +91,9 @@ export interface RunApi {
   records: Records;
   ui: UiState;
   peekMode: boolean;
+  /** Bury or Dig is waiting for a target. Peek, Bury and Dig never wait together. */
+  powerMode: PowerMode | null;
+  powerFx: PowerFx | null;
   /** Face-down cards whose text is showing right now. */
   peeked: CardId[];
   dealing: boolean;
@@ -75,6 +111,9 @@ export interface RunApi {
   clearShake(): void;
   undo(): void;
   togglePeek(): void;
+  togglePower(mode: PowerMode): void;
+  /** Leaves peek, bury and dig modes. */
+  cancelModes(): void;
   peekCard(id: CardId): void;
   hint(): void;
   giveUp(): void;
@@ -108,6 +147,8 @@ export function useRun(store?: KV | null): RunApi {
   const [records, setRecords] = useState<Records>(() => (kv === undefined ? loadRecords() : loadRecords(kv)));
   const [ui, setUi] = useState<UiState>(IDLE);
   const [peekMode, setPeekMode] = useState(false);
+  const [powerMode, setPowerMode] = useState<PowerMode | null>(null);
+  const [powerFx, setPowerFx] = useState<PowerFx | null>(null);
   const [peeked, setPeeked] = useState<CardId[]>([]);
   const [dealing, setDealing] = useState(false);
   const [hinting, setHinting] = useState(false);
@@ -118,6 +159,7 @@ export function useRun(store?: KV | null): RunApi {
   const runRef = useRef(run);
   const fxId = useRef(0);
   const toastId = useRef(0);
+  const powerFxId = useRef(0);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const endedFor = useRef<string | null>(null);
 
@@ -187,9 +229,16 @@ export function useRun(store?: KV | null): RunApi {
       };
       let deal;
       try {
-        // No worker request exists for tough deals yet, so this runs on the main thread.
-        deal = generateToughDeal(pack(), p.spec.config, p.seed, opts);
+        deal = await getSolver().tough(pack(), p.spec.config, p.seed, opts);
       } catch {
+        // The worker failed or timed out: deal on the main thread instead.
+        try {
+          deal = generateToughDeal(pack(), p.spec.config, p.seed, opts);
+        } catch {
+          deal = undefined;
+        }
+      }
+      if (!deal) {
         if (!cancelled) {
           setDealing(false);
           showToast('Could not deal a floor. Try again.');
@@ -199,7 +248,10 @@ export function useRun(store?: KV | null): RunApi {
       if (cancelled) return;
       setDealing(false);
       const cur = runRef.current;
-      if (cur?.pendingDeal?.seed === p.seed) commit(R.beginFloor(cur, deal));
+      if (cur?.pendingDeal?.seed === p.seed) {
+        const out = R.beginFloorFx(cur, deal);
+        commit(out.run, out.events);
+      }
     })();
     return () => {
       cancelled = true;
@@ -211,6 +263,7 @@ export function useRun(store?: KV | null): RunApi {
   useEffect(() => {
     setUi(IDLE);
     setPeekMode(false);
+    setPowerMode(null);
     setPeeked([]);
     const r = runRef.current;
     if (!r?.floor || !r.evolutions.includes('thirdEye') || r.floor.history.past.length > 0) return;
@@ -258,6 +311,7 @@ export function useRun(store?: KV | null): RunApi {
     commit(r);
     setUi(IDLE);
     setPeekMode(false);
+    setPowerMode(null);
     setOnTitle(false);
   }, [commit]);
 
@@ -267,21 +321,50 @@ export function useRun(store?: KV | null): RunApi {
       if (ok) {
         setUi(IDLE);
         setPeekMode(false);
+        setPowerMode(null);
       }
       return ok;
     },
     [withFx],
   );
 
+  /** Plays a bury or dig through the run (it keeps the history, so undo takes it back). */
+  const runPower = useCallback(
+    (action: PowerAction): boolean => {
+      const r = runRef.current;
+      const f = r?.floor;
+      if (!r || !f || r.phase !== 'floor' || f.result) return false;
+      const game = f.history.present;
+      const fxIn = measurePower(game, action);
+      const next = action.kind === 'bury' ? R.bury(r, action.from) : R.dig(r, action.column);
+      if (!commit(next)) return false;
+      setUi(IDLE);
+      setPowerMode(null);
+      if (fxIn) setPowerFx({ id: ++powerFxId.current, ...fxIn });
+      return true;
+    },
+    [commit],
+  );
+
   const tap = useCallback(
     (t: Tap) => {
       const r = runRef.current;
       if (!r || r.phase !== 'floor' || !r.floor || r.floor.result) return;
-      const res = handleTap(r.floor.history.present, ui, t);
+      const game = r.floor.history.present;
+      if (powerMode) {
+        // the next tap is the target; a tap on the stock just leaves the mode
+        if (t.on === 'stock') return setPowerMode(null);
+        const action = powerTap(game, powerMode, t);
+        if (action && runPower(action)) return;
+        const pile = tapPile(t);
+        if (pile && (pile.pile === 'column' || pile.pile === 'waste')) setUi({ ...IDLE, shake: pile });
+        return;
+      }
+      const res = handleTap(game, ui, t);
       if (res.move && play(res.move)) return;
       setUi(res.ui);
     },
-    [ui, play],
+    [ui, play, powerMode, runPower],
   );
 
   const dropMove = useCallback(
@@ -331,6 +414,8 @@ export function useRun(store?: KV | null): RunApi {
     records,
     ui,
     peekMode,
+    powerMode,
+    powerFx,
     peeked,
     dealing,
     hinting,
@@ -346,13 +431,33 @@ export function useRun(store?: KV | null): RunApi {
     dropMove,
     clearShake: useCallback(() => setUi((u) => (u.shake ? { ...u, shake: null } : u)), []),
     undo: useCallback(() => {
-      if (withFx((r) => R.undo(r))) setUi(IDLE);
+      if (withFx((r) => R.undo(r))) {
+        setUi(IDLE);
+        setPowerMode(null);
+        setPeekMode(false);
+      }
     }, [withFx]),
     togglePeek: useCallback(() => {
       const f = runRef.current?.floor;
       if (!f) return;
       const free = runRef.current?.evolutions.includes('thirdEye') ?? false;
-      if (free || f.peeksLeft > 0) setPeekMode((m) => !m);
+      if (free || f.peeksLeft > 0) {
+        setPowerMode(null);
+        setUi(IDLE);
+        setPeekMode((m) => !m);
+      }
+    }, []),
+    togglePower: useCallback((mode: PowerMode) => {
+      const f = runRef.current?.floor;
+      if (!f || f.result) return;
+      if ((mode === 'bury' ? f.buryLeft : f.digLeft) <= 0) return;
+      setPeekMode(false);
+      setUi(IDLE);
+      setPowerMode((m) => (m === mode ? null : mode));
+    }, []),
+    cancelModes: useCallback(() => {
+      setPeekMode(false);
+      setPowerMode(null);
     }, []),
     peekCard,
     hint,

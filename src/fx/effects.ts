@@ -7,7 +7,7 @@ import type { FxEvent } from '../run/types';
 import type { PaletteName } from './particles';
 import type { SfxName } from './sound';
 
-export type Target = 'xp' | 'gold' | 'fuse' | 'combo' | 'hearts' | 'level' | 'center';
+export type Target = 'xp' | 'gold' | 'fuel' | 'combo' | 'hearts' | 'level' | 'center';
 
 /** Where an effect starts or lands. A card may have left the board by the time effects run. */
 export type Anchor = { card: string } | { slot: number } | { target: Target };
@@ -116,7 +116,23 @@ export function effectsFor(events: readonly FxEvent[], ctx: EffectContext): Effe
         break;
       case 'fuelLow':
         out.push({ kind: 'sfx', name: 'fuse' });
-        out.push({ kind: 'sparks', at: { target: 'fuse' }, n: r ? 3 : 20, palette: 'red' });
+        out.push({ kind: 'sparks', at: { target: 'fuel' }, n: r ? 3 : 20, palette: 'red' });
+        break;
+      case 'fuelGrant':
+        // A small beat: the tank ticks up (the HUD draws the +N), a soft tick, no particles.
+        out.push({ kind: 'sfx', name: 'tick' });
+        out.push({ kind: 'pulse', target: 'fuel' });
+        break;
+      case 'fuelBurn':
+        // A loss paid for with a heart: louder than a grant, quieter than a floor. The heart
+        // shards and red flash come from the heartLost event that arrives with it.
+        out.push({ kind: 'pulse', target: 'fuel' });
+        if (e.free) {
+          out.push({ kind: 'burst', at: { target: 'fuel' }, n: r ? 4 : 18, palette: 'cyan' });
+        } else {
+          out.push({ kind: 'burst', at: { target: 'fuel' }, n: r ? 4 : 26, palette: 'red', power: 1.2 });
+          if (!r) out.push({ kind: 'ring', at: { target: 'fuel' }, color: '#ff3d6e', size: 110 });
+        }
         break;
       case 'floorWon': {
         // The floor is the main payoff; the boss is the biggest moment of the run.
@@ -142,8 +158,8 @@ export function effectsFor(events: readonly FxEvent[], ctx: EffectContext): Effe
         out.push({ kind: 'burst', at: { target: 'hearts' }, n: r ? 4 : 20, palette: 'cyan' });
         break;
       case 'refund':
-        out.push({ kind: 'float', at: { target: 'fuse' }, text: `+${e.amount} ${e.amount === 1 ? 'move' : 'moves'}`, color: GREEN });
-        out.push({ kind: 'pulse', target: 'fuse' });
+        out.push({ kind: 'float', at: { target: 'fuel' }, text: `+${e.amount} fuel`, color: GREEN });
+        out.push({ kind: 'pulse', target: 'fuel' });
         break;
     }
   }

@@ -11,6 +11,7 @@ import { HIDDEN_LABEL, isCardWarped, NO_WARP, warpText, type WarpMode } from '..
 import { CardView } from './CardView';
 import { ColumnView, type PeekProps } from './ColumnView';
 import { PitView } from './PitView';
+import { PocketRow } from './PocketRow';
 import { Popover, type PopoverInfo } from './Popover';
 import { SlotView } from './SlotView';
 import { StockWaste } from './StockWaste';
@@ -28,8 +29,9 @@ export interface BoardProps {
 export function Board({ game, ui, dealing, warp = NO_WARP, peek, onTap, onDrop }: BoardProps) {
   const ref = useRef<HTMLDivElement>(null);
   const hasPit = game.pit.length > 0 || Object.values(game.cards).some((c) => c.kind === 'decoy');
-  const cols = Math.max(game.columns.length, game.slots.length + 2 + (hasPit ? 1 : 0));
-  const layout = useBoardLayout(ref, game.columns.length, game.slots.length, hasPit);
+  const pockets = game.pockets.length;
+  const cols = Math.max(game.columns.length, game.slots.length + 2 + (hasPit ? 1 : 0), pockets);
+  const layout = useBoardLayout(ref, game.columns.length, game.slots.length, hasPit, pockets);
   const flip = useFlip(ref, game.seed);
   const [popover, setPopover] = useState<PopoverInfo | null>(null);
 
@@ -113,6 +115,25 @@ export function Board({ game, ui, dealing, warp = NO_WARP, peek, onTap, onDrop }
         />
         </div>
       </div>
+      {pockets > 0 && (
+        <PocketRow
+          game={game}
+          selected={sel?.from.pile === 'pocket' ? { index: sel.from.index, count: sel.count } : null}
+          dragging={dragFrom?.pile === 'pocket' && drag ? { index: dragFrom.index, count: drag.pick.count } : null}
+          hintFrom={hint && hint.from !== 'stock' && hint.from.pile === 'pocket' ? { index: hint.from.index, count: hint.count } : null}
+          hintTo={hint?.to?.pile === 'pocket' ? hint.to.index : null}
+          shake={ui.shake?.pile === 'pocket' ? ui.shake.index : null}
+          onDown={(index, cardIndex, e) => {
+            const id = game.pockets[index]?.[cardIndex];
+            const card = id ? game.cards[id] : undefined;
+            press({
+              pick: { from: { pile: 'pocket', index }, count: game.pockets[index]!.length - cardIndex },
+              category: card?.kind === 'category' ? card.categoryId : null,
+            })(e);
+          }}
+          onTap={onTap}
+        />
+      )}
       <div class="tableau">
         {game.columns.map((col, i) => {
           const from = sel?.from;

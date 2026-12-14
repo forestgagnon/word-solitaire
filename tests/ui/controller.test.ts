@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { handleTap, IDLE, type UiState } from '../../src/ui/controller';
+import { handleTap, IDLE, powerTap, type UiState } from '../../src/ui/controller';
 import { makeState } from '../game/helpers';
 
 const col = (index: number, cardIndex: number | null) => ({ on: 'column' as const, index, cardIndex });
@@ -199,5 +199,40 @@ describe('pit and locks', () => {
     const r = handleTap(s, picked.ui, { on: 'column', index: 1, cardIndex: null });
     expect(r.move).toBeNull();
     expect(r.ui.shake).toEqual({ pile: 'column', index: 1 });
+  });
+});
+
+describe('pockets and power taps', () => {
+  const pk = (index: number, cardIndex: number | null = null) => ({ on: 'pocket' as const, index, cardIndex });
+
+  it('a card goes into an empty pocket by tap, then out to a legal column', () => {
+    const s = makeState({ columns: [{ up: ['a:a1'] }, { up: ['C:a'] }], pockets: [[], []], slots: [{ categoryId: null }] });
+    const picked = handleTap(s, IDLE, col(0, 0));
+    const r = handleTap(s, picked.ui, pk(1));
+    expect(r.move).toEqual({ type: 'move', from: { pile: 'column', index: 0 }, to: { pile: 'pocket', index: 1 }, count: 1 });
+    const s2 = makeState({ columns: [{ up: ['C:a'] }, {}], pockets: [['a:a1'], []], slots: [{ categoryId: null }] });
+    const sel = handleTap(s2, IDLE, pk(0));
+    expect(sel.ui.selection).toEqual({ from: { pile: 'pocket', index: 0 }, count: 1 });
+    expect(handleTap(s2, sel.ui, col(0, 0)).move).toEqual({ type: 'move', from: { pile: 'pocket', index: 0 }, to: { pile: 'column', index: 0 }, count: 1 });
+    expect(handleTap(s2, sel.ui, pk(0)).ui).toEqual(IDLE); // tapping the selected card deselects
+  });
+
+  it('a full pocket is not a destination and no legal-destination highlight exists', () => {
+    const s = makeState({ columns: [{ up: ['a:a1'] }], pockets: [['a:a2']], slots: [{ categoryId: null }] });
+    const picked = handleTap(s, IDLE, col(0, 0));
+    const r = handleTap(s, picked.ui, pk(0));
+    expect(r.move).toBeNull();
+    expect(Object.keys(r.ui)).toEqual(['selection', 'shake', 'hint']);
+  });
+
+  it('bury takes the waste or a column top; dig a column with face-down cards', () => {
+    const s = makeState({ waste: ['a:a1'], columns: [{ down: ['a:a2'], up: ['a:a3'] }, {}] });
+    expect(powerTap(s, 'bury', { on: 'waste' })).toEqual({ kind: 'bury', from: { pile: 'waste' } });
+    expect(powerTap(s, 'bury', col(0, 0))).toEqual({ kind: 'bury', from: { pile: 'column', index: 0 } });
+    expect(powerTap(s, 'bury', col(1, null))).toBeNull();
+    expect(powerTap(s, 'bury', { on: 'stock' })).toBeNull();
+    expect(powerTap(s, 'dig', col(0, null))).toEqual({ kind: 'dig', column: 0 });
+    expect(powerTap(s, 'dig', col(1, null))).toBeNull();
+    expect(powerTap(s, 'dig', { on: 'waste' })).toBeNull();
   });
 });

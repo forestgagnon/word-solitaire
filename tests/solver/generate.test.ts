@@ -63,6 +63,13 @@ describe('solver client (direct mode)', () => {
     client.dispose();
   });
 
+  it('resolves tough requests', async () => {
+    const client = createSolverClient();
+    const d = await client.tough(loadCorePack(), PRESETS.easy, 'c2', { candidates: 2 });
+    expect(d.par).toBeGreaterThan(0);
+    client.dispose();
+  });
+
   it('rejects on errors', async () => {
     const client = createSolverClient();
     await expect(client.generate(loadCorePack(), PRESETS.hard, 'x', { maxAttempts: 1, maxNodes: 1 })).rejects.toThrow();

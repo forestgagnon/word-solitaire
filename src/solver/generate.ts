@@ -48,9 +48,13 @@ export interface ToughOptions {
   shorten?: ShortenOptions;
 }
 
+/** Candidates with a par above this multiple of the lowest candidate par are dropped. */
+export const TOUGH_PAR_SPREAD = 1.5;
+
 /**
  * Generates `candidates` winnable deals from seeds `seed`, `seed/1`, `seed/2`, ...
- * and returns the one with the highest par (the first of equals). Deterministic.
+ * and returns the one with the highest par (the first of equals) among those whose par is
+ * at most 1.5x the lowest candidate par. Deterministic.
  */
 export function generateToughDeal(
   pack: Pack,
@@ -64,10 +68,14 @@ export function generateToughDeal(
   if (opts.maxNodes !== undefined) gen.maxNodes = opts.maxNodes;
   if (opts.maxAttempts !== undefined) gen.maxAttempts = opts.maxAttempts;
   if (opts.shorten !== undefined) gen.shorten = opts.shorten;
-  let best: WinnableDeal | null = null;
+  const deals: WinnableDeal[] = [];
   for (let i = 0; i < n; i++) {
-    const deal = generateWinnableDeal(pack, config, i === 0 ? seed : `${seed}/${i}`, gen);
-    if (best === null || deal.par > best.par) best = deal;
+    deals.push(generateWinnableDeal(pack, config, i === 0 ? seed : `${seed}/${i}`, gen));
   }
-  return best as WinnableDeal;
+  // A par far above the others means the par search gave up and left a raw solver line.
+  const lowest = Math.min(...deals.map((d) => d.par));
+  const sane = deals.filter((d) => d.par <= lowest * TOUGH_PAR_SPREAD);
+  let best = sane[0] as WinnableDeal;
+  for (const d of sane) if (d.par > best.par) best = d;
+  return best;
 }

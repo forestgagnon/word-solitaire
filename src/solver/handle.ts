@@ -1,4 +1,4 @@
-import { generateWinnableDeal } from './generate';
+import { generateToughDeal, generateWinnableDeal } from './generate';
 import { hint } from './hint';
 import type { SolverRequest, SolverResponse } from './protocol';
 import { solve } from './solver';
@@ -14,6 +14,10 @@ export function handleRequest(req: SolverRequest): SolverResponse {
       case 'generate': {
         const { pack, config, baseSeed, opts } = req.payload;
         return { id: req.id, ok: true, result: generateWinnableDeal(pack, config, baseSeed, opts) };
+      }
+      case 'tough': {
+        const { pack, config, seed, opts } = req.payload;
+        return { id: req.id, ok: true, result: generateToughDeal(pack, config, seed, opts) };
       }
     }
   } catch (e) {

@@ -668,41 +668,98 @@
   background: rgba(255, 61, 110, 0.25);
   border: 1.5px solid var(--danger);
 }
-.fuse {
+/* the fuel tank: a gauge, a big number, a +N tick when fuel is added */
+.fuel {
   position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+}
+.fuel-cap {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #403a92, #292463);
+  border: 3px solid var(--silver);
+  box-shadow: 0 3px 0 var(--ink), inset 0 2px 0 rgba(255, 255, 255, 0.25);
+}
+.fuel-gauge {
+  position: relative;
+  flex: 1;
   height: 24px;
-  border-radius: 999px;
+  border-radius: 8px;
   background: #0a0630;
   border: 3px solid var(--silver);
   box-shadow: 0 3px 0 var(--ink), inset 0 3px 6px rgba(0, 0, 0, 0.8);
   overflow: hidden;
 }
-.fuse i {
+.fuel-gauge i {
   position: absolute;
   inset: 0 auto 0 0;
-  border-radius: 999px;
   background: linear-gradient(180deg, #ffe27a, var(--gold) 50%, #e08a00);
   box-shadow: 0 0 10px rgba(255, 211, 77, 0.8);
   transition: width 0.3s ease-out;
 }
-.fuse.hot {
-  border-color: var(--danger);
-  animation: hotpulse 0.7s ease-in-out infinite;
+/* tank marks every 10 fuel on a 60 fuel gauge */
+.fuel-gauge em {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(90deg, transparent 0 calc(16.666% - 2px), rgba(5, 3, 15, 0.7) calc(16.666% - 2px) 16.666%);
 }
-.fuse.hot i {
+.fuel-num {
+  flex: none;
+  min-width: 70px;
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 5px;
+  color: var(--gold);
+  text-shadow: 0 2px 0 var(--ink);
+}
+.fuel-num b {
+  font-size: 1.9rem;
+  line-height: 1;
+}
+.fuel-num small {
+  font-family: var(--pixel);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  opacity: 0.85;
+}
+.fuel.hot .fuel-cap,
+.fuel.hot .fuel-gauge {
+  border-color: var(--danger);
+}
+.fuel.hot .fuel-gauge i {
   background: linear-gradient(180deg, #ff9a7a, var(--danger) 50%, #a0002e);
   box-shadow: 0 0 14px var(--danger);
 }
-.fuse.critical {
-  animation: hotpulse 0.35s ease-in-out infinite, fuseshake 0.25s linear infinite;
+.fuel.hot .fuel-num {
+  color: #ff8aa6;
+}
+.fuel.hot {
+  animation: hotpulse 0.7s ease-in-out infinite;
+}
+.fuel.critical {
+  animation: hotpulse 0.35s ease-in-out infinite, fuelshake 0.25s linear infinite;
+}
+.fuel.critical .fuel-num b {
+  color: #fff;
+  text-shadow: 0 0 10px var(--danger), 0 2px 0 var(--ink);
 }
 @keyframes hotpulse {
   50% {
-    box-shadow: 0 3px 0 var(--ink), 0 0 16px var(--danger), inset 0 3px 6px rgba(0, 0, 0, 0.8);
-    filter: brightness(1.3);
+    filter: brightness(1.3) drop-shadow(0 0 8px var(--danger));
   }
 }
-@keyframes fuseshake {
+@keyframes fuelshake {
   25% {
     transform: translateX(-2px);
   }
@@ -710,27 +767,76 @@
     transform: translateX(2px);
   }
 }
-.fuse-label {
+.fuel-tick {
   position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  font-family: var(--pixel);
-  color: #fff;
-  text-shadow: 0 1px 0 #000, 1px 0 0 #000, -1px 0 0 #000, 0 -1px 0 #000;
+  right: 92px;
+  top: -4px;
+  font-family: var(--word);
+  font-weight: 900;
+  font-size: 1.15rem;
+  color: var(--xp);
+  text-shadow: 0 2px 0 var(--ink), 0 0 10px rgba(62, 240, 255, 0.8);
+  pointer-events: none;
+  animation: fuel-tick 1.6s ease-out forwards;
 }
-.fuse-label b {
-  font-size: 0.95rem;
-  font-variant-numeric: tabular-nums;
+.fuel-tick.burn {
+  color: var(--gold);
+  text-shadow: 0 2px 0 var(--ink), 0 0 12px rgba(255, 211, 77, 0.9);
+  font-size: 1.35rem;
 }
-.fuse-label small {
-  font-size: 0.7rem;
-  opacity: 0.85;
+@keyframes fuel-tick {
+  0% {
+    transform: translateY(8px) scale(0.5);
+    opacity: 0;
+  }
+  15% {
+    transform: translateY(0) scale(1.25);
+    opacity: 1;
+  }
+  30% {
+    transform: scale(1);
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-10px);
+    opacity: 0;
+  }
 }
-.fuse-label .icon {
-  filter: none;
+/* a burned heart drops into the tank and the tank flares */
+.burn-heart {
+  position: absolute;
+  left: 4px;
+  top: 3px;
+  pointer-events: none;
+  animation: burn-heart 0.8s cubic-bezier(0.5, 0, 0.9, 0.6) forwards;
+}
+@keyframes burn-heart {
+  0% {
+    transform: translate(10px, -52px) scale(1.7);
+    opacity: 1;
+  }
+  70% {
+    transform: translate(0, 0) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(0, 0) scale(0.2);
+    opacity: 0;
+  }
+}
+.fuel.burning .fuel-gauge {
+  animation: fuel-flare 0.9s ease-out 0.6s;
+}
+@keyframes fuel-flare {
+  30% {
+    box-shadow: 0 3px 0 var(--ink), 0 0 20px var(--gold);
+    filter: brightness(1.6);
+  }
+}
+.fuel-cap .icon {
+  filter: drop-shadow(0 0 4px rgba(255, 211, 77, 0.7));
 }
 
 /* tray of owned things */
@@ -934,7 +1040,8 @@
   z-index: 5;
   flex: none;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
   gap: 8px;
   padding: 8px calc(10px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left));
   background: linear-gradient(0deg, rgba(5, 3, 15, 0.9), rgba(5, 3, 15, 0.5));
@@ -995,6 +1102,93 @@
   color: var(--xp);
   line-height: 8px;
   min-height: 8px;
+}
+
+/* more than five buttons: a compact row */
+.action-bar.compact {
+  gap: 5px;
+  padding-left: calc(6px + env(safe-area-inset-left));
+  padding-right: calc(6px + env(safe-area-inset-right));
+}
+.action-bar.compact .act {
+  min-height: 54px;
+  border-width: 2px;
+  border-radius: 12px;
+}
+.action-bar.compact .act-name {
+  font-size: 0.7rem;
+  letter-spacing: 0;
+}
+.action-bar.compact .act .icon {
+  width: 22px;
+  height: 22px;
+}
+
+/* power moves: bury sinks a card into the stock, dig lifts a card onto the waste */
+.power-ghost {
+  position: fixed;
+  z-index: 35;
+  pointer-events: none;
+  box-sizing: border-box;
+  border-radius: 8px;
+  border: 2px solid var(--outline);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  overflow: hidden;
+  font-family: var(--word);
+  font-weight: 800;
+  font-size: 11px;
+  color: #fff;
+  --dx: 0px;
+  --dy: 0px;
+}
+.power-ghost.bury {
+  background: linear-gradient(180deg, var(--face-a), var(--face-b));
+  box-shadow: 2px 3px 0 var(--ink), 0 0 12px rgba(255, 61, 110, 0.6);
+  animation: bury-sink 0.42s cubic-bezier(0.5, 0, 0.8, 0.4) forwards;
+}
+.power-ghost.bury span {
+  padding-top: 4px;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.5);
+}
+.power-ghost.dig {
+  background: repeating-linear-gradient(45deg, #3a2f80 0 6px, #2a2260 6px 12px);
+  box-shadow: 2px 3px 0 var(--ink), 0 0 14px rgba(62, 240, 255, 0.7);
+  animation: dig-rise 0.45s cubic-bezier(0.2, 0.8, 0.3, 1) forwards;
+}
+@keyframes bury-sink {
+  0% {
+    transform: translate(0, 0) scale(1) rotate(0);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) scale(0.45) rotate(8deg);
+    opacity: 0;
+  }
+}
+@keyframes dig-rise {
+  0% {
+    transform: translate(0, 0) scale(0.9);
+    opacity: 1;
+  }
+  45% {
+    transform: translate(calc(var(--dx) * 0.4), calc(var(--dy) * 0.4 - 22px)) scale(1.12) rotate(-6deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) scale(1) rotate(0);
+    opacity: 0;
+  }
+}
+.power-land {
+  animation: power-land 0.42s ease-out !important;
+}
+@keyframes power-land {
+  35% {
+    transform: scale(1.08);
+    filter: brightness(1.6);
+  }
 }
 
 /* ---- effects ---- */
@@ -1322,6 +1516,17 @@
 }
 .tally .red {
   color: var(--danger);
+}
+.tally .banked {
+  border-color: var(--xp);
+  background: rgba(62, 240, 255, 0.12);
+}
+.tally .banked b {
+  font-size: 1.3em;
+}
+.tally .perfect span {
+  color: var(--gold);
+  font-weight: 800;
 }
 .tally .total {
   border-color: var(--gold);
@@ -1709,8 +1914,9 @@ button.item-card:disabled {
   .action-bar {
     grid-column: 2;
     grid-row: 2;
-    grid-template-columns: 1fr;
-    grid-template-rows: repeat(4, 1fr);
+    grid-auto-flow: row;
+    grid-auto-columns: auto;
+    grid-auto-rows: 1fr;
     width: 84px;
     padding: 6px calc(8px + env(safe-area-inset-right)) 6px 6px;
     border-top: none;
@@ -1750,7 +1956,7 @@ button.item-card:disabled {
 .level-badge b,
 .xp-bar span,
 .gold-badge b,
-.fuse-label b,
+.fuel-num b,
 .combo b,
 .tally b,
 .records dd,
@@ -1762,8 +1968,7 @@ button.item-card:disabled {
   font-weight: 900;
   font-variant-numeric: tabular-nums;
 }
-.xp-bar span,
-.fuse-label b {
+.xp-bar span {
   font-size: 0.85rem;
 }
 .level-badge b {

@@ -60,7 +60,7 @@ export function TitleScreen({ api }: { api: RunApi }) {
         <Icon name="elite" size={44} />
       </div>
       <Logo />
-      <p class="tagline">Sort words. Level up. Beat the boss.</p>
+      <p class="tagline">Seven floors. One tank of fuel. Beat the boss.</p>
       <div class="title-actions">
         {api.hasSaved ? (
           <>

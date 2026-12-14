@@ -79,6 +79,18 @@ describe('generateToughDeal', () => {
     }
   });
 
+  it('never picks a par above 1.5x the lowest candidate par', () => {
+    for (const seed of ['s1', 's2', 's3', 's4']) {
+      const opts = { candidates: 4, maxNodes: 5000, shorten: { maxNodes: 50 } };
+      const pars = [0, 1, 2, 3].map(
+        (i) => generateWinnableDeal(pack, t1, i === 0 ? seed : `${seed}/${i}`, { maxNodes: 5000, shorten: { maxNodes: 50 } }).par,
+      );
+      const got = generateToughDeal(pack, t1, seed, opts);
+      expect(got.par).toBeLessThanOrEqual(Math.min(...pars) * 1.5);
+      expect(pars).toContain(got.par);
+    }
+  });
+
   it('with one candidate equals generateWinnableDeal, and honours mods', () => {
     const one = generateToughDeal(pack, PRESETS.medium, 'one', { candidates: 1 });
     expect(one).toEqual(generateWinnableDeal(pack, PRESETS.medium, 'one'));

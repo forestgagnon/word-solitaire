@@ -46,6 +46,7 @@ export interface DragApi {
 function runIds(game: GameState, pick: Pick): CardId[] {
   if (pick.from.pile === 'waste') return game.waste.slice(-1);
   if (pick.from.pile === 'column') return game.columns[pick.from.index]!.up.slice(-pick.count);
+  if (pick.from.pile === 'pocket') return (game.pockets[pick.from.index] ?? []).slice(-pick.count);
   return [];
 }
 

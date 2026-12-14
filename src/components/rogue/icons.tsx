@@ -187,7 +187,22 @@ const ART: Record<string, () => JSX.Element> = {
       <path d="M6.5 18.5h11l1.5 3h-14z" fill="#5a4a9a" />
     </>
   ),
-  reserve: () => <path d="M13.5 2L5 13.5h5.8L9.5 22l9-12H12.8z" fill={GOLD} />,
+  /* a jerry can with a plus: a bigger tank */
+  reserve: () => (
+    <>
+      <path d="M5 8.5c0-1.4 1-2.5 2.4-2.5H15l3.6 3.6V20a1.5 1.5 0 0 1-1.5 1.5H6.5A1.5 1.5 0 0 1 5 20z" fill="#e0623a" />
+      <path d="M5 8.5c0-1.4 1-2.5 2.4-2.5H12v3H5z" fill="#ff9a6a" />
+      <path d="M12.5 6V2.8h3.6V6" fill="#6a5fb8" />
+      <path d="M11.8 12.5v6M8.8 15.5h6" stroke={PALE} stroke-width="2.6" fill="none" />
+    </>
+  ),
+  /* interface: one drop of fuel */
+  fuel: () => (
+    <>
+      <path d="M12 2.5C9 7 5.5 10.4 5.5 14.6a6.5 6.5 0 0 0 13 0C18.5 10.4 15 7 12 2.5z" fill={GOLD} />
+      <path d="M8.6 14.6a3.4 3.4 0 0 0 2.4 3.2" stroke="#fff6c2" stroke-width="1.8" fill="none" />
+    </>
+  ),
   magnet: () => (
     <>
       <path d="M4.5 3.5v8.5a7.5 7.5 0 0 0 15 0V3.5H15V12a3 3 0 0 1-6 0V3.5z" fill={RED} />
@@ -242,29 +257,44 @@ const ART: Record<string, () => JSX.Element> = {
       <path d="M5.5 19L16 8" fill="none" />
     </>
   ),
+  /* a pocket with a card poking out of the top */
   pocket: () => (
     <>
-      <path d="M4.5 5h15v8.5a7.5 7.5 0 0 1-15 0z" fill="#8f98c8" />
-      <path d="M4.5 5h15" stroke={PALE} stroke-width="2.4" fill="none" />
-      <path d="M9 11.5l3 3 3-3" stroke={K} stroke-width="2" fill="none" />
+      <rect x="7.5" y="2.5" width="9" height="11" rx="2" fill={PALE} />
+      <path d="M10 6h4" stroke="#6a5fb8" stroke-width="1.8" fill="none" />
+      <path d="M3.5 9.5h17v6.5a5 5 0 0 1-5 5h-7a5 5 0 0 1-5-5z" fill="#6f80d8" />
+      <path d="M3.5 9.5h17" stroke={PALE} stroke-width="2.6" fill="none" />
+      <path d="M6.5 13.6h11" stroke="#a9b6ff" stroke-width="1.6" stroke-dasharray="2.2 2" fill="none" />
     </>
   ),
+  /* two nested pockets with a small stack of cards in the back one */
   deepPockets: () => (
     <>
-      <path d="M3.5 6h11v7a5.5 5.5 0 0 1-11 0z" fill="#8f98c8" />
-      <path d="M9.5 9h11v7a5.5 5.5 0 0 1-11 0z" fill={PALE} />
+      <rect x="4.5" y="1.8" width="8" height="6" rx="1.6" fill="#8f98c8" />
+      <rect x="7" y="3.4" width="8" height="6" rx="1.6" fill="#c9d0ff" />
+      <rect x="9.5" y="5" width="8" height="6" rx="1.6" fill={PALE} />
+      <path d="M2.5 10.5h19v5.5a5 5 0 0 1-5 5h-9a5 5 0 0 1-5-5z" fill="#6f80d8" />
+      <path d="M2.5 10.5h19" stroke={PALE} stroke-width="2.6" fill="none" />
+      <path d="M8 16.6h8" stroke={GOLD} stroke-width="2.4" fill="none" />
     </>
   ),
+  /* a card sinks into a stack below it */
   bury: () => (
     <>
-      <rect x="6.5" y="3.5" width="11" height="9" rx="2" fill={PALE} />
-      <path d="M12 21V14.5M8.5 17.5l3.5 3.5 3.5-3.5" stroke={RED} stroke-width="2.6" fill="none" />
+      <rect x="4" y="14" width="16" height="3.4" rx="1.4" fill="#4a3f94" />
+      <rect x="4" y="18" width="16" height="3.4" rx="1.4" fill="#6a5fb8" />
+      <rect x="7.5" y="2.5" width="9" height="8.5" rx="2" fill={PALE} />
+      <path d="M12 12v5.5M8.8 14.6l3.2 3.4 3.2-3.4" stroke={RED} stroke-width="2.8" fill="none" />
     </>
   ),
+  /* a spade lifting a card out of a pile */
   dig: () => (
     <>
-      <rect x="6.5" y="11.5" width="11" height="9" rx="2" fill="#4a3f94" />
-      <path d="M12 12V4.5M8.5 8l3.5-3.5L15.5 8" stroke={CYAN} stroke-width="2.6" fill="none" />
+      <rect x="4" y="16.5" width="16" height="4.6" rx="1.6" fill="#4a3f94" />
+      <rect x="8" y="2.5" width="8.5" height="8.2" rx="2" fill={CYAN} />
+      <path d="M12.2 15V8.2M9.4 10.8l2.8-2.8 2.8 2.8" stroke={K} stroke-width="2.6" fill="none" />
+      <path d="M12.2 15V8.2M9.4 10.8l2.8-2.8 2.8 2.8" stroke={GOLD} stroke-width="1.4" fill="none" />
+      <path d="M3.5 16.5h5.2l1.1-3.2h4.4l1.1 3.2" fill="none" stroke="none" />
     </>
   ),
   secondWind: () => (

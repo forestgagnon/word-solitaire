@@ -19,7 +19,8 @@ export type Tap =
   | { on: 'waste' }
   | { on: 'column'; index: number; cardIndex: number | null }
   | { on: 'slot'; index: number }
-  | { on: 'pit' };
+  | { on: 'pit' }
+  | { on: 'pocket'; index: number; cardIndex: number | null };
 
 export interface TapResult {
   ui: UiState;
@@ -38,14 +39,22 @@ function pickFor(game: GameState, tap: Tap): Pick | null {
     if (!col || tap.cardIndex < 0 || tap.cardIndex >= col.up.length) return null;
     return { from: { pile: 'column', index: tap.index }, count: col.up.length - tap.cardIndex };
   }
+  if (tap.on === 'pocket') {
+    const cell = game.pockets[tap.index];
+    if (!cell || cell.length === 0) return null;
+    // a tap on the cell itself takes the top card; a tap on a card of a stack takes it and those above
+    const from = tap.cardIndex === null || tap.cardIndex >= cell.length ? cell.length - 1 : Math.max(0, tap.cardIndex);
+    return { from: { pile: 'pocket', index: tap.index }, count: cell.length - from };
+  }
   return null;
 }
 
-function tapPile(tap: Tap): PileRef | null {
+export function tapPile(tap: Tap): PileRef | null {
   if (tap.on === 'waste') return { pile: 'waste' };
   if (tap.on === 'column') return { pile: 'column', index: tap.index };
   if (tap.on === 'slot') return { pile: 'slot', index: tap.index };
   if (tap.on === 'pit') return { pile: 'pit' };
+  if (tap.on === 'pocket') return { pile: 'pocket', index: tap.index };
   return null;
 }
 
@@ -57,11 +66,23 @@ function select(game: GameState, pick: Pick): TapResult {
       return { ui: { ...IDLE, shake: pick.from }, move: null };
     }
   }
+  if (pick.from.pile === 'pocket') {
+    const cell = game.pockets[pick.from.index]!;
+    if (!isValidRun(game, cell.slice(cell.length - pick.count))) {
+      return { ui: { ...IDLE, shake: pick.from }, move: null };
+    }
+  }
   return { ui: { ...IDLE, selection: pick }, move: null };
 }
 
 function inSelectedRun(game: GameState, sel: Pick, tap: Tap): boolean {
   if (tap.on === 'waste') return sel.from.pile === 'waste';
+  if (tap.on === 'pocket') {
+    if (sel.from.pile !== 'pocket' || sel.from.index !== tap.index) return false;
+    const cell = game.pockets[tap.index];
+    if (!cell) return false;
+    return tap.cardIndex === null ? sel.count === 1 : tap.cardIndex >= cell.length - sel.count;
+  }
   if (tap.on !== 'column' || tap.cardIndex === null || sel.from.pile !== 'column') return false;
   if (sel.from.index !== tap.index) return false;
   const col = game.columns[tap.index];
@@ -107,4 +128,34 @@ export function applyHint(ui: UiState, result: HintResult): { ui: UiState; toast
       ? { from: m.from, count: m.count, to: m.to }
       : { from: 'stock', count: 1, to: null };
   return { ui: { ...IDLE, hint }, toast: null };
+}
+
+/** A power that asks for a target: the next tap picks the card or column it works on. */
+export type PowerMode = 'bury' | 'dig';
+
+export type PowerAction = { kind: 'bury'; from: PileRef } | { kind: 'dig'; column: number };
+
+export const BURY_NOTE = 'Tap a card to bury it.';
+export const DIG_NOTE = 'Tap a column with face-down cards.';
+
+/**
+ * What a tap does while Bury or Dig waits for a target. Bury takes the waste or the top of any
+ * column; Dig takes a column that still has face-down cards. Null: nothing to do there.
+ */
+export function powerTap(game: GameState, mode: PowerMode, tap: Tap): PowerAction | null {
+  if (mode === 'bury') {
+    if (tap.on === 'waste') return game.waste.length > 0 ? { kind: 'bury', from: { pile: 'waste' } } : null;
+    if (tap.on === 'column') {
+      const col = game.columns[tap.index];
+      if (!col || isColumnLocked(game, tap.index) || col.up.length === 0) return null;
+      return { kind: 'bury', from: { pile: 'column', index: tap.index } };
+    }
+    return null;
+  }
+  if (tap.on === 'column') {
+    const col = game.columns[tap.index];
+    if (!col || isColumnLocked(game, tap.index) || col.down.length === 0) return null;
+    return { kind: 'dig', column: tap.index };
+  }
+  return null;
 }

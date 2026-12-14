@@ -60,6 +60,7 @@ export function FloorEnd({ run, api }: { run: RunState; api: RunApi }) {
   const won = f.result === 'won';
   const used = movesUsed(f);
   const left = Math.max(0, run.fuel);
+  const perfect = won && used <= f.par;
   const bossAgain = !won && f.kind === 'boss' && run.hearts > 0;
   return (
     <Dialog labelledBy="fe-title" onClose={noop} class={'floor-end ' + (won ? 'won' : 'lost')}>
@@ -75,31 +76,43 @@ export function FloorEnd({ run, api }: { run: RunState; api: RunApi }) {
       </h2>
       <ul class="tally">
         <li style={{ '--delay': '250ms' }}>
-          <span>Moves used</span>
-          <b>
-            {used} moves
-          </b>
+          <span>Fuel granted</span>
+          <b class="cyan">+{f.grant}</b>
+        </li>
+        <li style={{ '--delay': '400ms' }}>
+          <span>Fuel spent ({used} {used === 1 ? 'move' : 'moves'})</span>
+          <b class="red">-{used}</b>
+        </li>
+        {f.burned > 0 && (
+          <li style={{ '--delay': '500ms' }}>
+            <span>Burned for fuel</span>
+            <b class="cyan">+{f.burned}</b>
+          </li>
+        )}
+        <li style={{ '--delay': '600ms' }} class="banked">
+          <span>Fuel banked</span>
+          <b class="cyan">{left}</b>
         </li>
         {won && (
           <>
-            <li style={{ '--delay': '450ms' }}>
+            <li style={{ '--delay': '750ms' }}>
               <span>Floor XP</span>
               <b class="cyan">+{f.rewards.xp}</b>
             </li>
-            <li style={{ '--delay': '650ms' }}>
+            <li style={{ '--delay': '900ms' }}>
               <span>Floor gold</span>
               <b class="gold">+{f.rewards.gold - f.rewards.efficiencyGold}</b>
             </li>
-            <li style={{ '--delay': '850ms' }}>
-              <span>
-                {left} fuel banked
-              </span>
-              <b class="gold">+{f.rewards.efficiencyGold}</b>
-            </li>
+            {f.rewards.efficiencyGold > 0 && (
+              <li style={{ '--delay': '1050ms' }} class={perfect ? 'perfect' : ''}>
+                <span>{perfect ? `Perfect! (par ${f.par})` : 'Under the grant'}</span>
+                <b class="gold">+{f.rewards.efficiencyGold}</b>
+              </li>
+            )}
           </>
         )}
         {!won && (
-          <li style={{ '--delay': '450ms' }}>
+          <li style={{ '--delay': '750ms' }}>
             <span>{f.heartsLost > 0 ? 'Hearts lost' : 'Second Wind saved your heart'}</span>
             <b class="red">{f.heartsLost > 0 ? `-${f.heartsLost}` : '0'}</b>
           </li>

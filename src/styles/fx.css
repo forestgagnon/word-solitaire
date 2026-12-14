@@ -9,7 +9,7 @@
   pointer-events: none;
 }
 
-/* one-shot pulse used by effect landings (xp bar, gold, fuse, hearts, level badge, combo) */
+/* one-shot pulse used by effect landings (xp bar, gold, fuel, hearts, level badge, combo) */
 .fx-pulse {
   animation: fx-pop 0.5s cubic-bezier(0.2, 1.8, 0.4, 1) !important;
 }

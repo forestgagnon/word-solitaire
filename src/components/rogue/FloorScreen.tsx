@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'preact/hooks';
-import type { RunApi } from '../../app/useRun';
+import type { PowerFx, RunApi } from '../../app/useRun';
 import type { FxEvent, RunState } from '../../run';
+import { pulseEl } from '../../fx/anchors';
+import { sound } from '../../fx/sound';
+import { BURY_NOTE, DIG_NOTE } from '../../ui/controller';
 import { warpMode } from '../../ui/warp';
 import { Board } from '../Board';
 import { ComboCounter, Hud } from './Hud';
@@ -71,6 +74,36 @@ function Pips({ n, max = 6 }: { n: number; max?: number }) {
   );
 }
 
+/** The flight of a power move: the buried card sinks into the stock, the dug card rises to the waste. */
+function PowerGhost({ fx }: { fx: PowerFx }) {
+  useEffect(() => {
+    sound.play('tick');
+    const t = setTimeout(() => {
+      pulseEl(document.querySelector<HTMLElement>(fx.kind === 'bury' ? '.card.stock' : '.waste > .card:last-child'), 'power-land', 420);
+    }, 330);
+    return () => clearTimeout(t);
+  }, [fx.id]);
+  const dx = fx.to.left + fx.to.width / 2 - (fx.from.left + fx.from.width / 2);
+  const dy = fx.to.top + fx.to.height / 2 - (fx.from.top + fx.from.height / 2);
+  return (
+    <div
+      key={fx.id}
+      class={'power-ghost ' + fx.kind}
+      aria-hidden="true"
+      style={{
+        left: `${fx.from.left}px`,
+        top: `${fx.from.top}px`,
+        width: `${fx.from.width}px`,
+        height: `${fx.from.height}px`,
+        '--dx': `${dx}px`,
+        '--dy': `${dy}px`,
+      }}
+    >
+      {fx.kind === 'bury' && fx.text && <span>{fx.text}</span>}
+    </div>
+  );
+}
+
 export function FloorScreen({ api, onPause }: { api: RunApi; onPause(): void }) {
   const run = api.run!;
   const f = run.floor!;
@@ -78,8 +111,25 @@ export function FloorScreen({ api, onPause }: { api: RunApi; onPause(): void }) 
   const live = run.phase === 'floor' && f.result === null;
   const thirdEye = run.evolutions.includes('thirdEye');
   const canPeek = live && (thirdEye || f.peeksLeft > 0);
+  // A power button is hidden while it has no charge and the upgrade is not owned.
+  const owns = (id: 'bury' | 'dig' | 'peek' | 'oracle') => (run.upgrades[id] ?? 0) > 0;
+  const showBury = f.buryLeft > 0 || owns('bury');
+  const showDig = f.digLeft > 0 || owns('dig');
+  const showPeek = f.peeksLeft > 0 || owns('peek') || thirdEye;
+  const showHint = f.hintsLeft > 0 || owns('oracle');
+  const buttons = 2 + [showBury, showDig, showPeek, showHint].filter(Boolean).length;
   const [impact, setImpact] = useState<'shake' | null>(null);
   const [flash, setFlash] = useState<'white' | 'red' | null>(null);
+
+  // Escape leaves peek, bury and dig mode.
+  useEffect(() => {
+    if (!api.peekMode && !api.powerMode) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') api.cancelModes();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [api.peekMode, api.powerMode]);
 
   useEffect(() => {
     if (api.fx.id === 0 || api.reduced) return;
@@ -114,30 +164,67 @@ export function FloorScreen({ api, onPause }: { api: RunApi; onPause(): void }) 
         />
         <ComboCounter combo={f.combo} overdrive={run.upgrades.overdrive ?? 0} />
         {api.peekMode && <div class="peek-note" role="status">Tap a face-down card to peek.</div>}
+        {api.powerMode && (
+          <div class="peek-note" role="status">
+            {api.powerMode === 'bury' ? BURY_NOTE : DIG_NOTE}
+          </div>
+        )}
       </div>
-      <nav class="action-bar" aria-label="Floor actions">
+      <nav class={'action-bar' + (buttons > 5 ? ' compact' : '')} aria-label="Floor actions">
         <button type="button" class="act" onClick={api.undo} disabled={!live || f.undosLeft <= 0 || f.history.past.length === 0} aria-label={`Undo, ${f.undosLeft} left`}>
           <Icon name="rewind" size={26} />
           <span class="act-name">Undo</span>
           <Pips n={f.undosLeft} />
         </button>
-        <button
-          type="button"
-          class={'act' + (api.peekMode ? ' active' : '')}
-          onClick={api.togglePeek}
-          disabled={!canPeek}
-          aria-pressed={api.peekMode}
-          aria-label={thirdEye ? 'Peek, unlimited' : `Peek, ${f.peeksLeft} left`}
-        >
-          <Icon name="peek" size={26} />
-          <span class="act-name">Peek</span>
-          {thirdEye ? <span class="count">&infin;</span> : <Pips n={f.peeksLeft} />}
-        </button>
-        <button type="button" class="act" onClick={api.hint} disabled={!live || f.hintsLeft <= 0 || api.hinting} aria-label={`Hint, ${f.hintsLeft} left`}>
-          <Icon name="bulb" size={26} />
-          <span class="act-name">Hint</span>
-          <Pips n={f.hintsLeft} />
-        </button>
+        {showBury && (
+          <button
+            type="button"
+            class={'act' + (api.powerMode === 'bury' ? ' active' : '')}
+            onClick={() => api.togglePower('bury')}
+            disabled={!live || (f.buryLeft <= 0 && api.powerMode !== 'bury')}
+            aria-pressed={api.powerMode === 'bury'}
+            aria-label={`Bury, ${f.buryLeft} left`}
+          >
+            <Icon name="bury" size={26} />
+            <span class="act-name">Bury</span>
+            <Pips n={f.buryLeft} />
+          </button>
+        )}
+        {showDig && (
+          <button
+            type="button"
+            class={'act' + (api.powerMode === 'dig' ? ' active' : '')}
+            onClick={() => api.togglePower('dig')}
+            disabled={!live || (f.digLeft <= 0 && api.powerMode !== 'dig')}
+            aria-pressed={api.powerMode === 'dig'}
+            aria-label={`Dig, ${f.digLeft} left`}
+          >
+            <Icon name="dig" size={26} />
+            <span class="act-name">Dig</span>
+            <Pips n={f.digLeft} />
+          </button>
+        )}
+        {showPeek && (
+          <button
+            type="button"
+            class={'act' + (api.peekMode ? ' active' : '')}
+            onClick={api.togglePeek}
+            disabled={!canPeek}
+            aria-pressed={api.peekMode}
+            aria-label={thirdEye ? 'Peek, unlimited' : `Peek, ${f.peeksLeft} left`}
+          >
+            <Icon name="peek" size={26} />
+            <span class="act-name">Peek</span>
+            {thirdEye ? <span class="count">&infin;</span> : <Pips n={f.peeksLeft} />}
+          </button>
+        )}
+        {showHint && (
+          <button type="button" class="act" onClick={api.hint} disabled={!live || f.hintsLeft <= 0 || api.hinting} aria-label={`Hint, ${f.hintsLeft} left`}>
+            <Icon name="bulb" size={26} />
+            <span class="act-name">Hint</span>
+            <Pips n={f.hintsLeft} />
+          </button>
+        )}
         <button type="button" class="act" onClick={onPause} aria-label="Pause">
           <Icon name="pause" size={26} />
           <span class="act-name">Pause</span>
@@ -145,6 +232,7 @@ export function FloorScreen({ api, onPause }: { api: RunApi; onPause(): void }) 
         </button>
       </nav>
       <FxLayer fx={api.fx} run={run} />
+      {api.powerFx && !api.reduced && <PowerGhost fx={api.powerFx} />}
       {flash && <div class={'flash ' + flash} aria-hidden="true" />}
     </div>
   );

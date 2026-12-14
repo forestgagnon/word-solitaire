@@ -1,6 +1,6 @@
 import type { DealConfig, GameState, Pack } from '../game';
 import { handleRequest } from './handle';
-import type { GenerateOptions, WinnableDeal } from './generate';
+import type { GenerateOptions, ToughOptions, WinnableDeal } from './generate';
 import type { HintOptions, HintResult } from './hint';
 import type { SolverRequest, SolverResponse } from './protocol';
 import type { SolveOptions, SolveResult } from './solver';
@@ -9,6 +9,7 @@ export interface SolverClient {
   solve(state: GameState, opts?: SolveOptions): Promise<SolveResult>;
   hint(state: GameState, opts?: HintOptions): Promise<HintResult>;
   generate(pack: Pack, config: DealConfig, baseSeed: string, opts?: GenerateOptions): Promise<WinnableDeal>;
+  tough(pack: Pack, config: DealConfig, seed: string, opts: ToughOptions): Promise<WinnableDeal>;
   dispose(): void;
 }
 
@@ -94,6 +95,8 @@ export function createSolverClient(options: SolverClientOptions = {}): SolverCli
     hint: (state, opts) => request<HintResult>({ type: 'hint', payload: { state, opts } }),
     generate: (pack, config, baseSeed, opts) =>
       request<WinnableDeal>({ type: 'generate', payload: { pack, config, baseSeed, opts } }),
+    tough: (pack, config, seed, opts) =>
+      request<WinnableDeal>({ type: 'tough', payload: { pack, config, seed, opts } }),
     dispose: () => {
       worker?.terminate();
       worker = null;

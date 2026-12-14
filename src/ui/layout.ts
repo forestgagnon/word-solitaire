@@ -7,6 +7,11 @@ const WANT_TABLEAU_CARDS = 6.5; // tableau height to keep, in card heights, befo
 const MAX_CARD_W = 96;
 const GAP = 6;
 
+/** Height of the pocket row in card heights (cells show the top part of a card). */
+export const POCKET_ROW = 0.62;
+/** Label of an empty pocket cell. */
+export const POCKET_LABEL = 'POCKET';
+
 export interface LayoutInput {
   width: number; // usable content width in px (safe areas and padding already removed)
   height: number; // usable content height in px (toolbar already removed)
@@ -15,6 +20,8 @@ export interface LayoutInput {
   landscape: boolean;
   /** The Pit sits in the top row (it takes one more card width). */
   pit?: boolean;
+  /** Number of pockets; they get a row of their own under the top row (in the rail in landscape). */
+  pockets?: number;
 }
 
 export interface Layout {
@@ -29,30 +36,32 @@ const MIN_TABLEAU_CARDS = 3.5; // the tableau must at least show this many card 
 export function computeLayout(i: LayoutInput): Layout {
   let cardW: number;
   let tableauH: number;
+  const pr = i.pockets ? POCKET_ROW : 0; // pocket row height in card heights
+  const pg = i.pockets ? GAP : 0; // and the gap under it
   if (i.landscape) {
     const rail = i.pit ? 3 : 2; // the stock row is two cards wide, three with the pit
     const railRows = Math.ceil(i.slots / 2) + 1; // slots in two columns, plus the stock row (the pit shares it)
-    const byRail = (i.height - (railRows - 1) * GAP) / railRows / CARD_RATIO;
+    const byRail = (i.height - (railRows - 1) * GAP - pg) / (railRows + pr) / CARD_RATIO;
     const byTableau = (i.height / MIN_TABLEAU_CARDS) / CARD_RATIO;
     const byWidth = (i.width - 2 * (GAP * 2) - (i.cols + rail - 1) * GAP) / (i.cols + rail);
     cardW = Math.min(byRail, byTableau, byWidth, MAX_CARD_W);
     tableauH = i.height;
   } else {
     // the top row holds every slot plus the stock, the waste and maybe the pit, so it may be wider than the tableau
-    const cols = Math.max(i.cols, i.slots + 2 + (i.pit ? 1 : 0));
+    const cols = Math.max(i.cols, i.slots + 2 + (i.pit ? 1 : 0), i.pockets ?? 0);
     const byWidth = (i.width - (cols - 1) * GAP) / cols;
-    // the top row (one card) plus at least MIN_TABLEAU_CARDS card heights must fit
-    const byHeight = (i.height - 2 * GAP) / ((1 + MIN_TABLEAU_CARDS) * CARD_RATIO);
+    // the top row (one card), the pocket row and at least MIN_TABLEAU_CARDS card heights must fit
+    const byHeight = (i.height - 2 * GAP - pg) / ((1 + pr + MIN_TABLEAU_CARDS) * CARD_RATIO);
     cardW = Math.min(byWidth, byHeight, MAX_CARD_W);
-    tableauH = i.height - cardW * CARD_RATIO - 2 * GAP;
+    tableauH = i.height - cardW * CARD_RATIO * (1 + pr) - 2 * GAP - pg;
   }
   cardW = Math.max(24, Math.floor(cardW * 100) / 100);
   let ratio = CARD_RATIO;
   if (!i.landscape) {
     // height to spare: make the cards taller (the width stays) while the tableau keeps its room
-    const fit = (i.height - 2 * GAP) / (cardW * (1 + WANT_TABLEAU_CARDS));
+    const fit = (i.height - 2 * GAP - pg) / (cardW * (1 + pr + WANT_TABLEAU_CARDS));
     ratio = Math.min(MAX_RATIO, Math.max(CARD_RATIO, fit));
-    tableauH = i.height - cardW * ratio - 2 * GAP;
+    tableauH = i.height - cardW * ratio * (1 + pr) - 2 * GAP - pg;
   }
   return { cardW, cardH: cardW * ratio, tableauH: Math.max(0, tableauH) };
 }
