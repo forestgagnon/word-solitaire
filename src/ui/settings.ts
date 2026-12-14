@@ -1,7 +1,7 @@
 export type Theme = 'system' | 'light' | 'dark';
 
 export interface Settings {
-  showMoves: boolean; // "Counted mode"
+  showScore: boolean; // "Counted mode"
   theme: Theme;
   packs: string[];
   haptics: boolean; // vibration feedback, off by default
@@ -9,7 +9,7 @@ export interface Settings {
 }
 
 export const DEFAULT_SETTINGS: Settings = {
-  showMoves: false,
+  showScore: true,
   theme: 'system',
   packs: ['everyday', 'trivia'],
   haptics: false,

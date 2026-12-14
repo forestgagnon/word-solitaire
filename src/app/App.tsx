@@ -6,6 +6,7 @@ import { SettingsSheet } from '../components/SettingsSheet';
 import { StatsSheet } from '../components/StatsSheet';
 import { Toast } from '../components/Toast';
 import { Toolbar } from '../components/Toolbar';
+import { ScoreBar } from '../components/ScoreBar';
 import { WinDialog } from '../components/WinDialog';
 import { dailyKey, dailyLabel } from '../ui/daily';
 import { announceMove } from '../ui/announce';
@@ -107,8 +108,9 @@ export function App({ storage }: { storage?: StorageLike }) {
   const today = dailyKey(new Date());
 
   return (
-    <div class="app">
+    <div class={g.settings.showScore ? "app with-score" : "app"}>
       <UpdateNotice />
+      {g.settings.showScore && <ScoreBar moves={g.game.moves} par={g.meta.par} />}
       <Board game={g.game} ui={g.ui} dealing={g.dealing} celebrate={celebrating} onTap={g.tap} onDrop={(from, count, to) => {
           const ok = g.dropMove(from, count, to);
           if (!ok) haptic('invalid', g.settings.haptics);
@@ -128,9 +130,6 @@ export function App({ storage }: { storage?: StorageLike }) {
         </div>
       )}
       <Toolbar
-        moves={g.game.moves}
-        par={g.meta.par}
-        showMoves={g.settings.showMoves}
         canUndo={g.canUndo}
         hinting={g.hinting}
         onNew={() => setSheet('new')}

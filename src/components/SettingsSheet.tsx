@@ -67,11 +67,11 @@ export function SettingsSheet({ settings, onChange, onStats, onIntro, onClose }:
           </div>
         </div>
         <label class="setting toggle">
-          <span class="setting-label">Counted mode (show move count)</span>
+          <span class="setting-label">Show score (moves and par)</span>
           <input
             type="checkbox"
-            checked={settings.showMoves}
-            onChange={(e) => onChange({ showMoves: (e.currentTarget as HTMLInputElement).checked })}
+            checked={settings.showScore}
+            onChange={(e) => onChange({ showScore: (e.currentTarget as HTMLInputElement).checked })}
           />
         </label>
         {canVibrate() && (

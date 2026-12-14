@@ -60,7 +60,7 @@ function checkedDealSync(settings: Settings): Dealt {
   const deal = generateWinnableDeal(packFor(settings.packs), GAME_CONFIG, randomSeed(), { maxAttempts: 200 });
   return {
     history: createHistory(deal.state),
-    meta: { ...defaultMeta(), par: deal.par, counted: settings.showMoves },
+    meta: { ...defaultMeta(), par: deal.par, counted: settings.showScore },
   };
 }
 
@@ -69,7 +69,7 @@ async function dealRandom(settings: Settings): Promise<Dealt> {
     const deal = await getSolver().generate(packFor(settings.packs), GAME_CONFIG, randomSeed());
     return {
       history: createHistory(deal.state),
-      meta: { ...defaultMeta(), par: deal.par, counted: settings.showMoves },
+      meta: { ...defaultMeta(), par: deal.par, counted: settings.showScore },
     };
   } catch {
     return checkedDealSync(settings);
@@ -77,7 +77,7 @@ async function dealRandom(settings: Settings): Promise<Dealt> {
 }
 
 async function dealDaily(key: string, settings: Settings): Promise<Dealt> {
-  const base = { ...defaultMeta(), mode: 'daily' as const, date: key, counted: settings.showMoves };
+  const base = { ...defaultMeta(), mode: 'daily' as const, date: key, counted: settings.showScore };
   try {
     const deal = await getSolver().generate(dailyPack(), dailyConfig(), dailySeed(key));
     return { history: createHistory(deal.state), meta: { ...base, par: deal.par } };

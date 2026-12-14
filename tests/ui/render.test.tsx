@@ -73,12 +73,12 @@ describe('App', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
-  it('opens settings and shows the move counter in counted mode', () => {
+  it('shows the score bar by default and hides it from settings', () => {
     const { container } = render(<App storage={fakeStorage()} />);
-    expect(container.querySelector('.moves')).toBeNull();
+    expect(container.querySelector('.scorebar')?.textContent).toContain('Moves');
     fireEvent.click(screen.getByRole('button', { name: 'Settings' }));
-    fireEvent.click(screen.getByRole('checkbox', { name: /Counted mode/ }));
-    expect(container.querySelector('.moves')?.textContent).toContain('Moves 0');
+    fireEvent.click(screen.getByRole('checkbox', { name: /Show score/ }));
+    expect(container.querySelector('.scorebar')).toBeNull();
   });
 
   it('offers new game and daily deal from the New button', () => {
@@ -104,9 +104,7 @@ describe('App', () => {
 
   it('shows par next to moves once the solver deal arrives', async () => {
     const { container } = render(<App storage={fakeStorage()} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Settings' }));
-    fireEvent.click(screen.getByRole('checkbox', { name: /Counted mode/ }));
-    await waitFor(() => expect(container.querySelector('.moves')?.textContent).toMatch(/Moves 0 · Par \d+/), {
+    await waitFor(() => expect(container.querySelector('.scorebar')?.textContent).toMatch(/Moves 0 · Par \d+/), {
       timeout: 15000,
     });
   }, 20000);

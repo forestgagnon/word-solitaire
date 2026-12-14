@@ -18,7 +18,7 @@ export function loadSettings(storage: StorageLike): Settings {
     if (!raw) return out;
     const v = JSON.parse(raw) as Record<string, unknown>;
     if (v === null || typeof v !== 'object') return out;
-    if (typeof v.showMoves === 'boolean') out.showMoves = v.showMoves;
+    if (typeof v.showScore === 'boolean') out.showScore = v.showScore;
     if (typeof v.haptics === 'boolean') out.haptics = v.haptics;
     if (typeof v.seenIntro === 'boolean') out.seenIntro = v.seenIntro;
     if (v.theme === 'system' || v.theme === 'light' || v.theme === 'dark') out.theme = v.theme;

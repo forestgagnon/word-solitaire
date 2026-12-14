@@ -51,13 +51,16 @@ describe('storage', () => {
     const s = fake();
     saveSettings(s, { ...DEFAULT_SETTINGS, theme: 'dark' });
     expect(loadSettings(s)).toEqual({ ...DEFAULT_SETTINGS, theme: 'dark' });
-    s.m.set(SETTINGS_KEY, JSON.stringify({ difficulty: 'hard', drawCount: 3, showMoves: true, theme: 'dark' }));
+    s.m.set(SETTINGS_KEY, JSON.stringify({ difficulty: 'hard', drawCount: 3, showScore: true, theme: 'dark' }));
     const old = loadSettings(s);
-    expect(old).toEqual({ ...DEFAULT_SETTINGS, showMoves: true, theme: 'dark' });
+    expect(old).toEqual({ ...DEFAULT_SETTINGS, showScore: true, theme: 'dark' });
     expect(old).not.toHaveProperty('difficulty');
     expect(old).not.toHaveProperty('drawCount');
-    s.m.set(SETTINGS_KEY, JSON.stringify({ difficulty: 'nope', showMoves: true, extra: 1, theme: 5 }));
-    expect(loadSettings(s)).toEqual({ ...DEFAULT_SETTINGS, showMoves: true });
+    // saves from before the score bar used showMoves (off by default); they now get the score shown
+    s.m.set(SETTINGS_KEY, JSON.stringify({ showMoves: false }));
+    expect(loadSettings(s).showScore).toBe(true);
+    s.m.set(SETTINGS_KEY, JSON.stringify({ difficulty: 'nope', showScore: true, extra: 1, theme: 5 }));
+    expect(loadSettings(s)).toEqual({ ...DEFAULT_SETTINGS, showScore: true });
     s.m.set(SETTINGS_KEY, JSON.stringify({ packs: ['trivia', 'bogus'] }));
     expect(loadSettings(s).packs).toEqual(['trivia']);
     s.m.set(SETTINGS_KEY, JSON.stringify({ packs: [] }));
