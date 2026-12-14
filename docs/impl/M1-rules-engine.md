@@ -94,7 +94,7 @@ export interface Slot {
 export interface DealConfig {
   categories: number;         // categories in the deal, e.g. 6
   wordsPerCategory: [min: number, max: number]; // inclusive, e.g. [4, 6]
-  slots: number;              // must be >= 1 and < categories (validated)
+  slots: number;              // 1 <= slots <= categories (Easy uses slots === categories)
   columns: number;            // e.g. 5
   faceDown: number[];         // face-down cards per column; length === columns, e.g. [0,1,2,3,4]
   drawCount: 1 | 3;           // cards turned per draw (player setting, default 1)
@@ -129,7 +129,7 @@ Built-in presets, exported from `deal.ts`:
 
 ```ts
 export const PRESETS = {
-  easy:   { categories: 4, wordsPerCategory: [4, 5], slots: 3, columns: 4, faceDown: [0, 1, 1, 2], drawCount: 1 },
+  easy:   { categories: 4, wordsPerCategory: [4, 5], slots: 4, columns: 4, faceDown: [0, 1, 1, 2], drawCount: 1 },
   medium: { categories: 6, wordsPerCategory: [4, 6], slots: 4, columns: 5, faceDown: [0, 1, 2, 2, 3], drawCount: 1 },
   hard:   { categories: 8, wordsPerCategory: [5, 7], slots: 4, columns: 6, faceDown: [1, 2, 2, 3, 3, 4], drawCount: 1 },
 } satisfies Record<string, DealConfig>;
@@ -185,7 +185,7 @@ export function validateConfig(config: DealConfig): string[];   // problems, emp
 export function dealGame(pack: Pack, config: DealConfig, seed: string): GameState;
 ```
 
-`validateConfig`: drawCount is 1 or 3, categories >= 2, 1 <= slots < categories, columns >= 1, `faceDown.length === columns`, all faceDown >= 0, 1 <= min <= max.
+`validateConfig`: drawCount is 1 or 3, categories >= 2, 1 <= slots <= categories, columns >= 1, `faceDown.length === columns`, all faceDown >= 0, 1 <= min <= max.
 
 `dealGame` (throws `Error` with a clear message if config is invalid or the pack cannot satisfy it):
 

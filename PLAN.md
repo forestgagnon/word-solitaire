@@ -2,7 +2,7 @@
 
 A solitaire-style card game for phones, played in the browser. Cards carry words instead of suits and ranks. You sort words into their categories to clear the board.
 
-Working title: **Word Solitaire** (rename any time).
+Codename: **Word Solitaire** (final name to be decided).
 
 ## Principles
 
@@ -38,7 +38,7 @@ A deal uses several categories (4 to 8 depending on difficulty), each with one c
 
 - **Stock and waste**: tap the stock to turn one card (or three, as a setting) onto the waste. When the stock is empty, tap to recycle the waste.
 - **Tableau**: 4 to 6 columns. Each column has some face-down cards with one face-up card on top.
-- **Category slots**: fewer slots than categories in the deal (for example 4 slots for 6 categories). This is the core puzzle: you must choose which categories to open and finish first.
+- **Category slots**: set by difficulty. Easy gives one slot per category. Medium and Hard give fewer slots than categories (for example 4 slots for 6 categories), so you must choose which categories to open and finish first.
 
 ### Moves
 
@@ -165,11 +165,11 @@ Later ideas: custom packs, share a deal by link (seed in the URL), color-blind f
 - Single player only.
 - Stock draw is a setting: one card (default) or three.
 - Category cards may sit in an empty column.
-- Fewer slots than categories (the main puzzle).
+- Slots depend on difficulty: Easy has one slot per category; harder levels have fewer slots than categories, so you choose which to finish first.
 - Counted mode (move count as score) is optional; Relaxed is the default.
 - Content is family-friendly. Ships with everyday categories plus a trivia pack (capitals, elements, art and similar knowledge categories). Player-made categories come after the first release.
 - Clean, minimal look with light and dark themes. No sound in v1.
-- Name: Word Solitaire.
+- "Word Solitaire" is a codename. The real name will be decided later.
 - Daily deal and local stats, with no streak pressure.
 - Hosting: GitHub Pages. The repo will be made public at deploy time.
 
