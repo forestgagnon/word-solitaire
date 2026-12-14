@@ -17,6 +17,14 @@ export const PRESETS = {
   hard: { categories: 8, wordsPerCategory: [5, 7], slots: 4, columns: 6, faceDown: [1, 2, 2, 3, 3, 4], drawCount: 1 },
 } satisfies Record<string, DealConfig>;
 
+/** The one mode: hard layout, turning three cards at a time. */
+export const GAME_CONFIG: DealConfig = {
+  ...PRESETS.hard,
+  wordsPerCategory: [...PRESETS.hard.wordsPerCategory] as [number, number],
+  faceDown: [...PRESETS.hard.faceDown],
+  drawCount: 3,
+};
+
 export type PresetName = keyof typeof PRESETS;
 
 /** Returns a list of problems; empty if the config is valid. */

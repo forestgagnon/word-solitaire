@@ -1,4 +1,4 @@
-import { PRESETS, type DealConfig, type Pack } from '../game';
+import { GAME_CONFIG, type DealConfig, type Pack } from '../game';
 import { packFor } from '../content/packs';
 import { generateWinnableDeal, type WinnableDeal } from '../solver/generate';
 
@@ -15,8 +15,7 @@ export function dailySeed(key: string): string {
 }
 
 export function dailyConfig(): DealConfig {
-  const p = PRESETS.medium;
-  return { ...p, wordsPerCategory: [...p.wordsPerCategory] as [number, number], faceDown: [...p.faceDown], drawCount: 1 };
+  return GAME_CONFIG;
 }
 
 /** Fixed pack so every player gets the same deal regardless of settings. */

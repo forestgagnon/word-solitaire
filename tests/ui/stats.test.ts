@@ -16,22 +16,21 @@ function fake() {
 }
 
 describe('stats', () => {
-  it('counts played and won per difficulty', () => {
+  it('counts played and won', () => {
     let s = emptyStats();
-    s = recordPlayed(s, 'medium');
-    s = recordPlayed(s, 'medium');
-    s = recordWon(s, 'medium', 70);
-    expect(s.byDifficulty.medium).toEqual({ played: 2, won: 1, bestMoves: 70 });
-    expect(s.byDifficulty.easy.played).toBe(0);
-    expect(winPercent(s.byDifficulty.medium)).toBe(50);
-    expect(winPercent(s.byDifficulty.hard)).toBe(0);
+    s = recordPlayed(s);
+    s = recordPlayed(s);
+    s = recordWon(s, 70);
+    expect(s).toMatchObject({ played: 2, won: 1, bestMoves: 70 });
+    expect(winPercent(s)).toBe(50);
+    expect(winPercent(emptyStats())).toBe(0);
   });
 
   it('keeps the minimum best moves and the best daily result', () => {
-    let s = recordWon(recordWon(emptyStats(), 'easy', 40), 'easy', 55);
-    expect(s.byDifficulty.easy.bestMoves).toBe(40);
-    s = recordWon(s, 'easy', 33);
-    expect(s.byDifficulty.easy.bestMoves).toBe(33);
+    let s = recordWon(recordWon(emptyStats(), 40), 55);
+    expect(s.bestMoves).toBe(40);
+    s = recordWon(s, 33);
+    expect(s.bestMoves).toBe(33);
     s = recordDaily(s, '2026-12-14', 80);
     s = recordDaily(s, '2026-12-14', 90);
     expect(s.dailyResults['2026-12-14']).toBe(80);
@@ -39,9 +38,32 @@ describe('stats', () => {
     expect(s.dailyResults['2026-12-14']).toBe(70);
   });
 
+  it('migrates per-difficulty stats by summing and taking the lowest best', () => {
+    const st = fake();
+    st.setItem(
+      'ws:v1:stats',
+      JSON.stringify({
+        byDifficulty: {
+          easy: { played: 5, won: 4, bestMoves: 40 },
+          medium: { played: 3, won: 1, bestMoves: 33 },
+          hard: { played: 2, won: 0, bestMoves: null },
+        },
+        dailyResults: { '2026-12-01': 60 },
+        hintsUsed: 7,
+      }),
+    );
+    expect(loadStats(st)).toEqual({
+      played: 10,
+      won: 5,
+      bestMoves: 33,
+      dailyResults: { '2026-12-01': 60 },
+      hintsUsed: 7,
+    });
+  });
+
   it('round-trips, tolerates corrupt data, and resets', () => {
     const st = fake();
-    const s = addHints(recordPlayed(emptyStats(), 'hard'), 3);
+    const s = addHints(recordPlayed(emptyStats()), 3);
     saveStats(st, s);
     expect(loadStats(st)).toEqual(s);
     st.setItem('ws:v1:stats', '{oops');

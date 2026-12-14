@@ -41,26 +41,7 @@ export function SettingsSheet({ settings, onChange, onStats, onIntro, onClose }:
   return (
     <Dialog sheet labelledBy="settings-title" onClose={onClose}>
         <h2 id="settings-title">Settings</h2>
-        <Segmented
-          label="Difficulty"
-          value={settings.difficulty}
-          options={[
-            { value: 'easy', text: 'Easy' },
-            { value: 'medium', text: 'Medium' },
-            { value: 'hard', text: 'Hard' },
-          ]}
-          onPick={(difficulty) => onChange({ difficulty })}
-        />
-        <Segmented
-          label="Draw"
-          value={settings.drawCount}
-          options={[
-            { value: 1, text: '1 card' },
-            { value: 3, text: '3 cards' },
-          ]}
-          onPick={(drawCount) => onChange({ drawCount: drawCount as 1 | 3 })}
-        />
-        <p class="note">Difficulty, draw and packs apply to your next game.</p>
+        <p class="note">Word packs apply to your next game.</p>
         <div class="setting" role="group" aria-label="Word packs">
           <span class="setting-label">Word packs</span>
           <div class="pack-list">

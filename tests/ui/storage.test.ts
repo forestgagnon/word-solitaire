@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { createHistory, dealGame, play, type History } from '../../src/game';
-import { DEFAULT_SETTINGS, configFor } from '../../src/ui/settings';
+import { GAME_CONFIG, createHistory, dealGame, play, type History } from '../../src/game';
+import { DEFAULT_SETTINGS } from '../../src/ui/settings';
 import { GAME_KEY, MAX_PAST, SETTINGS_KEY, defaultMeta, loadGame, loadSavedGame, loadSettings, saveGame, saveSettings } from '../../src/ui/storage';
 import { loadCorePack } from '../game/helpers';
 
@@ -18,7 +18,7 @@ const throwing = {
 };
 
 function newHistory(): History {
-  return createHistory(dealGame(loadCorePack(), configFor(DEFAULT_SETTINGS), 'seed1'));
+  return createHistory(dealGame(loadCorePack(), GAME_CONFIG, 'seed1'));
 }
 
 describe('storage', () => {
@@ -49,8 +49,13 @@ describe('storage', () => {
 
   it('round-trips settings and merges over defaults, ignoring invalid fields', () => {
     const s = fake();
-    saveSettings(s, { ...DEFAULT_SETTINGS, theme: 'dark', drawCount: 3 });
-    expect(loadSettings(s)).toEqual({ ...DEFAULT_SETTINGS, theme: 'dark', drawCount: 3 });
+    saveSettings(s, { ...DEFAULT_SETTINGS, theme: 'dark' });
+    expect(loadSettings(s)).toEqual({ ...DEFAULT_SETTINGS, theme: 'dark' });
+    s.m.set(SETTINGS_KEY, JSON.stringify({ difficulty: 'hard', drawCount: 3, showMoves: true, theme: 'dark' }));
+    const old = loadSettings(s);
+    expect(old).toEqual({ ...DEFAULT_SETTINGS, showMoves: true, theme: 'dark' });
+    expect(old).not.toHaveProperty('difficulty');
+    expect(old).not.toHaveProperty('drawCount');
     s.m.set(SETTINGS_KEY, JSON.stringify({ difficulty: 'nope', showMoves: true, extra: 1, theme: 5 }));
     expect(loadSettings(s)).toEqual({ ...DEFAULT_SETTINGS, showMoves: true });
     s.m.set(SETTINGS_KEY, JSON.stringify({ packs: ['trivia', 'bogus'] }));

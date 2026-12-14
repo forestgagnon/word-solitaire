@@ -67,7 +67,7 @@ describe('App', () => {
     render(<App storage={storage} />);
     fireEvent.click(screen.getByRole('button', { name: /^Stock, \d+ cards$/ }));
     fireEvent.click(screen.getByRole('button', { name: 'New' }));
-    fireEvent.click(screen.getByRole('button', { name: /^New game · Medium$/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^New game$/ }));
     expect(screen.getByRole('dialog', { name: 'Start a new game?' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
     expect(screen.queryByRole('dialog')).toBeNull();
@@ -84,7 +84,7 @@ describe('App', () => {
   it('offers new game and daily deal from the New button', () => {
     render(<App storage={fakeStorage()} />);
     fireEvent.click(screen.getByRole('button', { name: 'New' }));
-    expect(screen.getByRole('button', { name: /^New game · Medium$/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /^New game$/ })).toBeTruthy();
     expect(screen.getByRole('button', { name: /^Daily deal · \w{3} \d+/ })).toBeTruthy();
   });
 

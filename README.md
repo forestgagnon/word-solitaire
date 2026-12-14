@@ -11,11 +11,11 @@ See [PLAN.md](PLAN.md) for the full rules, tech stack and milestones.
 3. In the columns, stack words of the same category. A run can be moved together, and any card can go into an empty column.
 4. Fill a category to clear its slot. Clear them all to win.
 
-Tap the stock to draw, and tap it again when empty to recycle the waste. Undo and Hint are free and unlimited.
+Tap the stock to turn three cards at a time; only the top one can be played. Tap it again when empty to recycle the waste. Undo and Hint are free and unlimited.
 
 ## Features
 
-- Three difficulty levels, draw 1 or draw 3, and an optional move counter with par from the solver.
+- One mode: a hard layout where the stock turns three cards at a time, with an optional move counter and par from the solver.
 - A daily deal, the same for everyone, stored only on your device.
 - Tap or drag to move; long-press a category for a peek at its words.
 - Light and dark themes, keyboard and screen reader support, reduced-motion support.

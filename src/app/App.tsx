@@ -105,7 +105,6 @@ export function App({ storage }: { storage?: StorageLike }) {
   };
 
   const today = dailyKey(new Date());
-  const level = g.settings.difficulty[0]!.toUpperCase() + g.settings.difficulty.slice(1);
 
   return (
     <div class="app">
@@ -154,7 +153,6 @@ export function App({ storage }: { storage?: StorageLike }) {
       )}
       {sheet === 'new' && (
         <NewMenu
-          difficultyLabel={level}
           dailyLabel={dailyLabel(today)}
           dailyMoves={g.stats.dailyResults[today] ?? null}
           onNew={askNew}

@@ -17,6 +17,7 @@ const STEPS = [
   'Category cards open a slot at the top.',
   'Words go on their category’s slot.',
   'In the columns, stack words of the same category.',
+  'The stock turns three cards at a time. Only the top one can be played.',
   'Fill a category to clear its slot. Clear them all to win.',
 ];
 

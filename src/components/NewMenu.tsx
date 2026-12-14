@@ -1,7 +1,6 @@
 import { Dialog } from './Dialog';
 
 export interface NewMenuProps {
-  difficultyLabel: string;
   dailyLabel: string;
   /** Moves used if today's daily is already solved. */
   dailyMoves: number | null;
@@ -10,12 +9,12 @@ export interface NewMenuProps {
   onClose(): void;
 }
 
-export function NewMenu({ difficultyLabel, dailyLabel, dailyMoves, onNew, onDaily, onClose }: NewMenuProps) {
+export function NewMenu({ dailyLabel, dailyMoves, onNew, onDaily, onClose }: NewMenuProps) {
   return (
     <Dialog sheet labelledBy="new-title" onClose={onClose}>
         <h2 id="new-title">Start a game</h2>
         <div class="menu-list">
-          <button type="button" onClick={onNew}>New game · {difficultyLabel}</button>
+          <button type="button" onClick={onNew}>New game</button>
           <button type="button" onClick={onDaily}>
             Daily deal · {dailyLabel}
             {dailyMoves !== null && <span class="done"> ✓ {dailyMoves} moves</span>}

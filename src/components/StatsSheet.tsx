@@ -8,12 +8,6 @@ export interface StatsSheetProps {
   onClose(): void;
 }
 
-const LEVELS = [
-  ['easy', 'Easy'],
-  ['medium', 'Medium'],
-  ['hard', 'Hard'],
-] as const;
-
 export function StatsSheet({ stats, onReset, onClose }: StatsSheetProps) {
   const [confirming, setConfirming] = useState(false);
   return (
@@ -22,7 +16,6 @@ export function StatsSheet({ stats, onReset, onClose }: StatsSheetProps) {
         <table class="stats-table">
           <thead>
             <tr>
-              <th scope="col">Level</th>
               <th scope="col">Played</th>
               <th scope="col">Won</th>
               <th scope="col">Win %</th>
@@ -30,18 +23,12 @@ export function StatsSheet({ stats, onReset, onClose }: StatsSheetProps) {
             </tr>
           </thead>
           <tbody>
-            {LEVELS.map(([id, name]) => {
-              const s = stats.byDifficulty[id];
-              return (
-                <tr key={id}>
-                  <th scope="row">{name}</th>
-                  <td>{s.played}</td>
-                  <td>{s.won}</td>
-                  <td>{winPercent(s)}%</td>
-                  <td>{s.bestMoves ?? '–'}</td>
-                </tr>
-              );
-            })}
+            <tr>
+              <td>{stats.played}</td>
+              <td>{stats.won}</td>
+              <td>{winPercent(stats)}%</td>
+              <td>{stats.bestMoves ?? '–'}</td>
+            </tr>
           </tbody>
         </table>
         <p>Daily deals solved: {dailySolvedCount(stats)}</p>

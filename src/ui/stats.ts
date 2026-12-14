@@ -1,47 +1,29 @@
-import type { Difficulty } from './settings';
 import type { StorageLike } from './storage';
 
-export interface DifficultyStats {
+export interface Stats {
   played: number;
   won: number;
   bestMoves: number | null;
-}
-
-export interface Stats {
-  byDifficulty: Record<Difficulty, DifficultyStats>;
   dailyResults: Record<string, number>;
   hintsUsed: number;
 }
 
 export const STATS_KEY = 'ws:v1:stats';
-const LEVELS: Difficulty[] = ['easy', 'medium', 'hard'];
 
 export function emptyStats(): Stats {
+  return { played: 0, won: 0, bestMoves: null, dailyResults: {}, hintsUsed: 0 };
+}
+
+export function recordPlayed(s: Stats): Stats {
+  return { ...s, played: s.played + 1 };
+}
+
+export function recordWon(s: Stats, moves: number): Stats {
   return {
-    byDifficulty: {
-      easy: { played: 0, won: 0, bestMoves: null },
-      medium: { played: 0, won: 0, bestMoves: null },
-      hard: { played: 0, won: 0, bestMoves: null },
-    },
-    dailyResults: {},
-    hintsUsed: 0,
+    ...s,
+    won: s.won + 1,
+    bestMoves: s.bestMoves === null ? moves : Math.min(s.bestMoves, moves),
   };
-}
-
-function level(s: Stats, d: Difficulty, f: (x: DifficultyStats) => DifficultyStats): Stats {
-  return { ...s, byDifficulty: { ...s.byDifficulty, [d]: f(s.byDifficulty[d]) } };
-}
-
-export function recordPlayed(s: Stats, d: Difficulty): Stats {
-  return level(s, d, (x) => ({ ...x, played: x.played + 1 }));
-}
-
-export function recordWon(s: Stats, d: Difficulty, moves: number): Stats {
-  return level(s, d, (x) => ({
-    ...x,
-    won: x.won + 1,
-    bestMoves: x.bestMoves === null ? moves : Math.min(x.bestMoves, moves),
-  }));
 }
 
 export function recordDaily(s: Stats, key: string, moves: number): Stats {
@@ -54,7 +36,7 @@ export function addHints(s: Stats, n: number): Stats {
   return n <= 0 ? s : { ...s, hintsUsed: s.hintsUsed + n };
 }
 
-export function winPercent(x: DifficultyStats): number {
+export function winPercent(x: { played: number; won: number }): number {
   return x.played === 0 ? 0 : Math.round((100 * x.won) / x.played);
 }
 
@@ -71,10 +53,17 @@ export function loadStats(storage: StorageLike): Stats {
     if (!raw) return out;
     const v = JSON.parse(raw) as Record<string, any> | null;
     if (v === null || typeof v !== 'object') return out;
-    for (const d of LEVELS) {
-      const x = v.byDifficulty?.[d];
-      if (x && typeof x === 'object') {
-        out.byDifficulty[d] = { played: num(x.played) ?? 0, won: num(x.won) ?? 0, bestMoves: num(x.bestMoves) };
+    out.played = num(v.played) ?? 0;
+    out.won = num(v.won) ?? 0;
+    out.bestMoves = num(v.bestMoves);
+    // Older saves kept one set per difficulty: sum played/won, take the lowest best.
+    if (v.byDifficulty && typeof v.byDifficulty === 'object') {
+      for (const x of Object.values(v.byDifficulty as Record<string, any>)) {
+        if (!x || typeof x !== 'object') continue;
+        out.played += num(x.played) ?? 0;
+        out.won += num(x.won) ?? 0;
+        const b = num(x.bestMoves);
+        if (b !== null) out.bestMoves = out.bestMoves === null ? b : Math.min(out.bestMoves, b);
       }
     }
     if (v.dailyResults && typeof v.dailyResults === 'object') {

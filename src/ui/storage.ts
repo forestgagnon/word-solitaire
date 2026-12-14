@@ -18,10 +18,6 @@ export function loadSettings(storage: StorageLike): Settings {
     if (!raw) return out;
     const v = JSON.parse(raw) as Record<string, unknown>;
     if (v === null || typeof v !== 'object') return out;
-    if (v.difficulty === 'easy' || v.difficulty === 'medium' || v.difficulty === 'hard') {
-      out.difficulty = v.difficulty;
-    }
-    if (v.drawCount === 1 || v.drawCount === 3) out.drawCount = v.drawCount;
     if (typeof v.showMoves === 'boolean') out.showMoves = v.showMoves;
     if (typeof v.haptics === 'boolean') out.haptics = v.haptics;
     if (typeof v.seenIntro === 'boolean') out.seenIntro = v.seenIntro;

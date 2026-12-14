@@ -3,6 +3,7 @@ import {
   canMove,
   createHistory,
   dealGame,
+  GAME_CONFIG,
   isWon,
   play,
   undo as undoHistory,
@@ -14,7 +15,7 @@ import { packFor } from '../content/packs';
 import { applyHint, handleTap, IDLE, type Tap, type UiState } from '../ui/controller';
 import { dailyConfig, dailyKey, dailyPack, dailySeed } from '../ui/daily';
 import { randomSeed } from '../ui/seed';
-import { configFor, type Difficulty, type Settings } from '../ui/settings';
+import type { Settings } from '../ui/settings';
 import {
   addHints,
   emptyStats,
@@ -45,11 +46,6 @@ export function defaultStorage(): StorageLike {
   }
 }
 
-export function difficultyOf(state: GameState): Difficulty {
-  const n = state.config.categories;
-  return n <= 4 ? 'easy' : n <= 6 ? 'medium' : 'hard';
-}
-
 interface Dealt {
   history: History;
   meta: GameMeta;
@@ -57,13 +53,13 @@ interface Dealt {
 
 /** Plain deal with no solver check; used as a placeholder and as the fallback. */
 function plainDeal(settings: Settings): Dealt {
-  const state = dealGame(packFor(settings.packs), configFor(settings), randomSeed());
+  const state = dealGame(packFor(settings.packs), GAME_CONFIG, randomSeed());
   return { history: createHistory(state), meta: { ...defaultMeta(), counted: settings.showMoves } };
 }
 
 async function dealRandom(settings: Settings): Promise<Dealt> {
   try {
-    const deal = await getSolver().generate(packFor(settings.packs), configFor(settings), randomSeed());
+    const deal = await getSolver().generate(packFor(settings.packs), GAME_CONFIG, randomSeed());
     return {
       history: createHistory(deal.state),
       meta: { ...defaultMeta(), par: deal.par, counted: settings.showMoves },
@@ -147,12 +143,11 @@ export function useGame(storage: StorageLike): GameApi {
     const played = history.past.length > 0 && !meta.recorded;
     const won = isWon(state) && !meta.wonRecorded;
     if (!played && !won) return;
-    const d = difficultyOf(state);
     setStats((s) => {
       let next = s;
-      if (played) next = recordPlayed(next, d);
+      if (played) next = recordPlayed(next);
       if (won) {
-        next = recordWon(next, d, state.moves);
+        next = recordWon(next, state.moves);
         if (meta.mode === 'daily' && meta.date) next = recordDaily(next, meta.date, state.moves);
       }
       return next;

@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { PRESETS, dealGame, formatState, listLegalMoves } from '../src/game';
+import { GAME_CONFIG, dealGame, formatState, listLegalMoves } from '../src/game';
 import type { Move, PileRef, Pack } from '../src/game';
 
 function arg(name: string, fallback: string): string {
@@ -15,12 +15,7 @@ const describe = (m: Move): string =>
   m.type === 'move' ? `move ${m.count} from ${pile(m.from)} to ${pile(m.to)}` : m.type;
 
 const seed = arg('seed', 'demo');
-const presetName = arg('preset', 'medium');
-if (!(presetName in PRESETS)) {
-  console.error(`Unknown preset "${presetName}". Use easy, medium or hard.`);
-  process.exit(1);
-}
-const preset = PRESETS[presetName as keyof typeof PRESETS];
+const preset = GAME_CONFIG;
 const pack = JSON.parse(readFileSync(new URL('../content/packs/core.json', import.meta.url), 'utf8')) as Pack;
 
 const state = dealGame(pack, preset, seed);
