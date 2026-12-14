@@ -1,7 +1,7 @@
 export interface PackCategory {
   id: string; // kebab-case, unique in pack
   name: string; // shown on the category card
-  words: string[]; // lowercase, 8-20 entries
+  words: string[]; // 8-24 entries; letters, spaces, hyphens, apostrophes
   tags?: string[];
   excludeWith?: string[]; // category ids that must not appear in the same deal
 }
@@ -19,16 +19,35 @@ export interface PackProblem {
 }
 
 export const MIN_WORDS = 8;
-export const MAX_WORDS = 20;
+export const MAX_WORDS = 24;
 export const MAX_WORD_LENGTH = 12;
 
+const WORD_CHARS = /^[\p{L} '-]+$/u;
 const KEBAB = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
 export function normalizeWord(word: string): string {
   return word.trim().toLowerCase();
 }
 
-export function validatePack(pack: Pack): PackProblem[] {
+export interface ValidateOptions {
+  /** Do not report excludeWith references to ids outside this pack. */
+  allowExternalRefs?: boolean;
+}
+
+export function mergePacks(packs: Pack[], id = 'merged'): Pack {
+  const seen = new Set<string>();
+  const categories: PackCategory[] = [];
+  for (const p of packs) {
+    for (const cat of p.categories) {
+      if (seen.has(cat.id)) throw new Error(`duplicate category id "${cat.id}" across packs`);
+      seen.add(cat.id);
+      categories.push(cat);
+    }
+  }
+  return { id, name: id, version: 1, categories };
+}
+
+export function validatePack(pack: Pack, options: ValidateOptions = {}): PackProblem[] {
   const problems: PackProblem[] = [];
   const report = (categoryId: string | undefined, message: string) =>
     problems.push(categoryId === undefined ? { message } : { categoryId, message });
@@ -51,8 +70,12 @@ export function validatePack(pack: Pack): PackProblem[] {
         report(cat.id, 'contains an empty word');
         continue;
       }
-      if (word !== word.trim().toLowerCase()) {
-        report(cat.id, `word "${word}" is not lowercase and trimmed`);
+      if (word !== word.trim()) {
+        report(cat.id, `word "${word}" is not trimmed`);
+      }
+      if (word.includes('  ')) report(cat.id, `word "${word}" has a double space`);
+      if (!WORD_CHARS.test(word)) {
+        report(cat.id, `word "${word}" has characters other than letters, spaces, hyphens, apostrophes`);
       }
       if (word.length > MAX_WORD_LENGTH) {
         report(cat.id, `word "${word}" is longer than ${MAX_WORD_LENGTH} characters`);
@@ -68,7 +91,7 @@ export function validatePack(pack: Pack): PackProblem[] {
       owners.set(norm, list);
     }
     for (const other of cat.excludeWith ?? []) {
-      if (!byId.has(other)) report(cat.id, `excludeWith references unknown id "${other}"`);
+      if (!byId.has(other) && !options.allowExternalRefs) report(cat.id, `excludeWith references unknown id "${other}"`);
     }
   }
 
