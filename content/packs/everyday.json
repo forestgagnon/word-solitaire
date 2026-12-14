@@ -1,0 +1,2036 @@
+{
+  "id": "everyday",
+  "name": "Everyday",
+  "version": 1,
+  "categories": [
+    {
+      "id": "birds",
+      "name": "Birds",
+      "words": [
+        "heron",
+        "robin",
+        "sparrow",
+        "eagle",
+        "owl",
+        "duck",
+        "goose",
+        "swan",
+        "crow",
+        "finch",
+        "parrot",
+        "pigeon",
+        "falcon",
+        "hawk",
+        "penguin",
+        "ostrich",
+        "pelican",
+        "woodpecker",
+        "flamingo",
+        "toucan"
+      ],
+      "tags": [
+        "everyday",
+        "animals",
+        "nature"
+      ],
+      "excludeWith": [
+        "baby-animals"
+      ]
+    },
+    {
+      "id": "mammals",
+      "name": "Mammals",
+      "words": [
+        "lion",
+        "tiger",
+        "bear",
+        "wolf",
+        "fox",
+        "deer",
+        "rabbit",
+        "squirrel",
+        "elephant",
+        "giraffe",
+        "zebra",
+        "monkey",
+        "kangaroo",
+        "horse",
+        "cow",
+        "sheep",
+        "camel",
+        "moose",
+        "otter",
+        "badger",
+        "hamster",
+        "raccoon"
+      ],
+      "tags": [
+        "everyday",
+        "animals",
+        "nature"
+      ],
+      "excludeWith": [
+        "baby-animals",
+        "sea-creatures"
+      ]
+    },
+    {
+      "id": "fish",
+      "name": "Fish",
+      "words": [
+        "salmon",
+        "trout",
+        "tuna",
+        "cod",
+        "catfish",
+        "perch",
+        "carp",
+        "minnow",
+        "herring",
+        "sardine",
+        "haddock",
+        "pike",
+        "halibut",
+        "mackerel",
+        "anchovy",
+        "flounder",
+        "goldfish",
+        "guppy",
+        "tilapia",
+        "sturgeon"
+      ],
+      "tags": [
+        "everyday",
+        "animals",
+        "nature"
+      ],
+      "excludeWith": [
+        "baby-animals",
+        "sea-creatures"
+      ]
+    },
+    {
+      "id": "sea-creatures",
+      "name": "Sea creatures",
+      "words": [
+        "shark",
+        "dolphin",
+        "whale",
+        "octopus",
+        "squid",
+        "crab",
+        "lobster",
+        "starfish",
+        "jellyfish",
+        "seahorse",
+        "eel",
+        "clam",
+        "oyster",
+        "shrimp",
+        "stingray",
+        "urchin",
+        "barnacle",
+        "orca",
+        "narwhal",
+        "manatee"
+      ],
+      "tags": [
+        "everyday",
+        "animals",
+        "nature"
+      ],
+      "excludeWith": [
+        "baby-animals",
+        "beach",
+        "fish",
+        "mammals"
+      ]
+    },
+    {
+      "id": "insects",
+      "name": "Insects",
+      "words": [
+        "ant",
+        "bee",
+        "wasp",
+        "beetle",
+        "butterfly",
+        "moth",
+        "fly",
+        "mosquito",
+        "ladybug",
+        "dragonfly",
+        "grasshopper",
+        "firefly",
+        "termite",
+        "flea",
+        "hornet",
+        "locust",
+        "cicada",
+        "mantis",
+        "weevil",
+        "aphid"
+      ],
+      "tags": [
+        "everyday",
+        "animals",
+        "nature"
+      ],
+      "excludeWith": [
+        "baby-animals"
+      ]
+    },
+    {
+      "id": "reptiles",
+      "name": "Reptiles",
+      "words": [
+        "snake",
+        "lizard",
+        "turtle",
+        "crocodile",
+        "alligator",
+        "gecko",
+        "iguana",
+        "tortoise",
+        "chameleon",
+        "cobra",
+        "python",
+        "viper",
+        "skink",
+        "anaconda",
+        "rattlesnake",
+        "adder",
+        "boa",
+        "mamba",
+        "terrapin"
+      ],
+      "tags": [
+        "everyday",
+        "animals",
+        "nature"
+      ],
+      "excludeWith": [
+        "baby-animals",
+        "dinosaurs"
+      ]
+    },
+    {
+      "id": "baby-animals",
+      "name": "Baby animals",
+      "words": [
+        "puppy",
+        "kitten",
+        "calf",
+        "lamb",
+        "foal",
+        "cub",
+        "chick",
+        "duckling",
+        "piglet",
+        "fawn",
+        "joey",
+        "gosling",
+        "cygnet",
+        "tadpole",
+        "pup",
+        "eaglet"
+      ],
+      "tags": [
+        "everyday",
+        "animals",
+        "kid-friendly"
+      ],
+      "excludeWith": [
+        "birds",
+        "body-parts",
+        "colors",
+        "fish",
+        "insects",
+        "mammals",
+        "reptiles",
+        "sea-creatures"
+      ]
+    },
+    {
+      "id": "animal-sounds",
+      "name": "Animal sounds",
+      "words": [
+        "moo",
+        "oink",
+        "quack",
+        "woof",
+        "meow",
+        "baa",
+        "neigh",
+        "roar",
+        "hiss",
+        "buzz",
+        "chirp",
+        "howl",
+        "ribbit",
+        "cluck",
+        "hoot",
+        "purr",
+        "growl",
+        "honk",
+        "squeak",
+        "whinny",
+        "croak",
+        "caw",
+        "coo",
+        "bleat"
+      ],
+      "tags": [
+        "everyday",
+        "animals",
+        "kid-friendly"
+      ]
+    },
+    {
+      "id": "fruits",
+      "name": "Fruits",
+      "words": [
+        "apple",
+        "banana",
+        "grape",
+        "pear",
+        "peach",
+        "plum",
+        "cherry",
+        "mango",
+        "melon",
+        "lemon",
+        "lime",
+        "pineapple",
+        "strawberry",
+        "blueberry",
+        "raspberry",
+        "apricot",
+        "papaya",
+        "watermelon",
+        "fig",
+        "guava",
+        "grapefruit",
+        "tangerine"
+      ],
+      "tags": [
+        "everyday",
+        "food"
+      ],
+      "excludeWith": [
+        "herbs-spices",
+        "vegetables"
+      ]
+    },
+    {
+      "id": "vegetables",
+      "name": "Vegetables",
+      "words": [
+        "carrot",
+        "potato",
+        "onion",
+        "broccoli",
+        "cabbage",
+        "lettuce",
+        "spinach",
+        "celery",
+        "beet",
+        "radish",
+        "turnip",
+        "cauliflower",
+        "peas",
+        "asparagus",
+        "kale",
+        "leek",
+        "parsnip",
+        "zucchini",
+        "eggplant",
+        "artichoke"
+      ],
+      "tags": [
+        "everyday",
+        "food"
+      ],
+      "excludeWith": [
+        "fruits",
+        "herbs-spices"
+      ]
+    },
+    {
+      "id": "desserts",
+      "name": "Desserts",
+      "words": [
+        "cake",
+        "pie",
+        "cookie",
+        "brownie",
+        "pudding",
+        "custard",
+        "sundae",
+        "cupcake",
+        "donut",
+        "eclair",
+        "tart",
+        "fudge",
+        "cobbler",
+        "trifle",
+        "macaron",
+        "sorbet",
+        "gelato",
+        "cheesecake",
+        "ice cream",
+        "mousse",
+        "crumble"
+      ],
+      "tags": [
+        "everyday",
+        "food"
+      ],
+      "excludeWith": [
+        "breads",
+        "breakfast",
+        "drinks"
+      ]
+    },
+    {
+      "id": "breakfast",
+      "name": "Breakfast foods",
+      "words": [
+        "pancake",
+        "waffle",
+        "omelet",
+        "cereal",
+        "bacon",
+        "oatmeal",
+        "granola",
+        "yogurt",
+        "porridge",
+        "sausage",
+        "hash browns",
+        "eggs",
+        "muffin",
+        "crepe",
+        "grits",
+        "toast"
+      ],
+      "tags": [
+        "everyday",
+        "food"
+      ],
+      "excludeWith": [
+        "breads",
+        "desserts",
+        "drinks"
+      ]
+    },
+    {
+      "id": "breads",
+      "name": "Breads",
+      "words": [
+        "baguette",
+        "sourdough",
+        "rye",
+        "pita",
+        "naan",
+        "bagel",
+        "ciabatta",
+        "focaccia",
+        "brioche",
+        "tortilla",
+        "croissant",
+        "pretzel",
+        "roll",
+        "bun",
+        "cornbread",
+        "flatbread",
+        "loaf",
+        "pumpernickel",
+        "challah"
+      ],
+      "tags": [
+        "everyday",
+        "food"
+      ],
+      "excludeWith": [
+        "breakfast",
+        "desserts"
+      ]
+    },
+    {
+      "id": "cheeses",
+      "name": "Cheeses",
+      "words": [
+        "cheddar",
+        "mozzarella",
+        "brie",
+        "gouda",
+        "swiss",
+        "parmesan",
+        "feta",
+        "provolone",
+        "ricotta",
+        "gruyere",
+        "camembert",
+        "havarti",
+        "colby",
+        "edam",
+        "mascarpone",
+        "halloumi",
+        "roquefort",
+        "gorgonzola",
+        "stilton",
+        "manchego"
+      ],
+      "tags": [
+        "everyday",
+        "food"
+      ]
+    },
+    {
+      "id": "pasta",
+      "name": "Pasta",
+      "words": [
+        "spaghetti",
+        "macaroni",
+        "penne",
+        "lasagna",
+        "ravioli",
+        "fettuccine",
+        "linguine",
+        "rigatoni",
+        "tortellini",
+        "fusilli",
+        "farfalle",
+        "ziti",
+        "orzo",
+        "gnocchi",
+        "vermicelli",
+        "cannelloni",
+        "manicotti"
+      ],
+      "tags": [
+        "everyday",
+        "food"
+      ]
+    },
+    {
+      "id": "drinks",
+      "name": "Drinks",
+      "words": [
+        "water",
+        "milk",
+        "juice",
+        "tea",
+        "coffee",
+        "soda",
+        "lemonade",
+        "cocoa",
+        "smoothie",
+        "milkshake",
+        "punch",
+        "latte",
+        "espresso",
+        "chai",
+        "nectar",
+        "slushie"
+      ],
+      "tags": [
+        "everyday",
+        "food"
+      ],
+      "excludeWith": [
+        "breakfast",
+        "desserts"
+      ]
+    },
+    {
+      "id": "herbs-spices",
+      "name": "Herbs and spices",
+      "words": [
+        "basil",
+        "thyme",
+        "oregano",
+        "parsley",
+        "sage",
+        "rosemary",
+        "mint",
+        "dill",
+        "cumin",
+        "paprika",
+        "cinnamon",
+        "nutmeg",
+        "ginger",
+        "clove",
+        "turmeric",
+        "saffron",
+        "cardamom",
+        "coriander",
+        "tarragon",
+        "chives"
+      ],
+      "tags": [
+        "everyday",
+        "food"
+      ],
+      "excludeWith": [
+        "flowers",
+        "fruits",
+        "vegetables"
+      ]
+    },
+    {
+      "id": "kitchen-tools",
+      "name": "Kitchen tools",
+      "words": [
+        "whisk",
+        "spatula",
+        "ladle",
+        "colander",
+        "grater",
+        "peeler",
+        "tongs",
+        "sieve",
+        "skewer",
+        "masher",
+        "zester",
+        "strainer",
+        "funnel",
+        "skillet",
+        "saucepan",
+        "wok",
+        "rolling pin",
+        "can opener"
+      ],
+      "tags": [
+        "everyday",
+        "home"
+      ],
+      "excludeWith": [
+        "kitchen-appliances",
+        "tableware"
+      ]
+    },
+    {
+      "id": "kitchen-appliances",
+      "name": "Kitchen appliances",
+      "words": [
+        "oven",
+        "stove",
+        "microwave",
+        "toaster",
+        "blender",
+        "fridge",
+        "freezer",
+        "dishwasher",
+        "kettle",
+        "mixer",
+        "juicer",
+        "toaster oven",
+        "rice cooker",
+        "air fryer",
+        "slow cooker"
+      ],
+      "tags": [
+        "everyday",
+        "home"
+      ],
+      "excludeWith": [
+        "kitchen-tools",
+        "tableware"
+      ]
+    },
+    {
+      "id": "tableware",
+      "name": "Tableware",
+      "words": [
+        "plate",
+        "bowl",
+        "cup",
+        "mug",
+        "saucer",
+        "fork",
+        "spoon",
+        "knife",
+        "glass",
+        "napkin",
+        "teapot",
+        "pitcher",
+        "platter",
+        "chopsticks",
+        "coaster",
+        "placemat",
+        "goblet",
+        "tumbler"
+      ],
+      "tags": [
+        "everyday",
+        "home"
+      ],
+      "excludeWith": [
+        "kitchen-appliances",
+        "kitchen-tools"
+      ]
+    },
+    {
+      "id": "furniture",
+      "name": "Furniture",
+      "words": [
+        "chair",
+        "table",
+        "sofa",
+        "couch",
+        "bed",
+        "desk",
+        "shelf",
+        "dresser",
+        "wardrobe",
+        "bench",
+        "stool",
+        "ottoman",
+        "bookcase",
+        "armchair",
+        "cabinet",
+        "nightstand",
+        "futon",
+        "crib"
+      ],
+      "tags": [
+        "everyday",
+        "home"
+      ],
+      "excludeWith": [
+        "bathroom-items"
+      ]
+    },
+    {
+      "id": "rooms",
+      "name": "Rooms of a house",
+      "words": [
+        "kitchen",
+        "bedroom",
+        "bathroom",
+        "attic",
+        "basement",
+        "garage",
+        "hallway",
+        "pantry",
+        "nursery",
+        "study",
+        "living room",
+        "dining room",
+        "porch",
+        "laundry",
+        "cellar",
+        "foyer",
+        "den",
+        "balcony",
+        "closet",
+        "playroom"
+      ],
+      "tags": [
+        "everyday",
+        "home"
+      ],
+      "excludeWith": [
+        "bathroom-items",
+        "buildings"
+      ]
+    },
+    {
+      "id": "bathroom-items",
+      "name": "Bathroom items",
+      "words": [
+        "toothbrush",
+        "toothpaste",
+        "soap",
+        "shampoo",
+        "towel",
+        "mirror",
+        "sink",
+        "bathtub",
+        "shower",
+        "comb",
+        "washcloth",
+        "conditioner",
+        "floss",
+        "tissue",
+        "faucet",
+        "hairbrush",
+        "plunger",
+        "bath mat"
+      ],
+      "tags": [
+        "everyday",
+        "home"
+      ],
+      "excludeWith": [
+        "furniture",
+        "rooms"
+      ]
+    },
+    {
+      "id": "clothing",
+      "name": "Clothing",
+      "words": [
+        "shirt",
+        "pants",
+        "dress",
+        "skirt",
+        "jacket",
+        "coat",
+        "sweater",
+        "jeans",
+        "shorts",
+        "socks",
+        "scarf",
+        "gloves",
+        "pajamas",
+        "vest",
+        "hoodie",
+        "blouse",
+        "overalls",
+        "cardigan",
+        "leggings",
+        "mittens"
+      ],
+      "tags": [
+        "everyday",
+        "clothes"
+      ],
+      "excludeWith": [
+        "beach",
+        "fabrics",
+        "footwear",
+        "hats",
+        "sewing"
+      ]
+    },
+    {
+      "id": "footwear",
+      "name": "Footwear",
+      "words": [
+        "boots",
+        "sneakers",
+        "sandals",
+        "slippers",
+        "loafers",
+        "heels",
+        "clogs",
+        "moccasins",
+        "flip-flops",
+        "wellingtons",
+        "galoshes",
+        "pumps",
+        "mules",
+        "wedges",
+        "flats",
+        "oxfords"
+      ],
+      "tags": [
+        "everyday",
+        "clothes"
+      ],
+      "excludeWith": [
+        "clothing"
+      ]
+    },
+    {
+      "id": "hats",
+      "name": "Hats",
+      "words": [
+        "cap",
+        "beret",
+        "fedora",
+        "beanie",
+        "bonnet",
+        "sombrero",
+        "bowler",
+        "visor",
+        "sunhat",
+        "bandana",
+        "trilby",
+        "boater",
+        "cloche",
+        "top hat",
+        "tricorn"
+      ],
+      "tags": [
+        "everyday",
+        "clothes"
+      ],
+      "excludeWith": [
+        "clothing",
+        "sports-gear"
+      ]
+    },
+    {
+      "id": "jewelry",
+      "name": "Jewelry",
+      "words": [
+        "ring",
+        "necklace",
+        "bracelet",
+        "earrings",
+        "brooch",
+        "pendant",
+        "anklet",
+        "locket",
+        "tiara",
+        "bangle",
+        "choker",
+        "cufflinks",
+        "charm",
+        "cameo"
+      ],
+      "tags": [
+        "everyday",
+        "clothes"
+      ],
+      "excludeWith": [
+        "gems"
+      ]
+    },
+    {
+      "id": "fabrics",
+      "name": "Fabrics",
+      "words": [
+        "cotton",
+        "silk",
+        "wool",
+        "linen",
+        "velvet",
+        "denim",
+        "leather",
+        "polyester",
+        "nylon",
+        "satin",
+        "corduroy",
+        "fleece",
+        "flannel",
+        "tweed",
+        "lace",
+        "cashmere",
+        "suede",
+        "felt",
+        "rayon",
+        "chiffon"
+      ],
+      "tags": [
+        "everyday",
+        "clothes"
+      ],
+      "excludeWith": [
+        "clothing",
+        "sewing"
+      ]
+    },
+    {
+      "id": "sewing",
+      "name": "Sewing items",
+      "words": [
+        "needle",
+        "thread",
+        "thimble",
+        "button",
+        "zipper",
+        "pins",
+        "bobbin",
+        "seam",
+        "pincushion",
+        "hem",
+        "pattern",
+        "elastic",
+        "ribbon",
+        "safety pin",
+        "embroidery",
+        "patch",
+        "stitch"
+      ],
+      "tags": [
+        "everyday",
+        "clothes"
+      ],
+      "excludeWith": [
+        "clothing",
+        "fabrics"
+      ]
+    },
+    {
+      "id": "colors",
+      "name": "Colors",
+      "words": [
+        "red",
+        "blue",
+        "green",
+        "yellow",
+        "purple",
+        "pink",
+        "brown",
+        "black",
+        "white",
+        "gray",
+        "violet",
+        "indigo",
+        "turquoise",
+        "maroon",
+        "beige",
+        "teal",
+        "magenta",
+        "navy",
+        "crimson",
+        "scarlet"
+      ],
+      "tags": [
+        "everyday",
+        "basics",
+        "kid-friendly"
+      ],
+      "excludeWith": [
+        "baby-animals",
+        "gems",
+        "music-genres"
+      ]
+    },
+    {
+      "id": "shapes",
+      "name": "Shapes",
+      "words": [
+        "circle",
+        "square",
+        "triangle",
+        "rectangle",
+        "oval",
+        "pentagon",
+        "hexagon",
+        "octagon",
+        "crescent",
+        "cube",
+        "sphere",
+        "cone",
+        "cylinder",
+        "pyramid",
+        "rhombus",
+        "trapezoid",
+        "semicircle"
+      ],
+      "tags": [
+        "everyday",
+        "basics",
+        "kid-friendly"
+      ],
+      "excludeWith": [
+        "gems",
+        "organs",
+        "sky"
+      ]
+    },
+    {
+      "id": "numbers",
+      "name": "Numbers",
+      "words": [
+        "one",
+        "two",
+        "three",
+        "four",
+        "five",
+        "six",
+        "seven",
+        "eight",
+        "nine",
+        "ten",
+        "eleven",
+        "twelve",
+        "zero",
+        "dozen",
+        "hundred",
+        "thousand",
+        "million"
+      ],
+      "tags": [
+        "everyday",
+        "basics",
+        "kid-friendly"
+      ]
+    },
+    {
+      "id": "weather",
+      "name": "Weather",
+      "words": [
+        "rain",
+        "snow",
+        "wind",
+        "fog",
+        "hail",
+        "sleet",
+        "drizzle",
+        "storm",
+        "blizzard",
+        "tornado",
+        "hurricane",
+        "thunder",
+        "lightning",
+        "frost",
+        "breeze",
+        "gale",
+        "monsoon",
+        "mist"
+      ],
+      "tags": [
+        "everyday",
+        "nature"
+      ],
+      "excludeWith": [
+        "cloud-types",
+        "sky"
+      ]
+    },
+    {
+      "id": "sky",
+      "name": "Things in the sky",
+      "words": [
+        "sun",
+        "moon",
+        "star",
+        "cloud",
+        "rainbow",
+        "comet",
+        "meteor",
+        "satellite",
+        "aurora",
+        "sunrise",
+        "sunset",
+        "planet",
+        "galaxy",
+        "twilight",
+        "dawn"
+      ],
+      "tags": [
+        "everyday",
+        "nature"
+      ],
+      "excludeWith": [
+        "cloud-types",
+        "constellations",
+        "planets",
+        "shapes",
+        "toys",
+        "weather"
+      ]
+    },
+    {
+      "id": "months",
+      "name": "Months",
+      "words": [
+        "January",
+        "February",
+        "March",
+        "April",
+        "May",
+        "June",
+        "July",
+        "August",
+        "September",
+        "October",
+        "November",
+        "December"
+      ],
+      "tags": [
+        "everyday",
+        "basics"
+      ],
+      "excludeWith": [
+        "time-units"
+      ]
+    },
+    {
+      "id": "time-units",
+      "name": "Units of time",
+      "words": [
+        "second",
+        "minute",
+        "hour",
+        "day",
+        "week",
+        "fortnight",
+        "month",
+        "year",
+        "decade",
+        "century",
+        "millennium",
+        "era",
+        "season"
+      ],
+      "tags": [
+        "everyday",
+        "basics"
+      ],
+      "excludeWith": [
+        "months",
+        "si-units",
+        "units-of-measure"
+      ]
+    },
+    {
+      "id": "units-of-measure",
+      "name": "Units of measure",
+      "words": [
+        "inch",
+        "yard",
+        "mile",
+        "millimeter",
+        "centimeter",
+        "meter",
+        "kilometer",
+        "ounce",
+        "gram",
+        "kilogram",
+        "liter",
+        "gallon",
+        "quart",
+        "pint",
+        "acre",
+        "hectare",
+        "ton"
+      ],
+      "tags": [
+        "everyday",
+        "basics"
+      ],
+      "excludeWith": [
+        "si-units",
+        "time-units"
+      ]
+    },
+    {
+      "id": "tools",
+      "name": "Tools",
+      "words": [
+        "hammer",
+        "screwdriver",
+        "wrench",
+        "pliers",
+        "saw",
+        "drill",
+        "chisel",
+        "mallet",
+        "hacksaw",
+        "crowbar",
+        "sandpaper",
+        "spanner",
+        "clamp",
+        "vise",
+        "ratchet",
+        "tape measure",
+        "awl"
+      ],
+      "tags": [
+        "everyday",
+        "home"
+      ],
+      "excludeWith": [
+        "garden-tools"
+      ]
+    },
+    {
+      "id": "garden-tools",
+      "name": "Garden tools",
+      "words": [
+        "shovel",
+        "rake",
+        "hoe",
+        "trowel",
+        "spade",
+        "shears",
+        "pruners",
+        "wheelbarrow",
+        "hose",
+        "sprinkler",
+        "watering can",
+        "lawnmower",
+        "trimmer",
+        "pitchfork",
+        "loppers"
+      ],
+      "tags": [
+        "everyday",
+        "home",
+        "nature"
+      ],
+      "excludeWith": [
+        "tools"
+      ]
+    },
+    {
+      "id": "vehicles",
+      "name": "Vehicles",
+      "words": [
+        "car",
+        "bus",
+        "truck",
+        "train",
+        "bicycle",
+        "motorcycle",
+        "airplane",
+        "helicopter",
+        "boat",
+        "ship",
+        "tram",
+        "taxi",
+        "van",
+        "scooter",
+        "tractor",
+        "submarine",
+        "ambulance",
+        "subway",
+        "canoe",
+        "sled"
+      ],
+      "tags": [
+        "everyday",
+        "transport"
+      ]
+    },
+    {
+      "id": "car-parts",
+      "name": "Parts of a car",
+      "words": [
+        "engine",
+        "wheel",
+        "tire",
+        "brake",
+        "clutch",
+        "bumper",
+        "windshield",
+        "headlight",
+        "radiator",
+        "battery",
+        "seatbelt",
+        "muffler",
+        "gearbox",
+        "dashboard",
+        "spoiler",
+        "axle",
+        "fender",
+        "wiper",
+        "exhaust",
+        "gas pedal"
+      ],
+      "tags": [
+        "everyday",
+        "transport"
+      ]
+    },
+    {
+      "id": "beach",
+      "name": "At the beach",
+      "words": [
+        "sand",
+        "shell",
+        "umbrella",
+        "sunscreen",
+        "sandcastle",
+        "lifeguard",
+        "sunglasses",
+        "snorkel",
+        "cooler",
+        "tide",
+        "seaweed",
+        "beach ball",
+        "surfboard",
+        "bucket",
+        "swimsuit"
+      ],
+      "tags": [
+        "everyday",
+        "outdoors"
+      ],
+      "excludeWith": [
+        "bodies-of-water",
+        "clothing",
+        "landforms",
+        "sea-creatures",
+        "sports-gear",
+        "toys"
+      ]
+    },
+    {
+      "id": "camping",
+      "name": "Camping gear",
+      "words": [
+        "tent",
+        "campfire",
+        "lantern",
+        "compass",
+        "flashlight",
+        "canteen",
+        "matches",
+        "tarp",
+        "binoculars",
+        "map",
+        "firewood",
+        "hammock",
+        "kindling",
+        "bedroll",
+        "sleeping bag"
+      ],
+      "tags": [
+        "everyday",
+        "outdoors"
+      ]
+    },
+    {
+      "id": "sports",
+      "name": "Sports",
+      "words": [
+        "soccer",
+        "baseball",
+        "basketball",
+        "tennis",
+        "golf",
+        "hockey",
+        "volleyball",
+        "swimming",
+        "gymnastics",
+        "skiing",
+        "rugby",
+        "badminton",
+        "archery",
+        "rowing",
+        "surfing",
+        "skating",
+        "bowling",
+        "karate",
+        "cycling",
+        "football"
+      ],
+      "tags": [
+        "everyday",
+        "sports"
+      ]
+    },
+    {
+      "id": "sports-gear",
+      "name": "Sports equipment",
+      "words": [
+        "racket",
+        "helmet",
+        "goal",
+        "puck",
+        "trophy",
+        "medal",
+        "stopwatch",
+        "net",
+        "scoreboard",
+        "mouthguard",
+        "goalpost",
+        "barbell",
+        "dumbbell",
+        "dugout",
+        "bleachers",
+        "hurdle",
+        "podium"
+      ],
+      "tags": [
+        "everyday",
+        "sports"
+      ],
+      "excludeWith": [
+        "beach",
+        "hats"
+      ]
+    },
+    {
+      "id": "games",
+      "name": "Games",
+      "words": [
+        "chess",
+        "checkers",
+        "backgammon",
+        "dominoes",
+        "bingo",
+        "charades",
+        "hangman",
+        "rummy",
+        "cribbage",
+        "solitaire",
+        "tic-tac-toe",
+        "mahjong",
+        "canasta",
+        "whist",
+        "euchre"
+      ],
+      "tags": [
+        "everyday",
+        "games"
+      ],
+      "excludeWith": [
+        "toys"
+      ]
+    },
+    {
+      "id": "instruments",
+      "name": "Musical instruments",
+      "words": [
+        "piano",
+        "guitar",
+        "violin",
+        "flute",
+        "drum",
+        "trumpet",
+        "saxophone",
+        "clarinet",
+        "harp",
+        "cello",
+        "tuba",
+        "trombone",
+        "oboe",
+        "banjo",
+        "harmonica",
+        "xylophone",
+        "accordion",
+        "ukulele",
+        "bassoon",
+        "viola"
+      ],
+      "tags": [
+        "everyday",
+        "music"
+      ]
+    },
+    {
+      "id": "music-genres",
+      "name": "Music genres",
+      "words": [
+        "jazz",
+        "blues",
+        "rock",
+        "pop",
+        "country",
+        "folk",
+        "classical",
+        "reggae",
+        "opera",
+        "disco",
+        "punk",
+        "techno",
+        "funk",
+        "soul",
+        "bluegrass",
+        "rap",
+        "ska",
+        "hip hop"
+      ],
+      "tags": [
+        "everyday",
+        "music"
+      ],
+      "excludeWith": [
+        "colors",
+        "dances"
+      ]
+    },
+    {
+      "id": "dances",
+      "name": "Dances",
+      "words": [
+        "waltz",
+        "tango",
+        "ballet",
+        "samba",
+        "polka",
+        "foxtrot",
+        "jive",
+        "rumba",
+        "tap",
+        "breakdance",
+        "charleston",
+        "conga",
+        "mambo",
+        "limbo",
+        "flamenco",
+        "quickstep",
+        "minuet",
+        "mazurka",
+        "cha-cha",
+        "can-can"
+      ],
+      "tags": [
+        "everyday",
+        "music"
+      ],
+      "excludeWith": [
+        "music-genres"
+      ]
+    },
+    {
+      "id": "jobs",
+      "name": "Jobs",
+      "words": [
+        "teacher",
+        "doctor",
+        "nurse",
+        "farmer",
+        "baker",
+        "pilot",
+        "firefighter",
+        "chef",
+        "plumber",
+        "carpenter",
+        "electrician",
+        "dentist",
+        "mechanic",
+        "librarian",
+        "tailor",
+        "barber",
+        "butcher",
+        "gardener",
+        "sailor",
+        "scientist"
+      ],
+      "tags": [
+        "everyday",
+        "people"
+      ]
+    },
+    {
+      "id": "school-supplies",
+      "name": "School supplies",
+      "words": [
+        "pencil",
+        "eraser",
+        "ruler",
+        "notebook",
+        "scissors",
+        "glue",
+        "folder",
+        "binder",
+        "sharpener",
+        "chalk",
+        "highlighter",
+        "textbook",
+        "calculator",
+        "protractor",
+        "lunchbox",
+        "backpack",
+        "pencil case"
+      ],
+      "tags": [
+        "everyday",
+        "school"
+      ],
+      "excludeWith": [
+        "art-supplies",
+        "office-items"
+      ]
+    },
+    {
+      "id": "office-items",
+      "name": "Office items",
+      "words": [
+        "pen",
+        "stapler",
+        "paperclip",
+        "envelope",
+        "printer",
+        "monitor",
+        "calendar",
+        "clipboard",
+        "notepad",
+        "stamp",
+        "laptop",
+        "telephone",
+        "shredder",
+        "whiteboard",
+        "sticky note",
+        "rubber band"
+      ],
+      "tags": [
+        "everyday",
+        "school"
+      ],
+      "excludeWith": [
+        "art-supplies",
+        "school-supplies"
+      ]
+    },
+    {
+      "id": "art-supplies",
+      "name": "Art supplies",
+      "words": [
+        "crayon",
+        "marker",
+        "paintbrush",
+        "canvas",
+        "easel",
+        "palette",
+        "watercolor",
+        "charcoal",
+        "sketchbook",
+        "clay",
+        "pastel",
+        "paint",
+        "stencil",
+        "ink"
+      ],
+      "tags": [
+        "everyday",
+        "school"
+      ],
+      "excludeWith": [
+        "office-items",
+        "school-supplies"
+      ]
+    },
+    {
+      "id": "body-parts",
+      "name": "Parts of the body",
+      "words": [
+        "head",
+        "arm",
+        "leg",
+        "hand",
+        "foot",
+        "finger",
+        "toe",
+        "knee",
+        "elbow",
+        "shoulder",
+        "neck",
+        "ankle",
+        "wrist",
+        "chin",
+        "thumb",
+        "nose",
+        "ear",
+        "eye",
+        "mouth",
+        "cheek"
+      ],
+      "tags": [
+        "everyday",
+        "people"
+      ],
+      "excludeWith": [
+        "baby-animals",
+        "bones",
+        "organs"
+      ]
+    },
+    {
+      "id": "emotions",
+      "name": "Emotions",
+      "words": [
+        "happy",
+        "sad",
+        "angry",
+        "scared",
+        "excited",
+        "nervous",
+        "proud",
+        "jealous",
+        "lonely",
+        "calm",
+        "curious",
+        "shy",
+        "surprised",
+        "bored",
+        "grateful",
+        "hopeful",
+        "confused",
+        "cheerful",
+        "worried",
+        "embarrassed"
+      ],
+      "tags": [
+        "everyday",
+        "people",
+        "kid-friendly"
+      ]
+    },
+    {
+      "id": "family",
+      "name": "Family members",
+      "words": [
+        "mother",
+        "father",
+        "sister",
+        "brother",
+        "grandma",
+        "grandpa",
+        "aunt",
+        "uncle",
+        "cousin",
+        "daughter",
+        "son",
+        "parent",
+        "niece",
+        "nephew",
+        "husband",
+        "wife",
+        "grandson"
+      ],
+      "tags": [
+        "everyday",
+        "people",
+        "kid-friendly"
+      ]
+    },
+    {
+      "id": "toys",
+      "name": "Toys",
+      "words": [
+        "doll",
+        "teddy",
+        "ball",
+        "blocks",
+        "puppet",
+        "marbles",
+        "robot",
+        "rattle",
+        "yo-yo",
+        "jump rope",
+        "hula hoop",
+        "kaleidoscope",
+        "spinning top",
+        "dollhouse",
+        "kite",
+        "bubbles"
+      ],
+      "tags": [
+        "everyday",
+        "kid-friendly"
+      ],
+      "excludeWith": [
+        "beach",
+        "games",
+        "sky"
+      ]
+    },
+    {
+      "id": "flowers",
+      "name": "Flowers",
+      "words": [
+        "rose",
+        "tulip",
+        "daisy",
+        "lily",
+        "sunflower",
+        "daffodil",
+        "orchid",
+        "poppy",
+        "marigold",
+        "lavender",
+        "carnation",
+        "peony",
+        "jasmine",
+        "hyacinth",
+        "petunia",
+        "crocus",
+        "dahlia",
+        "zinnia",
+        "begonia",
+        "aster"
+      ],
+      "tags": [
+        "everyday",
+        "nature"
+      ],
+      "excludeWith": [
+        "herbs-spices"
+      ]
+    },
+    {
+      "id": "trees",
+      "name": "Trees",
+      "words": [
+        "oak",
+        "maple",
+        "pine",
+        "birch",
+        "willow",
+        "cedar",
+        "elm",
+        "ash",
+        "beech",
+        "redwood",
+        "spruce",
+        "fir",
+        "cypress",
+        "poplar",
+        "hickory",
+        "sycamore",
+        "aspen",
+        "juniper",
+        "sequoia",
+        "eucalyptus"
+      ],
+      "tags": [
+        "everyday",
+        "nature"
+      ]
+    },
+    {
+      "id": "gems",
+      "name": "Gems",
+      "words": [
+        "ruby",
+        "emerald",
+        "sapphire",
+        "diamond",
+        "opal",
+        "pearl",
+        "topaz",
+        "amethyst",
+        "garnet",
+        "jade",
+        "onyx",
+        "agate",
+        "peridot",
+        "aquamarine",
+        "moonstone",
+        "zircon",
+        "tourmaline",
+        "citrine"
+      ],
+      "tags": [
+        "everyday",
+        "nature"
+      ],
+      "excludeWith": [
+        "colors",
+        "jewelry",
+        "shapes"
+      ]
+    },
+    {
+      "id": "metals",
+      "name": "Metals",
+      "words": [
+        "iron",
+        "copper",
+        "gold",
+        "silver",
+        "tin",
+        "lead",
+        "zinc",
+        "nickel",
+        "steel",
+        "brass",
+        "bronze",
+        "aluminum",
+        "titanium",
+        "platinum",
+        "pewter"
+      ],
+      "tags": [
+        "everyday",
+        "nature"
+      ],
+      "excludeWith": [
+        "elements"
+      ]
+    },
+    {
+      "id": "landforms",
+      "name": "Landforms",
+      "words": [
+        "mountain",
+        "valley",
+        "hill",
+        "plateau",
+        "canyon",
+        "island",
+        "peninsula",
+        "cliff",
+        "cave",
+        "volcano",
+        "desert",
+        "glacier",
+        "plain",
+        "dune",
+        "cape",
+        "delta",
+        "ridge",
+        "isthmus",
+        "archipelago",
+        "tundra"
+      ],
+      "tags": [
+        "everyday",
+        "nature"
+      ],
+      "excludeWith": [
+        "beach",
+        "bodies-of-water",
+        "mountain-ranges"
+      ]
+    },
+    {
+      "id": "bodies-of-water",
+      "name": "Bodies of water",
+      "words": [
+        "ocean",
+        "sea",
+        "lake",
+        "river",
+        "pond",
+        "stream",
+        "creek",
+        "bay",
+        "gulf",
+        "lagoon",
+        "waterfall",
+        "strait",
+        "fjord",
+        "harbor",
+        "brook",
+        "canal",
+        "reservoir",
+        "cove"
+      ],
+      "tags": [
+        "everyday",
+        "nature"
+      ],
+      "excludeWith": [
+        "beach",
+        "landforms",
+        "oceans-seas",
+        "rivers"
+      ]
+    },
+    {
+      "id": "buildings",
+      "name": "Buildings",
+      "words": [
+        "house",
+        "school",
+        "hospital",
+        "library",
+        "castle",
+        "museum",
+        "bank",
+        "airport",
+        "stadium",
+        "factory",
+        "barn",
+        "cottage",
+        "skyscraper",
+        "lighthouse",
+        "windmill",
+        "tower",
+        "cabin",
+        "igloo",
+        "apartment",
+        "hotel"
+      ],
+      "tags": [
+        "everyday",
+        "places"
+      ],
+      "excludeWith": [
+        "rooms"
+      ]
+    }
+  ]
+}

@@ -11,7 +11,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "deal": "tsx scripts/print-deal.ts",
-    "solve-stats": "tsx scripts/solve-stats.ts"
+    "solve-stats": "tsx scripts/solve-stats.ts",
+    "lint:content": "tsx scripts/lint-content.ts"
   },
   "dependencies": {
     "preact": "^10.29.8"
