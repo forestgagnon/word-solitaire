@@ -99,6 +99,22 @@ export interface ItemCardProps {
   onClick?(): void;
 }
 
+/** Cards lean toward the pointer. CSS turns this off for reduced motion. */
+function tiltMove(e: PointerEvent) {
+  if (e.pointerType === 'touch') return;
+  const el = e.currentTarget as HTMLElement;
+  const r = el.getBoundingClientRect();
+  const nx = ((e.clientX - r.left) / Math.max(1, r.width)) * 2 - 1;
+  const ny = ((e.clientY - r.top) / Math.max(1, r.height)) * 2 - 1;
+  const mag = Math.min(1, Math.hypot(nx, ny));
+  el.style.setProperty('--tilt', `${-ny} ${nx} 0 ${(mag * 9).toFixed(1)}deg`);
+  el.style.setProperty('--shine-x', `${((nx + 1) * 50).toFixed(0)}%`);
+}
+function tiltEnd(e: PointerEvent) {
+  const el = e.currentTarget as HTMLElement;
+  el.style.removeProperty('--tilt');
+}
+
 /** A level-up, shop, chest or campfire card with a rarity frame. */
 export function ItemCard({ info, owned = 0, upgrade = false, price = null, disabled, sold, delay = 0, tag, onClick }: ItemCardProps) {
   const body = (
@@ -121,7 +137,7 @@ export function ItemCard({ info, owned = 0, upgrade = false, price = null, disab
       )}
     </>
   );
-  const cls = `item-card rarity-${info.rarity}` + (sold ? ' sold' : '');
+  const cls = `item-card rarity-${info.rarity}` + (sold ? ' sold' : '') + (onClick ? ' tilts' : '');
   const style = { '--delay': `${delay}ms` };
   if (!onClick) {
     return (
@@ -138,6 +154,9 @@ export function ItemCard({ info, owned = 0, upgrade = false, price = null, disab
       disabled={disabled || sold}
       aria-label={`${info.name}. ${info.desc}${price !== null ? (sold ? ' Sold.' : ` ${price} gold.`) : ''}`}
       onClick={onClick}
+      onPointerMove={tiltMove}
+      onPointerLeave={tiltEnd}
+      onPointerCancel={tiltEnd}
     >
       {body}
     </button>
@@ -173,7 +192,7 @@ export function useRoll(target: number, instant: boolean): number {
 
 export function Hearts({ hearts, max, shattering = 0 }: { hearts: number; max: number; shattering?: number }) {
   return (
-    <span class="hearts" role="img" aria-label={`${hearts} of ${max} hearts`}>
+    <span class="hearts" data-fx="hearts" role="img" aria-label={`${hearts} of ${max} hearts`}>
       {Array.from({ length: max }, (_, i) => {
         const breaking = i >= hearts && i < hearts + shattering;
         return (
@@ -189,7 +208,7 @@ export function Hearts({ hearts, max, shattering = 0 }: { hearts: number; max: n
 export function GoldBadge({ gold, instant }: { gold: number; instant: boolean }) {
   const shown = useRoll(gold, instant);
   return (
-    <span class="gold-badge" aria-label={`${gold} gold`}>
+    <span class="gold-badge" data-fx="gold" aria-label={`${gold} gold`}>
       <Icon name="coin" size={20} />
       <b>{shown}</b>
     </span>

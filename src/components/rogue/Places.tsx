@@ -1,3 +1,4 @@
+import { sound } from '../../fx/sound';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { RunApi } from '../../app/useRun';
 import {
@@ -142,8 +143,14 @@ export function ChestScreen({ run, api }: { run: RunState; api: RunApi }) {
     if (landed >= results.length) return;
     const pool = UPGRADE_IDS.map((id) => UPGRADES[id].icon);
     let n = 0;
-    const tick = setInterval(() => setSpin(pool[(n++ * 7 + landed) % pool.length] as string), TICK_MS);
-    const land = setTimeout(() => setLanded((l) => l + 1), skipping.current ? 0 : REEL_MS);
+    const tick = setInterval(() => {
+      setSpin(pool[(n++ * 7 + landed) % pool.length] as string);
+      sound.play('reelTick', n);
+    }, TICK_MS);
+    const land = setTimeout(() => {
+      sound.play('chestLand', landed);
+      setLanded((l) => l + 1);
+    }, skipping.current ? 0 : REEL_MS);
     return () => {
       clearInterval(tick);
       clearTimeout(land);

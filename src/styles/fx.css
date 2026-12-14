@@ -1,0 +1,225 @@
+/* Word Rogue: effects layer, ambient motion and richer floor styling (R3b). */
+
+.fx-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 40;
+  pointer-events: none;
+}
+
+/* one-shot pulse used by effect landings (xp bar, gold, fuse, hearts, level badge, combo) */
+.fx-pulse {
+  animation: fx-pop 0.5s cubic-bezier(0.2, 1.8, 0.4, 1) !important;
+}
+@keyframes fx-pop {
+  0% {
+    transform: scale(1);
+    filter: brightness(1);
+  }
+  30% {
+    transform: scale(1.14);
+    filter: brightness(1.7) drop-shadow(0 0 8px currentColor);
+  }
+  100% {
+    transform: scale(1);
+    filter: brightness(1);
+  }
+}
+
+/* ---- richer backdrop: slow nebula clouds under the stars, deeper vignette ---- */
+.backdrop::before,
+.backdrop::after {
+  content: '';
+  position: absolute;
+  inset: -25%;
+  pointer-events: none;
+  will-change: transform;
+}
+.backdrop::before {
+  background:
+    radial-gradient(circle at 25% 30%, rgba(178, 107, 255, 0.5), transparent 38%),
+    radial-gradient(circle at 75% 65%, rgba(62, 240, 255, 0.3), transparent 36%);
+  animation: nebula-a 38s ease-in-out infinite alternate;
+}
+.backdrop::after {
+  background:
+    radial-gradient(circle at 70% 20%, rgba(255, 61, 110, 0.32), transparent 34%),
+    radial-gradient(circle at 20% 75%, rgba(255, 211, 77, 0.2), transparent 32%);
+  animation: nebula-b 52s ease-in-out infinite alternate;
+}
+@keyframes nebula-a {
+  from {
+    transform: translate3d(-4%, -3%, 0) rotate(0deg) scale(1);
+  }
+  to {
+    transform: translate3d(5%, 4%, 0) rotate(14deg) scale(1.15);
+  }
+}
+@keyframes nebula-b {
+  from {
+    transform: translate3d(4%, 3%, 0) rotate(0deg) scale(1.1);
+  }
+  to {
+    transform: translate3d(-5%, -4%, 0) rotate(-12deg) scale(1);
+  }
+}
+.stars,
+.ground,
+.vignette {
+  z-index: 1;
+}
+.vignette {
+  background: radial-gradient(ellipse at 50% 45%, transparent 42%, rgba(2, 0, 12, 0.55) 78%, rgba(0, 0, 8, 0.88) 100%);
+}
+.tab-hidden .backdrop,
+.tab-hidden .backdrop *,
+.tab-hidden .backdrop::before,
+.tab-hidden .backdrop::after {
+  animation-play-state: paused !important;
+}
+
+/* ---- cards: inner gradient and a bright top edge ---- */
+.card.word,
+.card.decoy,
+.card.category {
+  background:
+    radial-gradient(ellipse 90% 55% at 50% 0%, rgba(160, 185, 255, 0.28), transparent 70%),
+    linear-gradient(180deg, var(--face-a) 0%, var(--face-b) 100%);
+  box-shadow:
+    2px 3px 0 var(--ink),
+    inset 0 2px 0 rgba(255, 255, 255, 0.38),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.3),
+    inset 0 0 14px rgba(120, 140, 255, 0.14);
+}
+
+/* ---- slots: every slot breathes the same way, always, whatever is selected ---- */
+.slot:not(.finishing):not(.shake):not(.hint-to):not(.landed) {
+  animation: slot-breathe 3.2s ease-in-out infinite;
+}
+@keyframes slot-breathe {
+  0%,
+  100% {
+    box-shadow: 0 0 0 rgba(196, 211, 255, 0), inset 0 0 6px rgba(196, 211, 255, 0.06);
+  }
+  50% {
+    box-shadow: 0 0 14px rgba(196, 211, 255, 0.35), inset 0 0 14px rgba(196, 211, 255, 0.16);
+  }
+}
+.slot.landed {
+  animation: slot-land 0.42s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+.slot.landed.alt {
+  animation-name: slot-land-b;
+}
+@keyframes slot-land {
+  0% {
+    transform: scale(1.14, 0.86);
+    box-shadow: 0 0 26px #fff;
+  }
+  45% {
+    transform: scale(0.94, 1.1);
+    box-shadow: 0 0 22px rgba(255, 211, 77, 0.9);
+  }
+  100% {
+    transform: none;
+    box-shadow: 0 0 0 transparent;
+  }
+}
+@keyframes slot-land-b {
+  0% {
+    transform: scale(1.14, 0.86);
+    box-shadow: 0 0 26px #fff;
+  }
+  45% {
+    transform: scale(0.94, 1.1);
+    box-shadow: 0 0 22px rgba(255, 211, 77, 0.9);
+  }
+  100% {
+    transform: none;
+    box-shadow: 0 0 0 transparent;
+  }
+}
+
+/* ---- XP bar: shimmer sweep while it fills ---- */
+.xp-bar.filling::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.75) 50%, transparent 70%);
+  transform: translateX(-100%);
+  animation: xp-shimmer 0.7s ease-out infinite;
+  pointer-events: none;
+}
+@keyframes xp-shimmer {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+/* ---- combo counter grows and glows with each step ---- */
+.combo {
+  transform-origin: 100% 50%;
+  scale: calc(1 + var(--step, 0) * 0.07);
+  border-color: hsl(calc(45 - var(--step, 0) * 7) 100% 62%);
+  box-shadow:
+    0 4px 0 var(--ink),
+    0 0 calc(12px + var(--step, 0) * 8px) hsl(calc(45 - var(--step, 0) * 7) 100% 60% / 0.8);
+}
+.combo.step-4,
+.combo.step-5,
+.combo.step-6 {
+  animation: combo-bounce 0.35s cubic-bezier(0.2, 1.8, 0.4, 1), combo-throb 0.8s 0.35s ease-in-out infinite;
+}
+@keyframes combo-throb {
+  50% {
+    filter: brightness(1.35);
+  }
+}
+
+/* ---- ambient: door cards float, offer cards lean toward the pointer ---- */
+.door {
+  animation: fly 0.5s var(--delay, 0ms) cubic-bezier(0.2, 1.3, 0.4, 1) both, door-float 4.5s calc(var(--delay, 0ms) + 0.6s) ease-in-out infinite;
+}
+@keyframes door-float {
+  50% {
+    translate: 0 -4px;
+  }
+}
+.item-card.tilts {
+  transform: perspective(700px) rotate3d(var(--tilt, 0 0 0 0deg));
+  transition: transform 0.12s ease-out, box-shadow 0.1s;
+}
+.item-card.tilts:active:not(:disabled) {
+  transform: perspective(700px) rotate3d(var(--tilt, 0 0 0 0deg)) translateY(4px) scale(0.98);
+}
+.item-card.tilts::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+  background: linear-gradient(105deg, transparent calc(var(--shine-x, 50%) - 25%), rgba(255, 255, 255, 0.22) var(--shine-x, 50%), transparent calc(var(--shine-x, 50%) + 25%));
+  opacity: 0;
+  transition: opacity 0.15s;
+  pointer-events: none;
+}
+.item-card.tilts:hover::after {
+  opacity: 1;
+}
+
+/* reduced motion: no tilt, no float, no breathing */
+.app.reduced .item-card.tilts {
+  transform: none;
+}
+.app.reduced .item-card.tilts::after {
+  display: none;
+}
+.app.reduced .fx-pulse {
+  animation: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .app:not(.motion-full) .item-card.tilts {
+    transform: none;
+  }
+}

@@ -30,12 +30,13 @@ export function Hud({ run, fx, reduced }: { run: RunState; fx: FxBatch; reduced:
   return (
     <header class="hud">
       <div class="xp-row">
-        <span class="level-badge" aria-label={`Level ${run.level}`}>
+        <span class="level-badge" data-fx="level" aria-label={`Level ${run.level}`}>
           <small>LV</small>
           <b>{run.level}</b>
         </span>
         <div
-          class="xp-bar"
+          class={'xp-bar' + (xpShown !== run.xp ? ' filling' : '')}
+          data-fx="xp"
           role="progressbar"
           aria-label="Experience"
           aria-valuemin={0}
@@ -63,7 +64,7 @@ export function Hud({ run, fx, reduced }: { run: RunState; fx: FxBatch; reduced:
           ))}
         </span>
       </div>
-      <div class={'fuse' + heat} role="img" aria-label={`Moves ${used} of ${f.budget}`}>
+      <div class={'fuse' + heat} data-fx="fuse" role="img" aria-label={`Moves ${used} of ${f.budget}`}>
         <i style={{ width: `${frac * 100}%` }} />
         <span class="fuse-label">
           <Icon name="shortFuse" size={16} />
@@ -93,8 +94,15 @@ export function ComboCounter({ combo, overdrive }: { combo: number; overdrive: n
   const n = crumble ?? combo;
   if (n < 2) return null;
   const mult = comboMultiplier(n, overdrive);
+  const step = Math.min(6, Math.floor(n / 2));
   return (
-    <div class={'combo' + (crumble ? ' crumble' : '')} key={crumble ? 'x' : combo} aria-hidden="true">
+    <div
+      class={'combo' + (crumble ? ' crumble' : '') + ` step-${step}`}
+      style={{ '--step': step }}
+      data-fx="combo"
+      key={crumble ? 'x' : combo}
+      aria-hidden="true"
+    >
       <b>x{n}</b>
       <span>COMBO</span>
       {mult > 1 && <small>XP x{mult}</small>}

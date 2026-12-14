@@ -92,7 +92,11 @@ export function FloorScreen({ api, onPause }: { api: RunApi; onPause(): void }) 
       setFlash('white');
       timers.push(setTimeout(() => setImpact(null), 450), setTimeout(() => setFlash(null), 140));
     }
-    if (t.includes('floorLost')) {
+    else if (t.includes('levelUp')) {
+      setFlash('white');
+      timers.push(setTimeout(() => setFlash(null), 140));
+    }
+    if (t.includes('floorLost') || t.includes('heartLost')) {
       setFlash('red');
       timers.push(setTimeout(() => setFlash(null), 700));
     }

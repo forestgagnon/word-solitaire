@@ -389,8 +389,9 @@ export function useRun(store?: KV | null): RunApi {
       lib: R,
       game: G,
       solve,
+      play: (m: Move) => play(m),
     };
-  }, [plain]);
+  }, [plain, play]);
 
   return api;
 }

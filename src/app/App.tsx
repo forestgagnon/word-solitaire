@@ -7,6 +7,7 @@ import { AltarScreen, CampfireScreen, ChestScreen, FloorEnd, LevelUpModal, ShopS
 import { PauseMenu, RunOverScreen, TitleScreen } from '../components/rogue/Title';
 import type { FxEvent, KV, RunState } from '../run';
 import { haptic } from '../ui/haptics';
+import { FxCanvas } from '../components/FxCanvas';
 import { UpdateNotice } from './UpdateNotice';
 import { useRun } from './useRun';
 
@@ -44,7 +45,9 @@ export function App({ store }: { store?: KV | null }) {
     const text = api.fx.events.map((e) => describe(e, run)).filter(Boolean).join(' ');
     if (text) setAnnouncement(text);
     const kinds = api.fx.events.map((e) => e.type);
-    if (kinds.includes('category')) haptic('complete', api.settings.haptics);
+    if (kinds.includes('levelUp')) haptic('levelUp', api.settings.haptics);
+    else if (kinds.includes('heartLost')) haptic('heart', api.settings.haptics);
+    else if (kinds.includes('category')) haptic('complete', api.settings.haptics);
     else if (kinds.includes('xp') || kinds.includes('combo')) haptic('move', api.settings.haptics);
   }, [api.fx.id]);
 
@@ -117,6 +120,7 @@ export function App({ store }: { store?: KV | null }) {
       <Backdrop />
       <UpdateNotice />
       {body}
+      <FxCanvas api={api} />
       {paused && run && !api.onTitle && <PauseMenu api={api} onClose={() => setPaused(false)} />}
       {api.toast && <Toast id={api.toast.id} text={api.toast.text} onDone={api.dismissToast} />}
       <div class="sr-only" role="status" aria-live="polite" aria-atomic="true">

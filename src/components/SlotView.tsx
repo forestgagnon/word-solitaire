@@ -26,6 +26,17 @@ export function SlotView({ game, index, shake = false, hintTo, onDown, onTap }: 
   const prev = useRef(slot.categoryId);
   const [phase, setPhase] = useState<'gather' | 'check' | null>(null);
   const [done, setDone] = useState<Finished | null>(null);
+  const [landed, setLanded] = useState(0);
+  const count = slot.words.length;
+  const prevCount = useRef(count);
+  useEffect(() => {
+    const was = prevCount.current;
+    prevCount.current = count;
+    if (count <= was || was === 0 && slot.categoryId === null) return;
+    setLanded((n) => n + 1);
+    const t = setTimeout(() => setLanded(0), 420);
+    return () => clearTimeout(t);
+  }, [count]);
 
   useEffect(() => {
     const was = prev.current;
@@ -43,7 +54,7 @@ export function SlotView({ game, index, shake = false, hintTo, onDown, onTap }: 
     };
   }, [slot.categoryId, game.completed]);
 
-  const cls = 'slot' + (shake ? ' shake' : '') + (hintTo ? ' hint-to' : '');
+  const cls = 'slot' + (shake ? ' shake' : '') + (hintTo ? ' hint-to' : '') + (landed > 0 ? (landed % 2 ? ' landed' : ' landed alt') : '');
   const pile = `slot-${index}`;
   if (slot.categoryId === null) {
     if (phase && done) {
@@ -83,6 +94,7 @@ export function SlotView({ game, index, shake = false, hintTo, onDown, onTap }: 
       type="button"
       class={cls + ' open'}
       data-pile={pile}
+      data-last={slot.words.length > 0 ? slot.words[slot.words.length - 1] : undefined}
       style={{ '--em': textEm(cat.name).toFixed(2), '--p': (slot.words.length / Math.max(1, cat.wordCount)).toFixed(3) }}
       aria-label={`Slot ${index + 1}, ${cat.name}, ${slot.words.length} of ${cat.wordCount}`}
       onPointerDown={onDown}
