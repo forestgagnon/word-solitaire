@@ -25,7 +25,7 @@ describe('App', () => {
     expect(container.querySelectorAll('.waste .card').length).toBe(0); // empty outline only
     expect(container.querySelector('.waste .waste-empty')).toBeTruthy();
 
-    fireEvent.click(screen.getByRole('button', { name: /^Stock, \d+ cards$/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^Stock, \d+ cards/ }));
     expect(container.querySelector('.waste .waste-empty')).toBeNull();
     expect(container.querySelector('.waste .card.word, .waste .card.category')).toBeTruthy();
     expect((screen.getByRole('button', { name: 'Undo' }) as HTMLButtonElement).disabled).toBe(false);
@@ -47,9 +47,9 @@ describe('App', () => {
 
   it('no card or slot carries a per-category colour', () => {
     const storage = fakeStorage();
-    storage.setItem('ws:v1:settings', JSON.stringify({ seenIntro: true }));
+    storage.setItem('wsh:v1:settings', JSON.stringify({ seenIntro: true }));
     const { container } = render(<App storage={storage} />);
-    fireEvent.click(screen.getByRole('button', { name: /^Stock, \d+ cards$/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^Stock, \d+ cards/ }));
     const els = container.querySelectorAll('.card, .slot');
     expect(els.length).toBeGreaterThan(5);
     for (const el of Array.from(els)) {
@@ -63,9 +63,9 @@ describe('App', () => {
 
   it('asks before replacing a game in progress', () => {
     const storage = fakeStorage();
-    storage.setItem('ws:v1:settings', JSON.stringify({ seenIntro: true }));
+    storage.setItem('wsh:v1:settings', JSON.stringify({ seenIntro: true }));
     render(<App storage={storage} />);
-    fireEvent.click(screen.getByRole('button', { name: /^Stock, \d+ cards$/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^Stock, \d+ cards/ }));
     fireEvent.click(screen.getByRole('button', { name: 'New' }));
     fireEvent.click(screen.getByRole('button', { name: /^New game$/ }));
     expect(screen.getByRole('dialog', { name: 'Start a new game?' })).toBeTruthy();

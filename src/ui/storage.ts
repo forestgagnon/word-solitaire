@@ -7,8 +7,9 @@ export interface StorageLike {
   setItem(key: string, value: string): void;
 }
 
-export const SETTINGS_KEY = 'ws:v1:settings';
-export const GAME_KEY = 'ws:v1:game';
+// The /hard experiment shares an origin with the main game, so it keeps its own keys.
+export const SETTINGS_KEY = 'wsh:v1:settings';
+export const GAME_KEY = 'wsh:v1:game';
 export const MAX_PAST = 200;
 
 export function loadSettings(storage: StorageLike): Settings {

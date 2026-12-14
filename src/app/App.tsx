@@ -8,6 +8,7 @@ import { Toast } from '../components/Toast';
 import { Toolbar } from '../components/Toolbar';
 import { ScoreBar } from '../components/ScoreBar';
 import { WinDialog } from '../components/WinDialog';
+import { scoredMoves } from '../game';
 import { dailyKey, dailyLabel } from '../ui/daily';
 import { announceMove } from '../ui/announce';
 import { haptic } from '../ui/haptics';
@@ -110,7 +111,7 @@ export function App({ storage }: { storage?: StorageLike }) {
   return (
     <div class={g.settings.showScore ? "app with-score" : "app"}>
       <UpdateNotice />
-      {g.settings.showScore && <ScoreBar moves={g.game.moves} par={g.meta.par} />}
+      {g.settings.showScore && <ScoreBar moves={scoredMoves(g.game)} par={g.meta.par} />}
       <Board game={g.game} ui={g.ui} dealing={g.dealing} celebrate={celebrating} onTap={g.tap} onDrop={(from, count, to) => {
           const ok = g.dropMove(from, count, to);
           if (!ok) haptic('invalid', g.settings.haptics);
@@ -166,7 +167,7 @@ export function App({ storage }: { storage?: StorageLike }) {
         {announcement}
       </div>
       {g.won && !celebrating && !winDismissed && (
-        <WinDialog moves={g.game.moves} par={g.meta.par} onNew={startNew} onClose={() => setWinDismissed(true)} />
+        <WinDialog moves={scoredMoves(g.game)} par={g.meta.par} onNew={startNew} onClose={() => setWinDismissed(true)} />
       )}
     </div>
   );

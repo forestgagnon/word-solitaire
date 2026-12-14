@@ -16,8 +16,10 @@ const STEPS = [
   'Tap a card, then tap where it should go. Or drag it.',
   'Category cards open a slot at the top.',
   'Words go on their category’s slot.',
-  'In the columns, stack words of the same category.',
-  'The stock turns three cards at a time. Only the top one can be played.',
+  'In the columns, stack words of the same category, one card at a time.',
+  'Only three slots: choose which categories to open.',
+  'The stock turns three cards at a time, and you can turn it over only twice.',
+  'Turning the stock is free. Every card move counts against par.',
   'Fill a category to clear its slot. Clear them all to win.',
 ];
 

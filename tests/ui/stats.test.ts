@@ -41,7 +41,7 @@ describe('stats', () => {
   it('migrates per-difficulty stats by summing and taking the lowest best', () => {
     const st = fake();
     st.setItem(
-      'ws:v1:stats',
+      'wsh:v1:stats',
       JSON.stringify({
         byDifficulty: {
           easy: { played: 5, won: 4, bestMoves: 40 },
@@ -58,6 +58,8 @@ describe('stats', () => {
       bestMoves: 33,
       dailyResults: { '2026-12-01': 60 },
       hintsUsed: 7,
+      parOrBetter: 0,
+      bestVsPar: null,
     });
   });
 
@@ -66,8 +68,20 @@ describe('stats', () => {
     const s = addHints(recordPlayed(emptyStats()), 3);
     saveStats(st, s);
     expect(loadStats(st)).toEqual(s);
-    st.setItem('ws:v1:stats', '{oops');
+    st.setItem('wsh:v1:stats', '{oops');
     expect(loadStats(st)).toEqual(emptyStats());
     expect(emptyStats().hintsUsed).toBe(0);
+  });
+
+  it('tracks wins against par', () => {
+    let s = recordWon(emptyStats(), 50, 48);
+    expect(s.parOrBetter).toBe(0);
+    expect(s.bestVsPar).toBe(2);
+    s = recordWon(s, 45, 48);
+    expect(s.parOrBetter).toBe(1);
+    expect(s.bestVsPar).toBe(-3);
+    s = recordWon(s, 40, null);
+    expect(s.parOrBetter).toBe(1);
+    expect(s.bestVsPar).toBe(-3);
   });
 });

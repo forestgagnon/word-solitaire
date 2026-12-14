@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PRESETS, applyMove, isWon } from '../../src/game';
+import { PRESETS, applyMove, countScored, isWon } from '../../src/game';
 import { createSolverClient, generateWinnableDeal, hint } from '../../src/solver';
 import { loadCorePack } from '../game/helpers';
 import { buried } from './fixtures';
@@ -12,7 +12,7 @@ describe('generateWinnableDeal', () => {
         const a = generateWinnableDeal(pack, PRESETS[name], base);
         const b = generateWinnableDeal(pack, PRESETS[name], base);
         expect(b).toEqual(a);
-        expect(a.par).toBe(a.solution.length);
+        expect(a.par).toBe(countScored(a.solution));
         expect(a.seed.startsWith(base)).toBe(true);
         expect(isWon(a.solution.reduce((s, m) => applyMove(s, m), a.state))).toBe(true);
       }

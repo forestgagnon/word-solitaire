@@ -17,5 +17,6 @@ export function stateKey(state: GameState): string {
     columns.join(';'),
     slots.join(';'),
     completed.join(','),
+    state.config.maxRecycles === undefined ? '' : String(state.recycles ?? 0),
   ].join('#');
 }

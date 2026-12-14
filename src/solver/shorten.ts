@@ -3,6 +3,8 @@ import { stateKey } from './key';
 import { orderedMoves } from './solver';
 
 export interface ShortenOptions {
+  /** Cost of a draw or recycle; card moves cost 1. Default 1 (every move counts). */
+  stockCost?: number;
   /** Node expansions allowed. The primary limit: results do not depend on device speed. */
   maxNodes?: number;
   /** Wall-clock safety cap in ms. Only reached on very slow devices; the node budget normally ends the search first. */
@@ -132,7 +134,11 @@ export function shortestLine(
   const deadline = performance.now() + (opts.timeBudgetMs ?? DEFAULT_SHORTEN_TIME_MS);
   const weight = opts.weight ?? DEFAULT_SHORTEN_WEIGHT;
 
+  const stockCost = opts.stockCost ?? 1;
+  const cost = (m: Move) => (m.type === 'move' ? 1 : stockCost);
+  const lineCost = (line: readonly Move[]) => line.reduce((sum, m) => sum + cost(m), 0);
   let best = removeLoops(state, known);
+  let bestCost = lineCost(best);
   const bestG = new Map<string, number>();
   const open = new Heap();
   let seq = 0;
@@ -143,18 +149,19 @@ export function shortestLine(
   while (open.size > 0 && expanded < maxNodes) {
     if ((expanded & 63) === 0 && performance.now() > deadline) break;
     const node = open.pop();
-    if (node.g + 1 >= best.length) continue;
+    if (node.g + Math.min(1, stockCost) >= bestCost) continue;
     if (bestG.get(stateKey(node.state))! < node.g) continue;
     expanded++;
     for (const move of orderedMoves(node.state, listLegalMoves(node.state))) {
-      const g = node.g + 1;
-      if (g >= best.length) break;
+      const g = node.g + cost(move);
+      if (g >= bestCost) continue;
       const next = applyMove(node.state, move);
       const child: Node = { state: next, parent: node, move, g };
       if (isWon(next)) {
         const line: Move[] = [];
         for (let n: Node | null = child; n && n.move; n = n.parent) line.push(n.move);
         best = line.reverse();
+        bestCost = g;
         continue;
       }
       const key = stateKey(next);
