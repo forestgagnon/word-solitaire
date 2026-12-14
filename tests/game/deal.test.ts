@@ -67,7 +67,7 @@ describe('dealGame', () => {
   it('throws on invalid configs', () => {
     const base: DealConfig = PRESETS.medium;
     const bad: DealConfig[] = [
-      { ...base, drawCount: 2 as 1 },
+      { ...base, drawCount: 4 as 1 },
       { ...base, categories: 1 },
       { ...base, slots: 0 },
       { ...base, slots: 7 },

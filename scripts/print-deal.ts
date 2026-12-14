@@ -9,7 +9,11 @@ function arg(name: string, fallback: string): string {
 }
 
 const pile = (p: PileRef): string =>
-  p.pile === 'waste' ? 'waste' : p.pile === 'column' ? `col ${p.index + 1}` : `slot ${p.index + 1}`;
+  p.pile === 'waste' || p.pile === 'pit'
+    ? p.pile
+    : p.pile === 'column'
+      ? `col ${p.index + 1}`
+      : `slot ${p.index + 1}`;
 
 const describe = (m: Move): string =>
   m.type === 'move' ? `move ${m.count} from ${pile(m.from)} to ${pile(m.to)}` : m.type;

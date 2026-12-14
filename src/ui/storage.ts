@@ -54,7 +54,7 @@ export function looksLikeGameState(v: unknown): v is GameState {
     typeof s.moves === 'number' &&
     cfg !== null &&
     typeof cfg === 'object' &&
-    (cfg.drawCount === 1 || cfg.drawCount === 3) &&
+    (cfg.drawCount === 1 || cfg.drawCount === 2 || cfg.drawCount === 3) &&
     typeof s.cards === 'object' &&
     s.cards !== null &&
     typeof s.categories === 'object' &&

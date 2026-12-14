@@ -11,6 +11,16 @@ import type {
   Slot,
 } from './types';
 
+/** Optional deal modifiers. All choices come from a second rng, so the base deal is unchanged. */
+export interface DealMods {
+  /** Number of decoy cards shuffled into the deck. */
+  decoys?: number;
+  /** One lock per entry (the `until` value), each on a distinct column. At least one column stays unlocked. */
+  locks?: number[];
+  /** Recycle limit; null or missing = unlimited. */
+  maxRecycles?: number | null;
+}
+
 export const PRESETS = {
   easy: { categories: 4, wordsPerCategory: [4, 5], slots: 4, columns: 4, faceDown: [0, 1, 1, 2], drawCount: 1 },
   medium: { categories: 6, wordsPerCategory: [4, 6], slots: 4, columns: 5, faceDown: [0, 1, 2, 2, 3], drawCount: 1 },
@@ -30,7 +40,9 @@ export type PresetName = keyof typeof PRESETS;
 /** Returns a list of problems; empty if the config is valid. */
 export function validateConfig(config: DealConfig): string[] {
   const problems: string[] = [];
-  if (config.drawCount !== 1 && config.drawCount !== 3) problems.push('drawCount must be 1 or 3');
+  if (config.drawCount !== 1 && config.drawCount !== 2 && config.drawCount !== 3) {
+    problems.push('drawCount must be 1, 2 or 3');
+  }
   if (!Number.isInteger(config.categories) || config.categories < 2) {
     problems.push('categories must be at least 2');
   }
@@ -76,7 +88,41 @@ function chooseCategories(pack: Pack, config: DealConfig, rng: () => number): Pa
   return chosen;
 }
 
-export function dealGame(pack: Pack, config: DealConfig, seed: string): GameState {
+/** Words from categories outside the deal that clash with nothing dealt. */
+function chooseDecoys(
+  pack: Pack,
+  chosen: readonly PackCategory[],
+  dealtWords: ReadonlySet<string>,
+  count: number,
+  rng: () => number,
+): Card[] {
+  const inDeal = new Set(chosen.map((c) => c.id));
+  const pool: string[] = [];
+  const seen = new Set<string>(dealtWords);
+  for (const cat of pack.categories) {
+    if (inDeal.has(cat.id)) continue;
+    const clashes = chosen.some(
+      (other) =>
+        (other.excludeWith ?? []).includes(cat.id) || (cat.excludeWith ?? []).includes(other.id),
+    );
+    if (clashes) continue;
+    for (const raw of cat.words) {
+      const w = raw.trim();
+      const norm = normalizeWord(w);
+      if (seen.has(norm)) continue;
+      seen.add(norm);
+      pool.push(w);
+    }
+  }
+  return pickN(rng, pool, count).map((text, n) => ({
+    id: `d:${n}:${normalizeWord(text)}`,
+    kind: 'decoy' as const,
+    categoryId: `decoy:${n}`,
+    text,
+  }));
+}
+
+export function dealGame(pack: Pack, config: DealConfig, seed: string, mods: DealMods = {}): GameState {
   const problems = validateConfig(config);
   if (problems.length > 0) throw new Error(`Invalid deal config: ${problems.join('; ')}`);
 
@@ -104,7 +150,18 @@ export function dealGame(pack: Pack, config: DealConfig, seed: string): GameStat
     }
   }
 
+  const dealtWords = new Set<string>();
+  for (const c of Object.values(cards)) if (c.kind === 'word') dealtWords.add(normalizeWord(c.text));
+
+  const modsRng = createRng(`${seed}:mods`);
   const shuffled = shuffle(rng, deck);
+  const decoyCount = Math.max(0, Math.floor(mods.decoys ?? 0));
+  if (decoyCount > 0) {
+    for (const decoy of chooseDecoys(pack, chosen, dealtWords, decoyCount, modsRng)) {
+      cards[decoy.id] = decoy;
+      shuffled.splice(randInt(modsRng, 0, shuffled.length), 0, decoy.id);
+    }
+  }
   let next = 0;
   const take = (): CardId => {
     const id = shuffled[next++];
@@ -117,6 +174,15 @@ export function dealGame(pack: Pack, config: DealConfig, seed: string): GameStat
     for (let k = 0; k < downCount; k++) down.push(take());
     return { down, up: [take()] };
   });
+
+  // Locks: distinct columns, never all of them (every column starts with a card).
+  const lockUntils = (mods.locks ?? []).slice(0, Math.max(0, config.columns - 1));
+  const lockColumns = pickN(
+    modsRng,
+    columns.map((_, i) => i),
+    lockUntils.length,
+  );
+  const locks = lockUntils.map((until, i) => ({ column: lockColumns[i] as number, until }));
 
   const slots: Slot[] = Array.from({ length: config.slots }, () => ({
     categoryId: null,
@@ -135,5 +201,9 @@ export function dealGame(pack: Pack, config: DealConfig, seed: string): GameStat
     slots,
     completed: [],
     moves: 0,
+    pit: [],
+    recycles: 0,
+    maxRecycles: mods.maxRecycles ?? null,
+    locks,
   };
 }

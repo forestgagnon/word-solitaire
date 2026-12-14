@@ -28,11 +28,14 @@ function safeMove(state: GameState, legal: Move[]): Move | null {
     if (state.slots[m.to.index]!.categoryId === null) continue;
     if (best === null || (best.type === 'move' && m.count > best.count)) best = m;
   }
-  return best;
+  if (best) return best;
+  // A decoy in the pit never matters again, so sending one there is always safe.
+  return legal.find((m) => m.type === 'move' && m.to.pile === 'pit') ?? null;
 }
 
 /** Legal moves in the order the search tries them, with equivalent moves collapsed. */
 export function orderedMoves(state: GameState, legal: Move[]): Move[] {
+  const toPit: Move[] = [];
   const toSlot: Move[] = [];
   const flipping: Move[] = [];
   const other: Move[] = [];
@@ -48,7 +51,9 @@ export function orderedMoves(state: GameState, legal: Move[]): Move[] {
       continue;
     }
     const sourceKey = JSON.stringify([m.from, m.count]);
-    if (m.to.pile === 'slot') {
+    if (m.to.pile === 'pit') {
+      toPit.push(m);
+    } else if (m.to.pile === 'slot') {
       if (state.slots[m.to.index]!.categoryId === null) {
         if (seenEmptySlot.has(sourceKey)) continue;
         seenEmptySlot.add(sourceKey);
@@ -70,7 +75,7 @@ export function orderedMoves(state: GameState, legal: Move[]): Move[] {
       }
     }
   }
-  return [...toSlot, ...flipping, ...other, ...toEmpty, ...stockMoves];
+  return [...toPit, ...toSlot, ...flipping, ...other, ...toEmpty, ...stockMoves];
 }
 
 interface Frame {

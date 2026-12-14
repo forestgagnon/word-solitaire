@@ -14,8 +14,9 @@ export function deepFreeze<T>(value: T): T {
   return value;
 }
 
-/** Card spec: "A" = category card of category a (lowercase id), "a:x" = word x of category a. */
+/** Card spec: "D:word" = decoy, "A" = category card of category a (lowercase id), "a:x" = word x of category a. */
 export function cardId(spec: string): CardId {
+  if (spec.startsWith('D:')) return `d:${spec.slice(2)}`;
   return spec.startsWith('C:') ? `c:${spec.slice(2)}` : `w:${spec}`;
 }
 
@@ -27,7 +28,13 @@ export interface MakeStateInput {
   columns?: { down?: string[]; up?: string[] }[];
   slots?: { categoryId: string | null; words?: string[] }[];
   completed?: string[];
-  drawCount?: 1 | 3;
+  drawCount?: 1 | 2 | 3;
+  pit?: string[];
+  recycles?: number;
+  maxRecycles?: number | null;
+  locks?: { column: number; until: number }[];
+  /** Decoy words; each becomes a decoy card with id "d:<word>" (spec "D:<word>"). */
+  decoys?: string[];
 }
 
 /**
@@ -45,6 +52,9 @@ export function makeState(input: MakeStateInput = {}): GameState {
     for (const w of words) {
       cards[`w:${id}:${w}`] = { id: `w:${id}:${w}`, kind: 'word', categoryId: id, text: w };
     }
+  }
+  for (const word of input.decoys ?? []) {
+    cards[`d:${word}`] = { id: `d:${word}`, kind: 'decoy', categoryId: `decoy:${word}`, text: word };
   }
   const ids = (specs: string[] = []) => specs.map(cardId);
   const columns: Column[] = (input.columns ?? [{}, {}, {}]).map((c) => ({
@@ -74,6 +84,10 @@ export function makeState(input: MakeStateInput = {}): GameState {
     slots,
     completed: input.completed ?? [],
     moves: 0,
+    pit: ids(input.pit),
+    recycles: input.recycles ?? 0,
+    maxRecycles: input.maxRecycles ?? null,
+    locks: input.locks ?? [],
   };
 }
 
@@ -81,6 +95,7 @@ export function makeState(input: MakeStateInput = {}): GameState {
 export function countCards(state: GameState): number {
   let n = state.stock.length + state.waste.length;
   for (const c of state.columns) n += c.down.length + c.up.length;
+  n += state.pit.length;
   for (const s of state.slots) n += s.words.length + (s.categoryId === null ? 0 : 1);
   for (const id of state.completed) n += 1 + state.categories[id]!.wordCount;
   return n;

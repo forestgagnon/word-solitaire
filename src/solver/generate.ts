@@ -1,4 +1,4 @@
-import { dealGame, type DealConfig, type GameState, type Move, type Pack } from '../game';
+import { dealGame, type DealConfig, type DealMods, type GameState, type Move, type Pack } from '../game';
 import { solve } from './solver';
 import { shortestLine, type ShortenOptions } from './shorten';
 
@@ -13,6 +13,8 @@ export interface WinnableDeal {
 export interface GenerateOptions {
   maxAttempts?: number;
   maxNodes?: number;
+  /** Deal modifiers (decoys, locks, recycle limit), passed to dealGame. */
+  mods?: DealMods;
   /** Options for the par search (node budget is primary; time is a safety cap). */
   shorten?: ShortenOptions;
 }
@@ -27,7 +29,7 @@ export function generateWinnableDeal(
   const maxAttempts = opts.maxAttempts ?? 50;
   for (let attempt = 0; attempt < maxAttempts; attempt++) {
     const seed = attempt === 0 ? baseSeed : `${baseSeed}-${attempt}`;
-    const state = dealGame(pack, config, seed);
+    const state = dealGame(pack, config, seed, opts.mods);
     const result = solve(state, opts.maxNodes === undefined ? {} : { maxNodes: opts.maxNodes });
     if (result.status === 'solved') {
       const solution = shortestLine(state, result.moves, opts.shorten);

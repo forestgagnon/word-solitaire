@@ -6,6 +6,15 @@ function card(state: GameState, id: CardId): Card {
   return c;
 }
 
+/** Locks that still hold: fewer than `until` categories are completed. */
+export function activeLocks(state: GameState): { column: number; until: number }[] {
+  return state.locks.filter((l) => state.completed.length < l.until);
+}
+
+export function isColumnLocked(state: GameState, index: number): boolean {
+  return state.locks.some((l) => l.column === index && state.completed.length < l.until);
+}
+
 /** All cards share one category; a category card may appear only at index 0. */
 export function isValidRun(state: GameState, run: readonly CardId[]): boolean {
   if (run.length === 0) return false;
@@ -27,7 +36,7 @@ function sourceRun(state: GameState, from: PileRef, count: number): CardId[] | n
   }
   if (from.pile === 'column') {
     const col = state.columns[from.index];
-    if (!col || count > col.up.length) return null;
+    if (!col || count > col.up.length || isColumnLocked(state, from.index)) return null;
     const run = col.up.slice(col.up.length - count);
     return isValidRun(state, run) ? run : null;
   }
@@ -50,7 +59,10 @@ function slotAccepts(state: GameState, slot: Slot, run: readonly CardId[]): bool
 
 export function canMove(state: GameState, move: Move): boolean {
   if (move.type === 'draw') return state.stock.length > 0;
-  if (move.type === 'recycle') return state.stock.length === 0 && state.waste.length > 0;
+  if (move.type === 'recycle') {
+    if (state.maxRecycles !== null && state.recycles >= state.maxRecycles) return false;
+    return state.stock.length === 0 && state.waste.length > 0;
+  }
 
   const run = sourceRun(state, move.from, move.count);
   if (!run) return false;
@@ -59,7 +71,7 @@ export function canMove(state: GameState, move: Move): boolean {
   if (move.to.pile === 'column') {
     if (move.from.pile === 'column' && move.from.index === move.to.index) return false;
     const dest = state.columns[move.to.index];
-    if (!dest) return false;
+    if (!dest || isColumnLocked(state, move.to.index)) return false;
     if (dest.down.length === 0 && dest.up.length === 0) return true;
     if (dest.up.length === 0) return false;
     const top = card(state, dest.up[dest.up.length - 1] as CardId);
@@ -69,6 +81,7 @@ export function canMove(state: GameState, move: Move): boolean {
     const slot = state.slots[move.to.index];
     return slot !== undefined && slotAccepts(state, slot, run);
   }
+  if (move.to.pile === 'pit') return run.length === 1 && base.kind === 'decoy';
   return false; // the waste is never a destination
 }
 
@@ -82,7 +95,13 @@ export function applyMove(state: GameState, move: Move): GameState {
     return { ...state, stock, waste: [...state.waste, ...drawn], moves: state.moves + 1 };
   }
   if (move.type === 'recycle') {
-    return { ...state, stock: state.waste.slice().reverse(), waste: [], moves: state.moves + 1 };
+    return {
+      ...state,
+      stock: state.waste.slice().reverse(),
+      waste: [],
+      moves: state.moves + 1,
+      recycles: state.recycles + 1,
+    };
   }
 
   const run = sourceRun(state, move.from, move.count) as CardId[];
@@ -90,6 +109,7 @@ export function applyMove(state: GameState, move: Move): GameState {
   let columns = state.columns;
   let slots = state.slots;
   let completed = state.completed;
+  let pit = state.pit;
 
   // Remove from source.
   if (move.from.pile === 'waste') {
@@ -110,6 +130,8 @@ export function applyMove(state: GameState, move: Move): GameState {
   if (move.to.pile === 'column') {
     const idx = move.to.index;
     columns = columns.map((c, i) => (i === idx ? { down: c.down, up: [...c.up, ...run] } : c));
+  } else if (move.to.pile === 'pit') {
+    pit = [...pit, ...run];
   } else if (move.to.pile === 'slot') {
     const idx = move.to.index;
     const target = slots[idx]!;
@@ -128,7 +150,7 @@ export function applyMove(state: GameState, move: Move): GameState {
     slots = slots.map((s, i) => (i === idx ? next : s));
   }
 
-  return { ...state, waste, columns, slots, completed, moves: state.moves + 1 };
+  return { ...state, waste, columns, slots, completed, pit, moves: state.moves + 1 };
 }
 
 export function isWon(state: GameState): boolean {
@@ -187,6 +209,8 @@ export function listLegalMoves(state: GameState): Move[] {
       });
     }
   }
+  // 2b. To the pit (decoys only; canMove filters the rest).
+  for (const { from } of sources) add({ type: 'move', from, to: { pile: 'pit' }, count: 1 });
   // 3. To empty columns: largest valid run only, skipping pointless whole-column moves.
   for (const { from, counts } of sources) {
     const count = counts[counts.length - 1] as number;

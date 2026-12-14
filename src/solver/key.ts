@@ -1,4 +1,4 @@
-import type { GameState } from '../game';
+import { activeLocks, type GameState } from '../game';
 
 /**
  * Canonical key for a state, ignoring the move counter. States with the same
@@ -6,7 +6,10 @@ import type { GameState } from '../game';
  * matter, while stock and waste order does.
  */
 export function stateKey(state: GameState): string {
-  const columns = state.columns.map((c) => `${c.down.join(',')}|${c.up.join(',')}`).sort();
+  const until = new Map(activeLocks(state).map((l) => [l.column, l.until]));
+  const columns = state.columns
+    .map((c, i) => `${until.has(i) ? `!${until.get(i)}:` : ''}${c.down.join(',')}|${c.up.join(',')}`)
+    .sort();
   const slots = state.slots
     .map((s) => (s.categoryId === null ? '-' : `${s.categoryId}:${s.words.length}`))
     .sort();
@@ -17,5 +20,7 @@ export function stateKey(state: GameState): string {
     columns.join(';'),
     slots.join(';'),
     completed.join(','),
+    String(state.pit.length),
+    state.maxRecycles === null ? '' : String(state.recycles),
   ].join('#');
 }

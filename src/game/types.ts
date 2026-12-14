@@ -3,9 +3,9 @@ export type CardId = string;
 
 export interface Card {
   id: CardId; // unique within a deal, e.g. "c:birds" or "w:birds:heron"
-  kind: 'category' | 'word';
+  kind: 'category' | 'word' | 'decoy';
   categoryId: CategoryId;
-  text: string; // category name for category cards, the word for word cards
+  text: string; // category name for category cards, the word for word and decoy cards
 }
 
 export interface CategoryInDeal {
@@ -30,7 +30,7 @@ export interface DealConfig {
   slots: number; // 1 <= slots <= categories
   columns: number;
   faceDown: number[]; // face-down cards per column; length === columns
-  drawCount: 1 | 3;
+  drawCount: 1 | 2 | 3;
 }
 
 export interface GameState {
@@ -45,12 +45,18 @@ export interface GameState {
   slots: Slot[];
   completed: CategoryId[]; // in completion order
   moves: number; // applied moves (draws and recycles included)
+  pit: CardId[]; // decoys sent to the pit
+  recycles: number; // recycles applied so far
+  maxRecycles: number | null; // null = unlimited
+  /** A lock is active while fewer than `until` categories are completed. */
+  locks: { column: number; until: number }[];
 }
 
 export type PileRef =
   | { pile: 'waste' }
   | { pile: 'column'; index: number }
-  | { pile: 'slot'; index: number };
+  | { pile: 'slot'; index: number }
+  | { pile: 'pit' }; // destination only
 
 export type Move =
   | { type: 'draw' }
