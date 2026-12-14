@@ -160,7 +160,7 @@ word-solitaire/
 
 Later ideas: custom packs, share a deal by link (seed in the URL), color-blind friendly category tints, multiple languages.
 
-## 8. Decisions (confirmed by Forest, 2026-12-14)
+## 8. Decisions (confirmed 2026-12-14)
 
 - Single player only.
 - Stock draw is a setting: one card (default) or three.
@@ -171,9 +171,10 @@ Later ideas: custom packs, share a deal by link (seed in the URL), color-blind f
 - Clean, minimal look with light and dark themes. No sound in v1.
 - "Word Solitaire" is a codename. The real name will be decided later.
 - Daily deal and local stats, with no streak pressure.
-- Hosting: GitHub Pages. The repo will be made public at deploy time.
+- Hosting: GitHub Pages, deployed on every push to main. The repo is public.
+- License: GPL-3.0-or-later (code and word lists).
 
 ## 9. Working rules
 
-- The repo will become public. Never commit secrets, tokens, personal data, or private notes. No `.env` files are needed (there is no backend).
+- The repo is public. Never commit secrets, tokens, personal data, or private notes. No `.env` files are needed (there is no backend).
 - Each milestone gets a detailed implementation plan in `docs/impl/` before code is written.
