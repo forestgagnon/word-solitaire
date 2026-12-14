@@ -37,6 +37,7 @@ import {
 } from '../ui/storage';
 import { isStockStuck, STUCK_TOAST } from '../ui/stuck';
 import { getSolver } from './solver';
+import { generateWinnableDeal } from '../solver/generate';
 
 export function defaultStorage(): StorageLike {
   try {
@@ -51,10 +52,16 @@ interface Dealt {
   meta: GameMeta;
 }
 
-/** Plain deal with no solver check; used as a placeholder and as the fallback. */
-function plainDeal(settings: Settings): Dealt {
-  const state = dealGame(packFor(settings.packs), GAME_CONFIG, randomSeed());
-  return { history: createHistory(state), meta: { ...defaultMeta(), counted: settings.showMoves } };
+/**
+ * Solver-checked deal computed on the main thread. Used for the very first deal and whenever the
+ * worker is unavailable, so a player is never handed a game that cannot be won.
+ */
+function checkedDealSync(settings: Settings): Dealt {
+  const deal = generateWinnableDeal(packFor(settings.packs), GAME_CONFIG, randomSeed(), { maxAttempts: 200 });
+  return {
+    history: createHistory(deal.state),
+    meta: { ...defaultMeta(), par: deal.par, counted: settings.showMoves },
+  };
 }
 
 async function dealRandom(settings: Settings): Promise<Dealt> {
@@ -65,7 +72,7 @@ async function dealRandom(settings: Settings): Promise<Dealt> {
       meta: { ...defaultMeta(), par: deal.par, counted: settings.showMoves },
     };
   } catch {
-    return plainDeal(settings);
+    return checkedDealSync(settings);
   }
 }
 
@@ -75,7 +82,9 @@ async function dealDaily(key: string, settings: Settings): Promise<Dealt> {
     const deal = await getSolver().generate(dailyPack(), dailyConfig(), dailySeed(key));
     return { history: createHistory(deal.state), meta: { ...base, par: deal.par } };
   } catch {
-    return { history: createHistory(dealGame(dailyPack(), dailyConfig(), dailySeed(key))), meta: base };
+    // Same seed, same result as the worker would give: every player still gets the same daily deal.
+    const deal = generateWinnableDeal(dailyPack(), dailyConfig(), dailySeed(key));
+    return { history: createHistory(deal.state), meta: { ...base, par: deal.par } };
   }
 }
 
@@ -115,7 +124,7 @@ export function useGame(storage: StorageLike): GameApi {
     const saved = loadSavedGame(storage);
     return saved
       ? { dealt: saved, fresh: false }
-      : { dealt: plainDeal(loadSettings(storage)), fresh: true };
+      : { dealt: checkedDealSync(loadSettings(storage)), fresh: true };
   });
   const [history, setHistory] = useState<History>(initial.dealt.history);
   const [meta, setMeta] = useState<GameMeta>(initial.dealt.meta);
@@ -168,10 +177,6 @@ export function useGame(storage: StorageLike): GameApi {
     setUi(IDLE);
   }, []);
 
-  // First visit: swap the placeholder deal for one the solver has checked, unless play has begun.
-  useEffect(() => {
-    if (initial.fresh) void deal(() => dealRandom(latest.current.settings), true);
-  }, []);
 
   const tap = useCallback(
     (t: Tap) => {
