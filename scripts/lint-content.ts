@@ -36,7 +36,8 @@ for (const pack of packs) {
   for (const cat of pack.categories) {
     for (const text of [cat.name, ...cat.words]) {
       const norm = normalizeWord(text);
-      const hit = blocklist.find((stem) => norm.includes(stem));
+      // A stem matches at the start of a word, so "grape" does not trip "rape".
+      const hit = blocklist.find((stem) => norm.split(/[^\p{L}]+/u).some((w) => w.startsWith(stem)));
       if (hit) fail(`${pack.id}/${cat.id}`, `"${text}" matches blocklist entry "${hit}"`);
     }
   }

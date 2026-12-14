@@ -1,0 +1,854 @@
+{
+  "id": "trivia",
+  "name": "Trivia",
+  "version": 1,
+  "categories": [
+    {
+      "id": "elements",
+      "name": "Chemical elements",
+      "words": [
+        "hydrogen",
+        "helium",
+        "lithium",
+        "carbon",
+        "nitrogen",
+        "oxygen",
+        "neon",
+        "sodium",
+        "magnesium",
+        "aluminum",
+        "silicon",
+        "sulfur",
+        "chlorine",
+        "argon",
+        "potassium",
+        "calcium",
+        "iron",
+        "copper",
+        "zinc",
+        "silver",
+        "gold",
+        "mercury"
+      ],
+      "tags": [
+        "trivia",
+        "science"
+      ],
+      "excludeWith": [
+        "metals",
+        "planets",
+        "roman-gods"
+      ]
+    },
+    {
+      "id": "planets",
+      "name": "Planets and dwarf planets",
+      "words": [
+        "Mercury",
+        "Venus",
+        "Earth",
+        "Mars",
+        "Jupiter",
+        "Saturn",
+        "Uranus",
+        "Neptune",
+        "Pluto",
+        "Ceres",
+        "Eris",
+        "Haumea",
+        "Makemake"
+      ],
+      "tags": [
+        "trivia",
+        "space"
+      ],
+      "excludeWith": [
+        "constellations",
+        "elements",
+        "roman-gods",
+        "sky"
+      ]
+    },
+    {
+      "id": "constellations",
+      "name": "Constellations",
+      "words": [
+        "Orion",
+        "Cassiopeia",
+        "Ursa Major",
+        "Ursa Minor",
+        "Leo",
+        "Scorpius",
+        "Taurus",
+        "Gemini",
+        "Virgo",
+        "Libra",
+        "Aries",
+        "Pisces",
+        "Aquarius",
+        "Sagittarius",
+        "Lyra",
+        "Cygnus",
+        "Pegasus",
+        "Andromeda",
+        "Draco",
+        "Perseus"
+      ],
+      "tags": [
+        "trivia",
+        "space"
+      ],
+      "excludeWith": [
+        "greek-gods",
+        "planets",
+        "roman-gods",
+        "sky"
+      ]
+    },
+    {
+      "id": "world-capitals",
+      "name": "World capitals",
+      "words": [
+        "Paris",
+        "London",
+        "Rome",
+        "Madrid",
+        "Berlin",
+        "Tokyo",
+        "Cairo",
+        "Ottawa",
+        "Canberra",
+        "Moscow",
+        "Beijing",
+        "Lima",
+        "Oslo",
+        "Athens",
+        "Vienna",
+        "Dublin",
+        "Lisbon",
+        "Nairobi",
+        "Bangkok",
+        "Havana"
+      ],
+      "tags": [
+        "trivia",
+        "geography"
+      ],
+      "excludeWith": [
+        "countries-africa",
+        "countries-asia",
+        "countries-europe",
+        "countries-south-america",
+        "us-states"
+      ]
+    },
+    {
+      "id": "countries-europe",
+      "name": "Countries of Europe",
+      "words": [
+        "France",
+        "Spain",
+        "Italy",
+        "Germany",
+        "Portugal",
+        "Ireland",
+        "Norway",
+        "Sweden",
+        "Finland",
+        "Denmark",
+        "Poland",
+        "Greece",
+        "Austria",
+        "Belgium",
+        "Switzerland",
+        "Netherlands",
+        "Hungary",
+        "Iceland",
+        "Croatia",
+        "Romania"
+      ],
+      "tags": [
+        "trivia",
+        "geography"
+      ],
+      "excludeWith": [
+        "countries-africa",
+        "countries-asia",
+        "world-capitals"
+      ]
+    },
+    {
+      "id": "countries-africa",
+      "name": "Countries of Africa",
+      "words": [
+        "Egypt",
+        "Kenya",
+        "Nigeria",
+        "Ghana",
+        "Morocco",
+        "Algeria",
+        "Tunisia",
+        "Ethiopia",
+        "Tanzania",
+        "Uganda",
+        "Senegal",
+        "Zambia",
+        "Zimbabwe",
+        "Namibia",
+        "Botswana",
+        "Madagascar",
+        "Angola",
+        "Mali"
+      ],
+      "tags": [
+        "trivia",
+        "geography"
+      ],
+      "excludeWith": [
+        "countries-asia",
+        "countries-europe",
+        "world-capitals"
+      ]
+    },
+    {
+      "id": "countries-asia",
+      "name": "Countries of Asia",
+      "words": [
+        "Japan",
+        "China",
+        "India",
+        "Thailand",
+        "Vietnam",
+        "Indonesia",
+        "Malaysia",
+        "Philippines",
+        "Nepal",
+        "Mongolia",
+        "Pakistan",
+        "Bangladesh",
+        "Sri Lanka",
+        "Singapore",
+        "Cambodia",
+        "Laos",
+        "Bhutan",
+        "Kazakhstan"
+      ],
+      "tags": [
+        "trivia",
+        "geography"
+      ],
+      "excludeWith": [
+        "countries-africa",
+        "countries-europe",
+        "world-capitals"
+      ]
+    },
+    {
+      "id": "countries-south-america",
+      "name": "Countries of South America",
+      "words": [
+        "Brazil",
+        "Argentina",
+        "Chile",
+        "Peru",
+        "Colombia",
+        "Venezuela",
+        "Ecuador",
+        "Bolivia",
+        "Uruguay",
+        "Paraguay",
+        "Guyana",
+        "Suriname"
+      ],
+      "tags": [
+        "trivia",
+        "geography"
+      ],
+      "excludeWith": [
+        "world-capitals"
+      ]
+    },
+    {
+      "id": "us-states",
+      "name": "US states",
+      "words": [
+        "Texas",
+        "Utah",
+        "Iowa",
+        "Maine",
+        "Idaho",
+        "Oregon",
+        "Nevada",
+        "Alaska",
+        "Hawaii",
+        "Florida",
+        "Kansas",
+        "Vermont",
+        "Montana",
+        "Arizona",
+        "Michigan",
+        "Wyoming",
+        "Alabama",
+        "Kentucky",
+        "Nebraska",
+        "Oklahoma",
+        "New York",
+        "New Mexico",
+        "Connecticut",
+        "California"
+      ],
+      "tags": [
+        "trivia",
+        "geography"
+      ],
+      "excludeWith": [
+        "world-capitals"
+      ]
+    },
+    {
+      "id": "oceans-seas",
+      "name": "Oceans and seas",
+      "words": [
+        "Atlantic",
+        "Pacific",
+        "Indian",
+        "Arctic",
+        "Southern",
+        "Caribbean",
+        "Baltic",
+        "Adriatic",
+        "Aegean",
+        "Red Sea",
+        "Black Sea",
+        "North Sea",
+        "Arabian Sea",
+        "Coral Sea",
+        "Bering Sea",
+        "Tasman Sea",
+        "Sargasso Sea"
+      ],
+      "tags": [
+        "trivia",
+        "geography"
+      ],
+      "excludeWith": [
+        "bodies-of-water"
+      ]
+    },
+    {
+      "id": "mountain-ranges",
+      "name": "Mountain ranges",
+      "words": [
+        "Alps",
+        "Andes",
+        "Rockies",
+        "Himalayas",
+        "Urals",
+        "Pyrenees",
+        "Appalachians",
+        "Carpathians",
+        "Atlas",
+        "Apennines",
+        "Caucasus",
+        "Cascades",
+        "Karakoram",
+        "Dolomites",
+        "Ozarks",
+        "Tatras",
+        "Altai",
+        "Drakensberg",
+        "Hindu Kush",
+        "Blue Ridge"
+      ],
+      "tags": [
+        "trivia",
+        "geography"
+      ],
+      "excludeWith": [
+        "landforms"
+      ]
+    },
+    {
+      "id": "rivers",
+      "name": "Rivers",
+      "words": [
+        "Nile",
+        "Thames",
+        "Rhine",
+        "Danube",
+        "Seine",
+        "Volga",
+        "Ganges",
+        "Yangtze",
+        "Mekong",
+        "Tigris",
+        "Euphrates",
+        "Mississippi",
+        "Hudson",
+        "Indus",
+        "Zambezi",
+        "Loire",
+        "Elbe",
+        "Orinoco",
+        "Yukon",
+        "Rhone"
+      ],
+      "tags": [
+        "trivia",
+        "geography"
+      ],
+      "excludeWith": [
+        "bodies-of-water"
+      ]
+    },
+    {
+      "id": "greek-gods",
+      "name": "Greek gods",
+      "words": [
+        "Zeus",
+        "Hera",
+        "Poseidon",
+        "Athena",
+        "Apollo",
+        "Artemis",
+        "Ares",
+        "Aphrodite",
+        "Hermes",
+        "Demeter",
+        "Hephaestus",
+        "Dionysus",
+        "Hades",
+        "Hestia",
+        "Persephone",
+        "Pan",
+        "Eros",
+        "Helios",
+        "Selene",
+        "Gaia"
+      ],
+      "tags": [
+        "trivia",
+        "mythology"
+      ],
+      "excludeWith": [
+        "constellations",
+        "roman-gods"
+      ]
+    },
+    {
+      "id": "roman-gods",
+      "name": "Roman gods",
+      "words": [
+        "Jupiter",
+        "Juno",
+        "Neptune",
+        "Minerva",
+        "Mars",
+        "Venus",
+        "Mercury",
+        "Vulcan",
+        "Ceres",
+        "Diana",
+        "Bacchus",
+        "Vesta",
+        "Pluto",
+        "Saturn",
+        "Cupid",
+        "Janus",
+        "Flora",
+        "Fortuna",
+        "Faunus",
+        "Terra"
+      ],
+      "tags": [
+        "trivia",
+        "mythology"
+      ],
+      "excludeWith": [
+        "constellations",
+        "elements",
+        "greek-gods",
+        "planets"
+      ]
+    },
+    {
+      "id": "norse-gods",
+      "name": "Norse gods",
+      "words": [
+        "Odin",
+        "Thor",
+        "Loki",
+        "Freya",
+        "Frigg",
+        "Baldur",
+        "Tyr",
+        "Heimdall",
+        "Njord",
+        "Freyr",
+        "Sif",
+        "Idun",
+        "Bragi",
+        "Vidar",
+        "Vali",
+        "Forseti"
+      ],
+      "tags": [
+        "trivia",
+        "mythology"
+      ]
+    },
+    {
+      "id": "art-movements",
+      "name": "Art movements",
+      "words": [
+        "Cubism",
+        "Realism",
+        "Baroque",
+        "Rococo",
+        "Dadaism",
+        "Fauvism",
+        "Futurism",
+        "Surrealism",
+        "Romanticism",
+        "Pop Art",
+        "Art Nouveau",
+        "Art Deco",
+        "Bauhaus",
+        "Minimalism",
+        "Gothic",
+        "Renaissance",
+        "Pointillism",
+        "Mannerism",
+        "Symbolism"
+      ],
+      "tags": [
+        "trivia",
+        "arts"
+      ]
+    },
+    {
+      "id": "painters",
+      "name": "Painters",
+      "words": [
+        "Rembrandt",
+        "Monet",
+        "Picasso",
+        "Van Gogh",
+        "Raphael",
+        "Vermeer",
+        "Renoir",
+        "Cezanne",
+        "Degas",
+        "Manet",
+        "Goya",
+        "Matisse",
+        "Turner",
+        "Constable",
+        "Rubens",
+        "Titian",
+        "Botticelli",
+        "Klimt",
+        "Gauguin",
+        "Seurat"
+      ],
+      "tags": [
+        "trivia",
+        "arts"
+      ]
+    },
+    {
+      "id": "composers",
+      "name": "Classical composers",
+      "words": [
+        "Bach",
+        "Mozart",
+        "Beethoven",
+        "Haydn",
+        "Handel",
+        "Brahms",
+        "Chopin",
+        "Liszt",
+        "Schubert",
+        "Vivaldi",
+        "Verdi",
+        "Wagner",
+        "Tchaikovsky",
+        "Debussy",
+        "Mahler",
+        "Dvorak",
+        "Grieg",
+        "Ravel",
+        "Schumann",
+        "Rossini"
+      ],
+      "tags": [
+        "trivia",
+        "arts"
+      ]
+    },
+    {
+      "id": "scientists",
+      "name": "Scientists and mathematicians",
+      "words": [
+        "Einstein",
+        "Galileo",
+        "Darwin",
+        "Curie",
+        "Pasteur",
+        "Faraday",
+        "Kepler",
+        "Copernicus",
+        "Archimedes",
+        "Euclid",
+        "Pythagoras",
+        "Edison",
+        "Mendel",
+        "Halley",
+        "Linnaeus",
+        "Lavoisier",
+        "Fermi",
+        "Hooke",
+        "Brahe",
+        "Lister"
+      ],
+      "tags": [
+        "trivia",
+        "science"
+      ]
+    },
+    {
+      "id": "si-units",
+      "name": "SI units",
+      "words": [
+        "newton",
+        "joule",
+        "watt",
+        "volt",
+        "ampere",
+        "ohm",
+        "hertz",
+        "pascal",
+        "kelvin",
+        "coulomb",
+        "farad",
+        "henry",
+        "weber",
+        "siemens",
+        "lumen",
+        "lux",
+        "candela",
+        "becquerel"
+      ],
+      "tags": [
+        "trivia",
+        "science"
+      ],
+      "excludeWith": [
+        "time-units",
+        "units-of-measure"
+      ]
+    },
+    {
+      "id": "dinosaurs",
+      "name": "Dinosaurs",
+      "words": [
+        "Stegosaurus",
+        "Triceratops",
+        "Velociraptor",
+        "Diplodocus",
+        "Allosaurus",
+        "Ankylosaurus",
+        "Iguanodon",
+        "Spinosaurus",
+        "Apatosaurus",
+        "Gallimimus",
+        "Deinonychus",
+        "Megalosaurus",
+        "Oviraptor",
+        "Carnotaurus",
+        "Utahraptor",
+        "Plateosaurus",
+        "Maiasaura"
+      ],
+      "tags": [
+        "trivia",
+        "science",
+        "nature",
+        "kid-friendly"
+      ],
+      "excludeWith": [
+        "reptiles"
+      ]
+    },
+    {
+      "id": "bones",
+      "name": "Bones of the body",
+      "words": [
+        "skull",
+        "rib",
+        "femur",
+        "tibia",
+        "fibula",
+        "humerus",
+        "radius",
+        "ulna",
+        "pelvis",
+        "sternum",
+        "clavicle",
+        "patella",
+        "scapula",
+        "mandible",
+        "coccyx",
+        "vertebra"
+      ],
+      "tags": [
+        "trivia",
+        "science",
+        "body"
+      ],
+      "excludeWith": [
+        "body-parts",
+        "organs"
+      ]
+    },
+    {
+      "id": "organs",
+      "name": "Organs of the body",
+      "words": [
+        "heart",
+        "lung",
+        "liver",
+        "kidney",
+        "stomach",
+        "brain",
+        "skin",
+        "pancreas",
+        "spleen",
+        "bladder",
+        "intestine",
+        "esophagus",
+        "thyroid",
+        "gallbladder"
+      ],
+      "tags": [
+        "trivia",
+        "science",
+        "body"
+      ],
+      "excludeWith": [
+        "body-parts",
+        "bones",
+        "shapes"
+      ]
+    },
+    {
+      "id": "cell-parts",
+      "name": "Parts of a cell",
+      "words": [
+        "nucleus",
+        "membrane",
+        "cytoplasm",
+        "mitochondria",
+        "ribosome",
+        "vacuole",
+        "chloroplast",
+        "cell wall",
+        "golgi body",
+        "lysosome",
+        "centriole",
+        "nucleolus",
+        "cytoskeleton",
+        "chromosome"
+      ],
+      "tags": [
+        "trivia",
+        "science"
+      ]
+    },
+    {
+      "id": "cloud-types",
+      "name": "Cloud types",
+      "words": [
+        "cirrus",
+        "cumulus",
+        "stratus",
+        "nimbus",
+        "cumulonimbus",
+        "altocumulus",
+        "altostratus",
+        "cirrostratus",
+        "cirrocumulus",
+        "nimbostratus",
+        "mammatus",
+        "lenticular"
+      ],
+      "tags": [
+        "trivia",
+        "science",
+        "nature"
+      ],
+      "excludeWith": [
+        "sky",
+        "weather"
+      ]
+    },
+    {
+      "id": "languages",
+      "name": "Languages",
+      "words": [
+        "English",
+        "Spanish",
+        "French",
+        "German",
+        "Italian",
+        "Portuguese",
+        "Russian",
+        "Chinese",
+        "Japanese",
+        "Korean",
+        "Arabic",
+        "Hindi",
+        "Swahili",
+        "Greek",
+        "Latin",
+        "Dutch",
+        "Polish",
+        "Swedish",
+        "Hebrew",
+        "Turkish"
+      ],
+      "tags": [
+        "trivia",
+        "culture"
+      ]
+    },
+    {
+      "id": "currencies",
+      "name": "Currencies",
+      "words": [
+        "dollar",
+        "euro",
+        "pound",
+        "yen",
+        "peso",
+        "rupee",
+        "franc",
+        "krona",
+        "rand",
+        "ruble",
+        "lira",
+        "dinar",
+        "baht",
+        "yuan",
+        "zloty",
+        "forint",
+        "dirham",
+        "krone"
+      ],
+      "tags": [
+        "trivia",
+        "culture"
+      ]
+    }
+  ]
+}
