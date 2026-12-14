@@ -1,4 +1,5 @@
 import { PACKS } from '../content/packs';
+import { canVibrate } from '../ui/haptics';
 import type { Settings } from '../ui/settings';
 
 export interface SettingsSheetProps {
@@ -91,6 +92,16 @@ export function SettingsSheet({ settings, onChange, onStats, onClose }: Settings
             onChange={(e) => onChange({ showMoves: (e.currentTarget as HTMLInputElement).checked })}
           />
         </label>
+        {canVibrate() && (
+          <label class="setting toggle">
+            <span class="setting-label">Vibration</span>
+            <input
+              type="checkbox"
+              checked={settings.haptics}
+              onChange={(e) => onChange({ haptics: (e.currentTarget as HTMLInputElement).checked })}
+            />
+          </label>
+        )}
         <Segmented
           label="Theme"
           value={settings.theme}

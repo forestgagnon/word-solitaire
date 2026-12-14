@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import {
+  canMove,
   createHistory,
   dealGame,
   isWon,
@@ -7,6 +8,7 @@ import {
   undo as undoHistory,
   type GameState,
   type History,
+  type PileRef,
 } from '../game';
 import { packFor } from '../content/packs';
 import { applyHint, handleTap, IDLE, type Tap, type UiState } from '../ui/controller';
@@ -99,6 +101,7 @@ export interface GameApi {
   hinting: boolean;
   toast: ToastMsg | null;
   tap(t: Tap): void;
+  dropMove(from: PileRef, count: number, to: PileRef): boolean;
   clearShake(): void;
   undo(): void;
   hint(): void;
@@ -212,6 +215,16 @@ export function useGame(storage: StorageLike): GameApi {
     if (cur.mode === 'daily' && cur.date === key) return;
     void deal(() => dealDaily(key, latest.current.settings));
   }, [deal]);
+  const dropMove = useCallback(
+    (from: PileRef, count: number, to: PileRef) => {
+      const move = { type: 'move' as const, from, to, count };
+      if (!canMove(history.present, move)) return false;
+      setHistory(play(history, move));
+      setUi(IDLE);
+      return true;
+    },
+    [history],
+  );
 
   return {
     game: history.present,
@@ -226,6 +239,7 @@ export function useGame(storage: StorageLike): GameApi {
     hinting,
     toast,
     tap,
+    dropMove,
     clearShake: useCallback(() => setUi((u) => (u.shake ? { ...u, shake: null } : u)), []),
     undo: useCallback(() => {
       setHistory((h) => undoHistory(h));

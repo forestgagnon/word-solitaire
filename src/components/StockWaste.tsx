@@ -8,10 +8,12 @@ export interface StockWasteProps {
   shake: boolean;
   hintStock?: boolean;
   hintWaste?: boolean;
+  dragging: boolean;
+  onDown(e: PointerEvent): void;
   onTap(t: Tap): void;
 }
 
-export function StockWaste({ game, selected, shake, hintStock, hintWaste, onTap }: StockWasteProps) {
+export function StockWaste({ game, selected, shake, hintStock, hintWaste, dragging, onDown, onTap }: StockWasteProps) {
   const n = game.stock.length;
   const fan = game.config.drawCount === 3 ? game.waste.slice(-3) : game.waste.slice(-1);
   return (
@@ -39,6 +41,8 @@ export function StockWaste({ game, selected, shake, hintStock, hintWaste, onTap 
               selected={selected}
               shake={shake}
               hint={hintWaste}
+              dragging={dragging}
+              onPointerDown={onDown}
               style={style}
               onClick={() => onTap({ on: 'waste' })}
             />

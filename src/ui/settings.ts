@@ -9,6 +9,7 @@ export interface Settings {
   showMoves: boolean; // "Counted mode"
   theme: Theme;
   packs: string[];
+  haptics: boolean; // vibration feedback, off by default
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -17,6 +18,7 @@ export const DEFAULT_SETTINGS: Settings = {
   showMoves: false,
   theme: 'system',
   packs: ['everyday', 'trivia'],
+  haptics: false,
 };
 
 export function configFor(s: Settings): DealConfig {
