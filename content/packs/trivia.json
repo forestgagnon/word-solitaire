@@ -36,8 +36,7 @@
       ],
       "excludeWith": [
         "metals",
-        "planets",
-        "roman-gods"
+        "planets"
       ]
     },
     {
@@ -65,7 +64,6 @@
       "excludeWith": [
         "constellations",
         "elements",
-        "roman-gods",
         "sky"
       ]
     },
@@ -99,9 +97,7 @@
         "space"
       ],
       "excludeWith": [
-        "greek-gods",
         "planets",
-        "roman-gods",
         "sky"
       ]
     },
@@ -402,162 +398,141 @@
       ]
     },
     {
-      "id": "greek-gods",
-      "name": "Greek gods",
+      "id": "plant-parts",
+      "name": "Parts of a plant",
       "words": [
-        "Zeus",
-        "Hera",
-        "Poseidon",
-        "Athena",
-        "Apollo",
-        "Artemis",
-        "Ares",
-        "Aphrodite",
-        "Hermes",
-        "Demeter",
-        "Hephaestus",
-        "Dionysus",
-        "Hades",
-        "Hestia",
-        "Persephone",
-        "Pan",
-        "Eros",
-        "Helios",
-        "Selene",
-        "Gaia"
+        "petal",
+        "stem",
+        "root",
+        "leaf",
+        "pistil",
+        "stamen",
+        "sepal",
+        "pollen",
+        "anther",
+        "stigma",
+        "bud",
+        "thorn",
+        "bulb",
+        "seed",
+        "node",
+        "tendril"
       ],
       "tags": [
         "trivia",
-        "mythology"
-      ],
-      "excludeWith": [
-        "constellations",
-        "roman-gods"
+        "science",
+        "nature"
       ]
     },
     {
-      "id": "roman-gods",
-      "name": "Roman gods",
+      "id": "computer-parts",
+      "name": "Computer parts",
       "words": [
-        "Jupiter",
-        "Juno",
-        "Neptune",
-        "Minerva",
-        "Mars",
-        "Venus",
-        "Mercury",
-        "Vulcan",
-        "Ceres",
-        "Diana",
-        "Bacchus",
-        "Vesta",
-        "Pluto",
-        "Saturn",
-        "Cupid",
-        "Janus",
-        "Flora",
-        "Fortuna",
-        "Faunus",
-        "Terra"
-      ],
-      "tags": [
-        "trivia",
-        "mythology"
-      ],
-      "excludeWith": [
-        "constellations",
-        "elements",
-        "greek-gods",
-        "planets"
-      ]
-    },
-    {
-      "id": "norse-gods",
-      "name": "Norse gods",
-      "words": [
-        "Odin",
-        "Thor",
-        "Loki",
-        "Freya",
-        "Frigg",
-        "Baldur",
-        "Tyr",
-        "Heimdall",
-        "Njord",
-        "Freyr",
-        "Sif",
-        "Idun",
-        "Bragi",
-        "Vidar",
-        "Vali",
-        "Forseti"
-      ],
-      "tags": [
-        "trivia",
-        "mythology"
-      ]
-    },
-    {
-      "id": "composers",
-      "name": "Classical composers",
-      "words": [
-        "Bach",
-        "Mozart",
-        "Beethoven",
-        "Haydn",
-        "Handel",
-        "Brahms",
-        "Chopin",
-        "Liszt",
-        "Schubert",
-        "Vivaldi",
-        "Verdi",
-        "Wagner",
-        "Tchaikovsky",
-        "Debussy",
-        "Mahler",
-        "Dvorak",
-        "Grieg",
-        "Ravel",
-        "Schumann",
-        "Rossini"
-      ],
-      "tags": [
-        "trivia",
-        "arts"
-      ]
-    },
-    {
-      "id": "scientists",
-      "name": "Scientists",
-      "words": [
-        "Einstein",
-        "Galileo",
-        "Darwin",
-        "Curie",
-        "Pasteur",
-        "Faraday",
-        "Kepler",
-        "Copernicus",
-        "Archimedes",
-        "Euclid",
-        "Pythagoras",
-        "Edison",
-        "Mendel",
-        "Halley",
-        "Linnaeus",
-        "Lavoisier",
-        "Fermi",
-        "Hooke",
-        "Brahe",
-        "Lister"
+        "keyboard",
+        "monitor",
+        "processor",
+        "motherboard",
+        "hard drive",
+        "webcam",
+        "router",
+        "modem",
+        "trackpad",
+        "chip",
+        "cable",
+        "touchscreen",
+        "USB stick",
+        "memory card",
+        "heat sink"
       ],
       "tags": [
         "trivia",
         "science"
       ],
       "excludeWith": [
-        "mathematicians"
+        "office-items"
+      ]
+    },
+    {
+      "id": "machine-parts",
+      "name": "Machine parts",
+      "words": [
+        "gear",
+        "lever",
+        "pulley",
+        "axle",
+        "spring",
+        "bolt",
+        "washer",
+        "piston",
+        "valve",
+        "cog",
+        "crank",
+        "hinge",
+        "bearing",
+        "sprocket",
+        "ratchet",
+        "flywheel"
+      ],
+      "tags": [
+        "trivia",
+        "science"
+      ],
+      "excludeWith": [
+        "car-parts",
+        "tools"
+      ]
+    },
+    {
+      "id": "rocks-minerals",
+      "name": "Rocks and minerals",
+      "words": [
+        "granite",
+        "basalt",
+        "marble",
+        "quartz",
+        "obsidian",
+        "limestone",
+        "sandstone",
+        "slate",
+        "shale",
+        "pumice",
+        "feldspar",
+        "mica",
+        "talc",
+        "gypsum",
+        "pyrite",
+        "galena",
+        "flint"
+      ],
+      "tags": [
+        "trivia",
+        "science",
+        "nature"
+      ]
+    },
+    {
+      "id": "lab-equipment",
+      "name": "Lab equipment",
+      "words": [
+        "beaker",
+        "flask",
+        "burette",
+        "pipette",
+        "test tube",
+        "crucible",
+        "microscope",
+        "centrifuge",
+        "petri dish",
+        "thermometer",
+        "goggles",
+        "dropper",
+        "pestle",
+        "lab coat",
+        "tripod"
+      ],
+      "tags": [
+        "trivia",
+        "science"
       ]
     },
     {
@@ -593,36 +568,29 @@
       ]
     },
     {
-      "id": "mathematicians",
-      "name": "Math pioneers",
+      "id": "geometry-terms",
+      "name": "Geometry terms",
       "words": [
-        "Euler",
-        "Gauss",
-        "Fermat",
-        "Riemann",
-        "Fibonacci",
-        "Hilbert",
-        "Noether",
-        "Turing",
-        "Ramanujan",
-        "Leibniz",
-        "Descartes",
-        "Cantor",
-        "Lovelace",
-        "Hypatia",
-        "Galois",
-        "Lagrange",
-        "Laplace",
-        "Cauchy",
-        "Poincare",
-        "Napier"
+        "polygon",
+        "diameter",
+        "chord",
+        "tangent",
+        "vertex",
+        "arc",
+        "perimeter",
+        "hypotenuse",
+        "diagonal",
+        "angle",
+        "sector",
+        "midpoint",
+        "axis",
+        "bisector",
+        "segment",
+        "ray"
       ],
       "tags": [
         "trivia",
         "math"
-      ],
-      "excludeWith": [
-        "scientists"
       ]
     },
     {

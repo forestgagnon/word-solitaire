@@ -1228,7 +1228,8 @@
         "home"
       ],
       "excludeWith": [
-        "garden-tools"
+        "garden-tools",
+        "machine-parts"
       ]
     },
     {
@@ -1318,6 +1319,9 @@
       "tags": [
         "everyday",
         "transport"
+      ],
+      "excludeWith": [
+        "machine-parts"
       ]
     },
     {
@@ -1650,6 +1654,7 @@
       ],
       "excludeWith": [
         "art-supplies",
+        "computer-parts",
         "school-supplies"
       ]
     },
