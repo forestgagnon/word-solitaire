@@ -1,25 +1,30 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { Board } from '../components/Board';
-import { ConfirmLeave, NewMenu } from '../components/NewMenu';
+import { ConfirmLeave, ConfirmNew, NewMenu } from '../components/NewMenu';
+import { Intro } from '../components/Intro';
 import { SettingsSheet } from '../components/SettingsSheet';
 import { StatsSheet } from '../components/StatsSheet';
 import { Toast } from '../components/Toast';
 import { Toolbar } from '../components/Toolbar';
 import { WinDialog } from '../components/WinDialog';
 import { dailyKey, dailyLabel } from '../ui/daily';
+import { announceMove } from '../ui/announce';
 import { haptic } from '../ui/haptics';
 import { prefersReducedMotion } from '../ui/flip';
 import type { StorageLike } from '../ui/storage';
 import { UpdateNotice } from './UpdateNotice';
 import { defaultStorage, useGame } from './useGame';
 
-type Sheet = 'none' | 'settings' | 'stats' | 'new' | 'confirm-daily';
+type Sheet = 'none' | 'settings' | 'stats' | 'new' | 'confirm-daily' | 'confirm-new' | 'intro';
 const CELEBRATE_MS = 1400;
 
 export function App({ storage }: { storage?: StorageLike }) {
   const g = useGame(storage ?? defaultStorage());
   const [sheet, setSheet] = useState<Sheet>('none');
   const [winDismissed, setWinDismissed] = useState(false);
+  const [introOpen, setIntroOpen] = useState(!g.settings.seenIntro);
+  const [announcement, setAnnouncement] = useState('');
+  const prevGame = useRef(g.game);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -36,6 +41,18 @@ export function App({ storage }: { storage?: StorageLike }) {
     const t = setTimeout(g.clearShake, 400);
     return () => clearTimeout(t);
   }, [g.ui.shake]);
+
+  useEffect(() => {
+    const text = announceMove(prevGame.current, g.game);
+    prevGame.current = g.game;
+    if (text) setAnnouncement(text);
+  }, [g.game]);
+
+  const closeIntro = () => {
+    setIntroOpen(false);
+    if (sheet === 'intro') setSheet('settings');
+    if (!g.settings.seenIntro) g.setSettings({ seenIntro: true });
+  };
 
   const prevMoves = useRef(g.game.moves);
   const prevDone = useRef(g.game.completed.length);
@@ -82,6 +99,11 @@ export function App({ storage }: { storage?: StorageLike }) {
     else startDaily();
   };
 
+  const askNew = () => {
+    if (g.inProgress) setSheet('confirm-new');
+    else startNew();
+  };
+
   const today = dailyKey(new Date());
   const level = g.settings.difficulty[0]!.toUpperCase() + g.settings.difficulty.slice(1);
 
@@ -119,6 +141,7 @@ export function App({ storage }: { storage?: StorageLike }) {
           settings={g.settings}
           onChange={g.setSettings}
           onStats={() => setSheet('stats')}
+          onIntro={() => setSheet('intro')}
           onClose={() => setSheet('none')}
         />
       )}
@@ -130,12 +153,17 @@ export function App({ storage }: { storage?: StorageLike }) {
           difficultyLabel={level}
           dailyLabel={dailyLabel(today)}
           dailyMoves={g.stats.dailyResults[today] ?? null}
-          onNew={startNew}
+          onNew={askNew}
           onDaily={chooseDaily}
           onClose={() => setSheet('none')}
         />
       )}
+      {sheet === 'confirm-new' && <ConfirmNew onNew={startNew} onCancel={() => setSheet('none')} />}
       {sheet === 'confirm-daily' && <ConfirmLeave onLeave={startDaily} onStay={() => setSheet('none')} />}
+      {(introOpen || sheet === 'intro') && <Intro onClose={closeIntro} />}
+      <div class="sr-only" role="status" aria-live="polite" aria-atomic="true">
+        {announcement}
+      </div>
       {g.won && !celebrating && !winDismissed && (
         <WinDialog moves={g.game.moves} par={g.meta.par} onNew={startNew} onClose={() => setWinDismissed(true)} />
       )}

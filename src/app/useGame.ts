@@ -34,6 +34,7 @@ import {
   type GameMeta,
   type StorageLike,
 } from '../ui/storage';
+import { isStockStuck, STUCK_TOAST } from '../ui/stuck';
 import { getSolver } from './solver';
 
 export function defaultStorage(): StorageLike {
@@ -132,6 +133,7 @@ export function useGame(storage: StorageLike): GameApi {
   latest.current = { history, settings, meta };
   const dealToken = useRef(0);
   const toastId = useRef(0);
+  const stuckShown = useRef(false); // the stuck toast shows once per game
 
   useEffect(() => saveGame(storage, history, meta), [history, meta, storage]);
   useEffect(() => saveSettings(storage, settings), [settings, storage]);
@@ -167,6 +169,7 @@ export function useGame(storage: StorageLike): GameApi {
     if (onlyIfUntouched && latest.current.history.past.length > 0) return;
     setHistory(dealt.history);
     setMeta(dealt.meta);
+    stuckShown.current = false;
     setUi(IDLE);
   }, []);
 
@@ -178,10 +181,18 @@ export function useGame(storage: StorageLike): GameApi {
   const tap = useCallback(
     (t: Tap) => {
       const r = handleTap(history.present, ui, t);
-      if (r.move) setHistory(play(history, r.move));
+      if (r.move) {
+        const next = play(history, r.move);
+        setHistory(next);
+        // a full turn of the stock has just ended: say so once if it offered nothing
+        if (r.move.type === 'recycle' && !stuckShown.current && !isWon(next.present) && isStockStuck(next.present)) {
+          stuckShown.current = true;
+          showToast(STUCK_TOAST);
+        }
+      }
       setUi(r.ui);
     },
-    [history, ui],
+    [history, ui, showToast],
   );
 
   // A hint fades by itself after 4 seconds.

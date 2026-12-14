@@ -1,4 +1,5 @@
 import { useState } from 'preact/hooks';
+import { Dialog } from './Dialog';
 import { dailySolvedCount, winPercent, type Stats } from '../ui/stats';
 
 export interface StatsSheetProps {
@@ -16,8 +17,7 @@ const LEVELS = [
 export function StatsSheet({ stats, onReset, onClose }: StatsSheetProps) {
   const [confirming, setConfirming] = useState(false);
   return (
-    <div class="overlay sheet-overlay" onClick={onClose}>
-      <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="stats-title" onClick={(e) => e.stopPropagation()}>
+    <Dialog sheet labelledBy="stats-title" onClose={onClose}>
         <h2 id="stats-title">Stats</h2>
         <table class="stats-table">
           <thead>
@@ -67,7 +67,6 @@ export function StatsSheet({ stats, onReset, onClose }: StatsSheetProps) {
             <button type="button" class="primary" onClick={onClose}>Close</button>
           </div>
         )}
-      </div>
-    </div>
+    </Dialog>
   );
 }

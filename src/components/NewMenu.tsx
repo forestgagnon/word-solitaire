@@ -1,3 +1,5 @@
+import { Dialog } from './Dialog';
+
 export interface NewMenuProps {
   difficultyLabel: string;
   dailyLabel: string;
@@ -10,8 +12,7 @@ export interface NewMenuProps {
 
 export function NewMenu({ difficultyLabel, dailyLabel, dailyMoves, onNew, onDaily, onClose }: NewMenuProps) {
   return (
-    <div class="overlay sheet-overlay" onClick={onClose}>
-      <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="new-title" onClick={(e) => e.stopPropagation()}>
+    <Dialog sheet labelledBy="new-title" onClose={onClose}>
         <h2 id="new-title">Start a game</h2>
         <div class="menu-list">
           <button type="button" onClick={onNew}>New game · {difficultyLabel}</button>
@@ -21,8 +22,7 @@ export function NewMenu({ difficultyLabel, dailyLabel, dailyMoves, onNew, onDail
           </button>
         </div>
         <button type="button" onClick={onClose}>Cancel</button>
-      </div>
-    </div>
+    </Dialog>
   );
 }
 
@@ -33,14 +33,30 @@ export interface ConfirmLeaveProps {
 
 export function ConfirmLeave({ onLeave, onStay }: ConfirmLeaveProps) {
   return (
-    <div class="overlay" onClick={onStay}>
-      <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="leave-title" onClick={(e) => e.stopPropagation()}>
+    <Dialog labelledBy="leave-title" onClose={onStay}>
         <h2 id="leave-title">Leave this game?</h2>
         <div class="dialog-actions">
           <button type="button" onClick={onStay}>Stay</button>
           <button type="button" class="primary" onClick={onLeave}>Leave</button>
         </div>
+    </Dialog>
+  );
+}
+
+export interface ConfirmNewProps {
+  onNew(): void;
+  onCancel(): void;
+}
+
+export function ConfirmNew({ onNew, onCancel }: ConfirmNewProps) {
+  return (
+    <Dialog labelledBy="confirm-new-title" onClose={onCancel}>
+      <h2 id="confirm-new-title">Start a new game?</h2>
+      <p>This one will be lost.</p>
+      <div class="dialog-actions">
+        <button type="button" onClick={onCancel}>Cancel</button>
+        <button type="button" class="primary" onClick={onNew}>New game</button>
       </div>
-    </div>
+    </Dialog>
   );
 }

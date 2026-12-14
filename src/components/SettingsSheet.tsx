@@ -1,4 +1,5 @@
 import { PACKS } from '../content/packs';
+import { Dialog } from './Dialog';
 import { canVibrate } from '../ui/haptics';
 import type { Settings } from '../ui/settings';
 
@@ -6,6 +7,7 @@ export interface SettingsSheetProps {
   settings: Settings;
   onChange(partial: Partial<Settings>): void;
   onStats(): void;
+  onIntro(): void;
   onClose(): void;
 }
 
@@ -35,10 +37,9 @@ function Segmented<T extends string | number>(props: {
   );
 }
 
-export function SettingsSheet({ settings, onChange, onStats, onClose }: SettingsSheetProps) {
+export function SettingsSheet({ settings, onChange, onStats, onIntro, onClose }: SettingsSheetProps) {
   return (
-    <div class="overlay sheet-overlay" onClick={onClose}>
-      <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="settings-title" onClick={(e) => e.stopPropagation()}>
+    <Dialog sheet labelledBy="settings-title" onClose={onClose}>
         <h2 id="settings-title">Settings</h2>
         <Segmented
           label="Difficulty"
@@ -112,21 +113,21 @@ export function SettingsSheet({ settings, onChange, onStats, onClose }: Settings
           ]}
           onPick={(theme) => onChange({ theme })}
         />
-        <h3>How to play</h3>
-        <ul class="howto">
-          <li>Tap a category card to open it in a slot.</li>
-          <li>Tap a word to send it to its category slot.</li>
-          <li>Stack a card on another card of the same category, or move it to an empty column.</li>
-          <li>Tap a card in a stack to move it and everything above it.</li>
-          <li>Tap the stock to draw; tap it again when empty to recycle.</li>
-          <li>Fill a slot with every word of its category to clear it. Clear all categories to win.</li>
-        </ul>
-        <p class="note">No ads. No tracking. Your progress stays on this device.</p>
+        <h3>Help</h3>
+        <div class="dialog-actions start">
+          <button type="button" onClick={onIntro}>How to play</button>
+        </div>
+        <h3>About</h3>
+        <p class="note">
+          Word Solitaire is free and open source (GPL-3.0). No ads, no tracking. Your progress stays on this device.{' '}
+          <a href="https://github.com/forestgagnon/word-solitaire" target="_blank" rel="noopener noreferrer">
+            Source on GitHub
+          </a>
+        </p>
         <div class="dialog-actions">
           <button type="button" onClick={onStats}>Stats</button>
           <button type="button" class="primary" onClick={onClose}>Close</button>
         </div>
-      </div>
-    </div>
+    </Dialog>
   );
 }
