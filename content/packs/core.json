@@ -1,0 +1,262 @@
+{
+  "id": "core",
+  "name": "Core",
+  "version": 1,
+  "categories": [
+    {
+      "id": "birds",
+      "name": "Birds",
+      "words": [
+        "heron",
+        "robin",
+        "sparrow",
+        "eagle",
+        "owl",
+        "duck",
+        "goose",
+        "swan",
+        "crow",
+        "finch",
+        "parrot",
+        "pigeon"
+      ],
+      "tags": [
+        "everyday"
+      ]
+    },
+    {
+      "id": "fruits",
+      "name": "Fruits",
+      "words": [
+        "apple",
+        "banana",
+        "cherry",
+        "grape",
+        "mango",
+        "peach",
+        "pear",
+        "plum",
+        "melon",
+        "lemon",
+        "kiwi",
+        "apricot"
+      ],
+      "tags": [
+        "everyday"
+      ]
+    },
+    {
+      "id": "vegetables",
+      "name": "Vegetables",
+      "words": [
+        "carrot",
+        "kale",
+        "onion",
+        "potato",
+        "celery",
+        "pepper",
+        "radish",
+        "turnip",
+        "spinach",
+        "lettuce",
+        "beet",
+        "leek"
+      ],
+      "tags": [
+        "everyday"
+      ],
+      "excludeWith": [
+        "fruits"
+      ]
+    },
+    {
+      "id": "colors",
+      "name": "Colors",
+      "words": [
+        "red",
+        "blue",
+        "green",
+        "yellow",
+        "purple",
+        "pink",
+        "brown",
+        "black",
+        "white",
+        "orange",
+        "violet",
+        "gray"
+      ],
+      "tags": [
+        "everyday"
+      ]
+    },
+    {
+      "id": "weather",
+      "name": "Weather",
+      "words": [
+        "rain",
+        "snow",
+        "wind",
+        "fog",
+        "storm",
+        "cloud",
+        "sunny",
+        "hail",
+        "breeze",
+        "thunder",
+        "frost",
+        "drizzle"
+      ],
+      "tags": [
+        "everyday"
+      ]
+    },
+    {
+      "id": "tools",
+      "name": "Tools",
+      "words": [
+        "hammer",
+        "saw",
+        "wrench",
+        "pliers",
+        "drill",
+        "chisel",
+        "shovel",
+        "rake",
+        "screwdriver",
+        "level",
+        "axe",
+        "mallet"
+      ],
+      "tags": [
+        "everyday"
+      ]
+    },
+    {
+      "id": "sports",
+      "name": "Sports",
+      "words": [
+        "soccer",
+        "tennis",
+        "golf",
+        "hockey",
+        "rugby",
+        "boxing",
+        "rowing",
+        "skiing",
+        "archery",
+        "diving",
+        "cricket",
+        "karate"
+      ],
+      "tags": [
+        "everyday"
+      ]
+    },
+    {
+      "id": "instruments",
+      "name": "Instruments",
+      "words": [
+        "violin",
+        "piano",
+        "flute",
+        "guitar",
+        "drum",
+        "trumpet",
+        "harp",
+        "cello",
+        "banjo",
+        "tuba",
+        "oboe",
+        "clarinet"
+      ],
+      "tags": [
+        "everyday"
+      ]
+    },
+    {
+      "id": "space",
+      "name": "Planets & Space",
+      "words": [
+        "mars",
+        "venus",
+        "saturn",
+        "jupiter",
+        "earth",
+        "comet",
+        "galaxy",
+        "orbit",
+        "meteor",
+        "nebula",
+        "neptune",
+        "asteroid"
+      ],
+      "tags": [
+        "everyday"
+      ]
+    },
+    {
+      "id": "jobs",
+      "name": "Jobs",
+      "words": [
+        "baker",
+        "nurse",
+        "farmer",
+        "pilot",
+        "teacher",
+        "plumber",
+        "doctor",
+        "chef",
+        "painter",
+        "driver",
+        "builder",
+        "tailor"
+      ],
+      "tags": [
+        "everyday"
+      ]
+    },
+    {
+      "id": "kitchen",
+      "name": "Kitchen Items",
+      "words": [
+        "spoon",
+        "fork",
+        "knife",
+        "ladle",
+        "whisk",
+        "kettle",
+        "toaster",
+        "blender",
+        "pan",
+        "colander",
+        "grater",
+        "teapot"
+      ],
+      "tags": [
+        "everyday"
+      ]
+    },
+    {
+      "id": "clothing",
+      "name": "Clothing",
+      "words": [
+        "shirt",
+        "jacket",
+        "socks",
+        "scarf",
+        "gloves",
+        "boots",
+        "dress",
+        "shorts",
+        "sweater",
+        "mittens",
+        "hat",
+        "jeans"
+      ],
+      "tags": [
+        "everyday"
+      ]
+    }
+  ]
+}
