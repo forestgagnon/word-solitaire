@@ -10,7 +10,7 @@ Read `PLAN.md` (sections 1, 4, 8) and skim `src/game/` before starting. Do not c
 - Runtime deps: `preact` only. Allowed new dev deps: `happy-dom`, `@testing-library/preact`. Nothing else.
 - Plain CSS with custom properties, one file per component is fine or a single `src/styles/app.css`. No CSS frameworks.
 - UI logic that is not rendering goes in plain TS modules under `src/ui/` so it can be unit-tested in Node.
-- Avoid the words "load-bearing", "genuinely", "structural" in comments and docs.
+- Keep comments and docs plain and free of filler wording.
 
 ## 1. Files
 

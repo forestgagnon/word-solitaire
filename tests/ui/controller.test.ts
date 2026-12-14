@@ -119,3 +119,35 @@ describe('handleTap', () => {
     expect(r.move).toEqual({ type: 'move', from: { pile: 'column', index: 0 }, to: { pile: 'column', index: 2 }, count: 2 });
   });
 });
+
+describe('random tapping', () => {
+  it('never throws or produces an illegal move over many random games', async () => {
+    const { applyMove, canMove, dealGame } = await import('../../src/game');
+    const { PRESETS } = await import('../../src/game');
+    const { loadCorePack } = await import('../game/helpers');
+    const pack = loadCorePack();
+    for (let g = 0; g < 20; g++) {
+      let game = dealGame(pack, PRESETS.medium, `rt${g}`);
+      let ui: UiState = IDLE;
+      let x = g + 1;
+      const rnd = (n: number) => ((x = (x * 1103515245 + 12345) % 2147483648), x % n);
+      for (let i = 0; i < 300; i++) {
+        const k = rnd(4);
+        const tap =
+          k === 0
+            ? ({ on: 'stock' } as const)
+            : k === 1
+              ? ({ on: 'waste' } as const)
+              : k === 2
+                ? col(rnd(game.columns.length), rnd(4))
+                : ({ on: 'slot', index: rnd(game.slots.length) } as const);
+        const r = handleTap(game, ui, tap);
+        if (r.move) {
+          expect(canMove(game, r.move)).toBe(true);
+          game = applyMove(game, r.move);
+        }
+        ui = r.ui;
+      }
+    }
+  });
+});
