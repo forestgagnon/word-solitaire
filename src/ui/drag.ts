@@ -1,5 +1,4 @@
-import { canMove, type GameState, type PileRef } from '../game';
-import { samePile, type Pick } from './destinations';
+import type { PileRef } from '../game';
 
 export const DRAG_THRESHOLD = 8; // px of pointer travel before a press becomes a drag
 export const LIFT = 12; // px the dragged run floats above the finger
@@ -40,33 +39,16 @@ export function overlapFraction(a: Box, b: Box): number {
   return w > 0 && h > 0 ? (w * h) / area : 0;
 }
 
-/** Every column and slot that accepts the picked run (no collapsing of equivalent empties). */
-export function legalPiles(game: GameState, pick: Pick): PileRef[] {
-  const out: PileRef[] = [];
-  const consider = (to: PileRef) => {
-    if (canMove(game, { type: 'move', from: pick.from, to, count: pick.count })) out.push(to);
-  };
-  game.slots.forEach((_, index) => consider({ pile: 'slot', index }));
-  game.columns.forEach((_, index) => consider({ pile: 'column', index }));
-  return out;
-}
-
 /**
- * Picks the drop target: the legal pile whose box holds the pointer, otherwise the legal pile
- * covered most by the dragged box (more than MIN_OVERLAP of it). Null when nothing qualifies.
+ * Picks the drop target: the pile whose box holds the pointer, otherwise the pile covered most by
+ * the dragged box (more than MIN_OVERLAP of it). Legality is not considered. Null when nothing qualifies.
  */
-export function chooseDropTarget(
-  pointer: Point,
-  dragged: Box,
-  boxes: PileBox[],
-  legal: PileRef[],
-): PileRef | null {
-  const ok = boxes.filter((b) => legal.some((l) => samePile(l, b.pile)));
-  const under = ok.find((b) => pointInBox(pointer, b.rect));
+export function chooseDropTarget(pointer: Point, dragged: Box, boxes: PileBox[]): PileRef | null {
+  const under = boxes.find((b) => pointInBox(pointer, b.rect));
   if (under) return under.pile;
   let best: PileRef | null = null;
   let bestFrac = MIN_OVERLAP;
-  for (const b of ok) {
+  for (const b of boxes) {
     const f = overlapFraction(dragged, b.rect);
     if (f > bestFrac) {
       best = b.pile;

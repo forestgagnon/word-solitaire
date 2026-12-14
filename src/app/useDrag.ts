@@ -1,10 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import type { CardId, CategoryId, GameState, PileRef } from '../game';
-import { destinationsFor, type Pick } from '../ui/destinations';
+import type { Pick } from '../ui/destinations';
 import {
   chooseDropTarget,
   DRAG_THRESHOLD,
-  legalPiles,
   LIFT,
   LONG_PRESS_MS,
   movedPastThreshold,
@@ -24,7 +23,6 @@ export interface DragView {
   x: number; // top-left of the run, viewport px
   y: number;
   returning: boolean;
-  highlights: PileRef[];
 }
 
 export interface PressInfo {
@@ -91,7 +89,6 @@ export function useDrag(opts: DragOptions): DragApi {
       let longPressed = false;
       let view: DragView | null = null;
       let boxes: PileBox[] = [];
-      let legal: PileRef[] = [];
       let grab: Point = { x: 0, y: 0 };
       let home: Point = start;
 
@@ -119,7 +116,6 @@ export function useDrag(opts: DragOptions): DragApi {
           const pile = parsePileAttr(n.dataset.pile);
           if (pile) boxes.push({ pile, rect: n.getBoundingClientRect() });
         });
-        legal = legalPiles(game, pick);
         home = { x: first.left, y: first.top };
         grab = { x: start.x - first.left, y: start.y - first.top };
         view = {
@@ -133,7 +129,6 @@ export function useDrag(opts: DragOptions): DragApi {
           x: first.left,
           y: first.top,
           returning: false,
-          highlights: destinationsFor(game, pick),
         };
         return true;
       };
@@ -186,7 +181,7 @@ export function useDrag(opts: DragOptions): DragApi {
           right: p.x - grab.x + v.w,
           bottom: p.y - grab.y - LIFT + v.h,
         };
-        const target = chooseDropTarget(p, dragged, boxes, legal);
+        const target = chooseDropTarget(p, dragged, boxes);
         if (target) {
           const rects = new Map<CardId, Point>();
           for (const c of v.cards) rects.set(c.id, { x: dragged.left + c.dx, y: dragged.top + c.dy });

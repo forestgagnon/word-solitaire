@@ -7,7 +7,6 @@ export interface ColumnViewProps {
   game: GameState;
   index: number;
   selectedFrom: number | null; // cardIndex of the selected run's base, or null
-  highlight: boolean;
   shake: boolean;
   hintFrom?: number | null; // cardIndex of the hinted run's base
   hintTo?: boolean;
@@ -18,7 +17,7 @@ export interface ColumnViewProps {
   onTap(t: Tap): void;
 }
 
-export function ColumnView({ game, index, selectedFrom, highlight, shake, hintFrom = null, hintTo = false, availUnits, grow = 1, dragFrom, onDown, onTap }: ColumnViewProps) {
+export function ColumnView({ game, index, selectedFrom, shake, hintFrom = null, hintTo = false, availUnits, grow = 1, dragFrom, onDown, onTap }: ColumnViewProps) {
   const col = game.columns[index]!;
   const empty = col.down.length === 0 && col.up.length === 0;
   const { downStep, upStep, total } = columnSteps(col.down.length, col.up.length, availUnits, grow);
@@ -26,14 +25,14 @@ export function ColumnView({ game, index, selectedFrom, highlight, shake, hintFr
   return (
     <div
       data-pile={`column-${index}`}
-      class={'column' + (highlight ? ' hl' : '') + (hintTo ? ' hint-to' : '')}
+      class={'column' + (hintTo ? ' hint-to' : '')}
       style={{ '--col-h': `calc(var(--card-h) * ${total.toFixed(3)})` }}
       onClick={() => onTap({ on: 'column', index, cardIndex: null })}
     >
       {empty && (
         <button
           type="button"
-          class={'placeholder' + (highlight ? ' hl' : '')}
+          class={'placeholder' + (shake ? ' shake' : '')}
           aria-label={`Empty ${label}`}
         />
       )}

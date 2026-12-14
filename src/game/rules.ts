@@ -7,7 +7,7 @@ function card(state: GameState, id: CardId): Card {
 }
 
 /** All cards share one category; a category card may appear only at index 0. */
-function isValidRun(state: GameState, run: readonly CardId[]): boolean {
+export function isValidRun(state: GameState, run: readonly CardId[]): boolean {
   if (run.length === 0) return false;
   const first = card(state, run[0] as CardId);
   for (let i = 0; i < run.length; i++) {

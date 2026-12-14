@@ -39,8 +39,6 @@ export function Board({ game, ui, dealing, celebrate, onTap, onDrop }: BoardProp
     onPressEnd: () => setPopover(null),
   });
 
-  const hl = (pile: { pile: 'column' | 'slot'; index: number }) =>
-    ui.highlights.some((h) => samePile(h, pile)) || (drag?.highlights.some((h) => samePile(h, pile)) ?? false);
   const sel = ui.selection;
   const hint = ui.hint;
   const hintTo = (pile: { pile: 'column' | 'slot'; index: number }) =>
@@ -77,7 +75,7 @@ export function Board({ game, ui, dealing, celebrate, onTap, onDrop }: BoardProp
               key={i}
               game={game}
               index={i}
-              highlight={hl({ pile: 'slot', index: i })}
+              shake={shaking({ pile: 'slot', index: i })}
               hintTo={hintTo({ pile: 'slot', index: i })}
               onDown={press({ pick: null, category: slot.categoryId })}
               onTap={() => onTap({ on: 'slot', index: i })}
@@ -122,7 +120,6 @@ export function Board({ game, ui, dealing, celebrate, onTap, onDrop }: BoardProp
               dragFrom={dragCol}
               availUnits={availUnits}
               grow={grow}
-              highlight={hl({ pile: 'column', index: i })}
               shake={shaking({ pile: 'column', index: i })}
               hintFrom={hintFrom}
               hintTo={hintTo({ pile: 'column', index: i })}

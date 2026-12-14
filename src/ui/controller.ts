@@ -1,10 +1,9 @@
-import { canMove, type GameState, type Move, type PileRef } from '../game';
+import { canMove, isValidRun, type GameState, type Move, type PileRef } from '../game';
 import type { HintResult } from '../solver/hint';
-import { destinationsFor, samePile, type Pick } from './destinations';
+import type { Pick } from './destinations';
 
 export interface UiState {
   selection: Pick | null;
-  highlights: PileRef[];
   shake: PileRef | null;
   hint: HintMark | null;
 }
@@ -26,8 +25,9 @@ export interface TapResult {
   move: Move | null;
 }
 
-export const IDLE: UiState = { selection: null, highlights: [], shake: null, hint: null };
+export const IDLE: UiState = { selection: null, shake: null, hint: null };
 
+/** What a tap on a card would pick up: the card and everything above it. Null when nothing is there. */
 function pickFor(game: GameState, tap: Tap): Pick | null {
   if (tap.on === 'waste') {
     return game.waste.length > 0 ? { from: { pile: 'waste' }, count: 1 } : null;
@@ -47,14 +47,23 @@ function tapPile(tap: Tap): PileRef | null {
   return null;
 }
 
-function freshTap(game: GameState, pick: Pick): TapResult {
-  const dests = destinationsFor(game, pick);
-  const first = dests[0];
-  if (!first) return { ui: { ...IDLE, shake: pick.from }, move: null };
-  if (first.pile === 'slot' || dests.length === 1) {
-    return { ui: IDLE, move: { type: 'move', from: pick.from, to: first, count: pick.count } };
+/** Select the picked run, or shake it when the cards above it are not one run. Never moves anything. */
+function select(game: GameState, pick: Pick): TapResult {
+  if (pick.from.pile === 'column') {
+    const up = game.columns[pick.from.index]!.up;
+    if (!isValidRun(game, up.slice(up.length - pick.count))) {
+      return { ui: { ...IDLE, shake: pick.from }, move: null };
+    }
   }
-  return { ui: { selection: pick, highlights: dests, shake: null, hint: null }, move: null };
+  return { ui: { ...IDLE, selection: pick }, move: null };
+}
+
+function inSelectedRun(game: GameState, sel: Pick, tap: Tap): boolean {
+  if (tap.on === 'waste') return sel.from.pile === 'waste';
+  if (tap.on !== 'column' || tap.cardIndex === null || sel.from.pile !== 'column') return false;
+  if (sel.from.index !== tap.index) return false;
+  const col = game.columns[tap.index];
+  return !!col && tap.cardIndex >= col.up.length - sel.count;
 }
 
 export function handleTap(game: GameState, ui: UiState, tap: Tap): TapResult {
@@ -64,22 +73,18 @@ export function handleTap(game: GameState, ui: UiState, tap: Tap): TapResult {
     return { ui: IDLE, move: null };
   }
 
-  const pile = tapPile(tap);
   const pick = pickFor(game, tap);
+  const sel = ui.selection;
+  if (!sel) return pick ? select(game, pick) : { ui: IDLE, move: null };
 
-  if (ui.selection) {
-    const sel = ui.selection;
-    if (pile && ui.highlights.some((h) => samePile(h, pile))) {
-      return { ui: IDLE, move: { type: 'move', from: sel.from, to: pile, count: sel.count } };
-    }
-    if (pick && !(samePile(pick.from, sel.from) && pick.count === sel.count)) {
-      return freshTap(game, pick);
-    }
-    return { ui: IDLE, move: null };
-  }
+  if (inSelectedRun(game, sel, tap)) return { ui: IDLE, move: null };
+  if (tap.on === 'waste') return pick ? select(game, pick) : { ui: IDLE, move: null };
 
-  if (!pick) return { ui: IDLE, move: null };
-  return freshTap(game, pick);
+  const pile = tapPile(tap)!;
+  const move: Move = { type: 'move', from: sel.from, to: pile, count: sel.count };
+  if (canMove(game, move)) return { ui: IDLE, move };
+  if (pick) return select(game, pick);
+  return { ui: { ...IDLE, shake: pile }, move: null };
 }
 
 export const HINT_STUCK_TOAST = 'No winning line from here. Undo a few moves to get back on track.';

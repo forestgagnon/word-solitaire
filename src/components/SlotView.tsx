@@ -9,7 +9,7 @@ export const CHECK_MS = 600;
 export interface SlotViewProps {
   game: GameState;
   index: number;
-  highlight: boolean;
+  shake?: boolean;
   hintTo?: boolean;
   onDown(e: PointerEvent): void;
   onTap(): void;
@@ -20,7 +20,7 @@ interface Finished {
   count: number;
 }
 
-export function SlotView({ game, index, highlight, hintTo, onDown, onTap }: SlotViewProps) {
+export function SlotView({ game, index, shake = false, hintTo, onDown, onTap }: SlotViewProps) {
   const slot = game.slots[index]!;
   const prev = useRef(slot.categoryId);
   const [phase, setPhase] = useState<'gather' | 'check' | null>(null);
@@ -42,7 +42,7 @@ export function SlotView({ game, index, highlight, hintTo, onDown, onTap }: Slot
     };
   }, [slot.categoryId, game.completed]);
 
-  const cls = 'slot' + (highlight ? ' hl' : '') + (hintTo ? ' hint-to' : '');
+  const cls = 'slot' + (shake ? ' shake' : '') + (hintTo ? ' hint-to' : '');
   const pile = `slot-${index}`;
   if (slot.categoryId === null) {
     if (phase && done) {

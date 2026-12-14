@@ -12,97 +12,114 @@ describe('handleTap', () => {
   });
 
   it('stock tap clears the selection', () => {
-    const ui: UiState = { selection: { from: { pile: 'waste' }, count: 1 }, highlights: [], shake: null, hint: null };
+    const ui: UiState = { selection: { from: { pile: 'waste' }, count: 1 }, shake: null, hint: null };
     const r = handleTap(makeState({ stock: ['a:a1'] }), ui, { on: 'stock' });
     expect(r.ui).toEqual(IDLE);
   });
 
-  it('waste word goes to its open slot', () => {
+  const sel = (index: number, count = 1): UiState => ({
+    ...IDLE,
+    selection: { from: { pile: 'column', index }, count },
+  });
+
+  it('a fresh tap selects and never moves, even when exactly one slot is open', () => {
     const s = makeState({
       waste: ['a:a1'],
       columns: [{ up: ['a:a2'] }, {}],
       slots: [{ categoryId: 'a', words: [] }, { categoryId: null }],
     });
-    expect(handleTap(s, IDLE, { on: 'waste' }).move).toEqual({
-      type: 'move',
-      from: { pile: 'waste' },
-      to: { pile: 'slot', index: 0 },
-      count: 1,
-    });
-  });
-
-  it('category card goes to the first empty slot', () => {
-    const s = makeState({ columns: [{ up: ['C:a'] }, { up: ['b:b1'] }], slots: [{ categoryId: null }, { categoryId: null }] });
-    const r = handleTap(s, IDLE, col(0, 0));
-    expect(r.move).toMatchObject({ to: { pile: 'slot', index: 0 }, count: 1 });
-  });
-
-  it('single destination moves immediately', () => {
-    const s = makeState({ columns: [{ up: ['a:a1'] }, { up: ['a:a2'] }, { up: ['b:b1'] }], slots: [{ categoryId: 'b', words: [] }] });
-    const r = handleTap(s, IDLE, col(0, 0));
-    expect(r.move).toMatchObject({ from: { pile: 'column', index: 0 }, to: { pile: 'column', index: 1 } });
-  });
-
-  it('multiple destinations select and highlight; tapping a highlight moves', () => {
-    const s = makeState({
-      columns: [{ up: ['a:a1'] }, { up: ['a:a2'] }, { up: ['a:a3'] }],
-      slots: [{ categoryId: 'b', words: [] }],
+    expect(handleTap(s, IDLE, { on: 'waste' })).toEqual({
+      ui: { ...IDLE, selection: { from: { pile: 'waste' }, count: 1 } },
+      move: null,
     });
     const r = handleTap(s, IDLE, col(0, 0));
     expect(r.move).toBeNull();
-    expect(r.ui.selection).toEqual({ from: { pile: 'column', index: 0 }, count: 1 });
-    expect(r.ui.highlights).toEqual([
-      { pile: 'column', index: 1 },
-      { pile: 'column', index: 2 },
-    ]);
-    const r2 = handleTap(s, r.ui, col(2, 0));
-    expect(r2.move).toEqual({
-      type: 'move',
-      from: { pile: 'column', index: 0 },
-      to: { pile: 'column', index: 2 },
-      count: 1,
-    });
-    expect(r2.ui).toEqual(IDLE);
+    expect(r.ui).toEqual(sel(0));
+    expect(Object.keys(r.ui)).not.toContain('highlights');
   });
 
-  const multi = makeState({
-    columns: [{ up: ['a:a1'] }, { up: ['a:a2'] }, { up: ['a:a3'] }, { up: ['b:b1'] }],
-    slots: [{ categoryId: 'b', words: [] }],
+  it('a category card is selected, not sent to a slot', () => {
+    const s = makeState({ columns: [{ up: ['C:a'] }, { up: ['b:b1'] }], slots: [{ categoryId: null }] });
+    const r = handleTap(s, IDLE, col(0, 0));
+    expect(r).toEqual({ ui: sel(0), move: null });
   });
 
-  it('tapping elsewhere clears the selection', () => {
-    const sel = handleTap(multi, IDLE, col(0, 0)).ui;
-    const r = handleTap(multi, sel, { on: 'slot', index: 0 });
-    expect(r).toEqual({ ui: IDLE, move: null });
+  it('a legal second tap on a slot plays the move and clears the selection', () => {
+    const s = makeState({ columns: [{ up: ['a:a1'] }, {}], slots: [{ categoryId: 'a', words: [] }] });
+    const r = handleTap(s, sel(0), { on: 'slot', index: 0 });
+    expect(r.move).toEqual({ type: 'move', from: { pile: 'column', index: 0 }, to: { pile: 'slot', index: 0 }, count: 1 });
+    expect(r.ui).toEqual(IDLE);
   });
 
-  it('tapping the selected card again clears the selection', () => {
-    const sel = handleTap(multi, IDLE, col(0, 0)).ui;
-    expect(handleTap(multi, sel, col(0, 0))).toEqual({ ui: IDLE, move: null });
+  it('a legal second tap anywhere on a column (card or empty placeholder) moves', () => {
+    const s = makeState({ columns: [{ up: ['a:a1'] }, { up: ['a:a2'] }, {}], slots: [{ categoryId: 'b', words: [] }] });
+    const onCard = handleTap(s, sel(0), col(1, 0));
+    expect(onCard.move).toMatchObject({ to: { pile: 'column', index: 1 }, count: 1 });
+    expect(onCard.ui).toEqual(IDLE);
+    const onBackground = handleTap(s, sel(0), col(1, null));
+    expect(onBackground.move).toMatchObject({ to: { pile: 'column', index: 1 } });
+    const onEmpty = handleTap(s, sel(0), col(2, null));
+    expect(onEmpty.move).toMatchObject({ to: { pile: 'column', index: 2 } });
   });
 
-  it('tapping another card while selected re-picks', () => {
+  it('waste selection can be played onto a column', () => {
+    const s = makeState({ waste: ['a:a1'], columns: [{ up: ['a:a2'] }] });
+    const ui: UiState = { ...IDLE, selection: { from: { pile: 'waste' }, count: 1 } };
+    expect(handleTap(s, ui, col(0, 0)).move).toMatchObject({ from: { pile: 'waste' }, to: { pile: 'column', index: 0 } });
+  });
+
+  it('tapping the selected card, or any card in the selected run, deselects', () => {
+    const s = makeState({ columns: [{ up: ['a:a1', 'a:a2', 'a:a3'] }, { up: ['b:b1'] }] });
+    const ui = handleTap(s, IDLE, col(0, 1)).ui;
+    expect(ui).toEqual(sel(0, 2));
+    expect(handleTap(s, ui, col(0, 1))).toEqual({ ui: IDLE, move: null });
+    expect(handleTap(s, ui, col(0, 2))).toEqual({ ui: IDLE, move: null });
+    const w = makeState({ waste: ['a:a1'] });
+    const wui = handleTap(w, IDLE, { on: 'waste' }).ui;
+    expect(handleTap(w, wui, { on: 'waste' })).toEqual({ ui: IDLE, move: null });
+  });
+
+  it('an illegal second tap on a slot shakes that slot and clears the selection', () => {
+    const s = makeState({ columns: [{ up: ['a:a1'] }, {}], slots: [{ categoryId: 'b', words: [] }] });
+    const r = handleTap(s, sel(0), { on: 'slot', index: 0 });
+    expect(r.move).toBeNull();
+    expect(r.ui).toEqual({ ...IDLE, shake: { pile: 'slot', index: 0 } });
+  });
+
+  it('an illegal second tap on an empty column shakes it and clears the selection', () => {
+    const s = makeState({ columns: [{ up: ['a:a1', 'a:a2'] }, {}] });
+    // category-less word runs may go to empty columns; use a pick that cannot (waste cannot be counted > 1 anyway)
+    const r = handleTap(s, sel(0, 3), col(1, null));
+    expect(r.move).toBeNull();
+    expect(r.ui).toEqual({ ...IDLE, shake: { pile: 'column', index: 1 } });
+  });
+
+  it('an illegal second tap on another column card re-picks that card', () => {
     const s = makeState({
-      columns: [{ up: ['a:a1'] }, { up: ['a:a2'] }, { up: ['a:a3'] }, { up: ['b:b1'] }, { up: ['b:b2'] }],
+      columns: [{ up: ['a:a1'] }, { up: ['b:b1'] }, { up: ['b:b2'] }],
       slots: [{ categoryId: 'c', words: [] }],
       categories: { a: 3, b: 3, c: 1 },
     });
-    const sel = handleTap(s, IDLE, col(0, 0)).ui;
-    const r = handleTap(s, sel, col(3, 0));
-    expect(r.move).toMatchObject({ from: { pile: 'column', index: 3 }, to: { pile: 'column', index: 4 } });
+    const r = handleTap(s, sel(0), col(1, 0));
+    expect(r).toEqual({ ui: sel(1), move: null });
   });
 
-  it('shakes when there is no legal move', () => {
-    const s = makeState({ columns: [{ up: ['a:a1'] }, { up: ['b:b1'] }], slots: [{ categoryId: null }] });
-    const r = handleTap(s, IDLE, col(0, 0));
-    expect(r.move).toBeNull();
-    expect(r.ui.shake).toEqual({ pile: 'column', index: 0 });
+  it('tapping the waste top while a column run is selected re-picks the waste card', () => {
+    const s = makeState({ waste: ['b:b1'], columns: [{ up: ['a:a1'] }] });
+    const r = handleTap(s, sel(0), { on: 'waste' });
+    expect(r).toEqual({ ui: { ...IDLE, selection: { from: { pile: 'waste' }, count: 1 } }, move: null });
   });
 
-  it('shakes on an invalid run', () => {
+  it('tapping a slot with no selection does nothing', () => {
+    const s = makeState({ columns: [{ up: ['a:a1'] }], slots: [{ categoryId: 'a', words: [] }] });
+    expect(handleTap(s, IDLE, { on: 'slot', index: 0 })).toEqual({ ui: IDLE, move: null });
+  });
+
+  it('shakes a card whose run above it is mixed, without selecting', () => {
     const s = makeState({ columns: [{ up: ['a:a1', 'b:b1'] }, {}] });
     const r = handleTap(s, IDLE, col(0, 0));
-    expect(r.ui.shake).toEqual({ pile: 'column', index: 0 });
+    expect(r).toEqual({ ui: { ...IDLE, shake: { pile: 'column', index: 0 } }, move: null });
+    expect(handleTap(s, IDLE, col(0, 1)).ui).toEqual(sel(0));
   });
 
   it('empty column, empty slot and out-of-range taps do nothing', () => {
@@ -115,8 +132,7 @@ describe('handleTap', () => {
 
   it('picks the whole run above the tapped card', () => {
     const s = makeState({ columns: [{ up: ['C:a', 'a:a1'] }, { up: ['b:b1'] }, {}], slots: [{ categoryId: 'b', words: [] }] });
-    const r = handleTap(s, IDLE, col(0, 0));
-    expect(r.move).toEqual({ type: 'move', from: { pile: 'column', index: 0 }, to: { pile: 'column', index: 2 }, count: 2 });
+    expect(handleTap(s, IDLE, col(0, 0)).ui).toEqual(sel(0, 2));
   });
 });
 

@@ -13,6 +13,7 @@ const HERON = { id: 'w:birds:heron', kind: 'word', categoryId: 'birds', text: 'h
 const OWL = { id: 'w:birds:owl', kind: 'word', categoryId: 'birds', text: 'owl' } as const;
 
 const STEPS = [
+  'Tap a card, then tap where it should go. Or drag it.',
   'Category cards open a slot at the top.',
   'Words go on their category’s slot.',
   'In the columns, stack words of the same category.',

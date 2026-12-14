@@ -110,7 +110,11 @@ export function App({ storage }: { storage?: StorageLike }) {
   return (
     <div class="app">
       <UpdateNotice />
-      <Board game={g.game} ui={g.ui} dealing={g.dealing} celebrate={celebrating} onTap={g.tap} onDrop={g.dropMove} />
+      <Board game={g.game} ui={g.ui} dealing={g.dealing} celebrate={celebrating} onTap={g.tap} onDrop={(from, count, to) => {
+          const ok = g.dropMove(from, count, to);
+          if (!ok) haptic('invalid', g.settings.haptics);
+          return ok;
+        }} />
       {celebrating && (
         <div class="confetti" aria-hidden="true">
           {Object.values(g.game.categories).flatMap((c, i) =>

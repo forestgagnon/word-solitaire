@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render } from '@testing-library/preact';
 import { Board } from '../../src/components/Board';
+import type { PileRef } from '../../src/game';
 import { IDLE } from '../../src/ui/controller';
 import { makeState } from '../game/helpers';
 
@@ -35,7 +36,7 @@ function setup() {
     columns: [{ up: ['a:a1'] }, { up: ['a:a2'] }, { up: ['b:b1'] }],
     slots: [{ categoryId: null }, { categoryId: null }],
   });
-  const onDrop = vi.fn(() => true);
+  const onDrop = vi.fn((_from: PileRef, _count: number, _to: PileRef) => true);
   const onTap = vi.fn();
   const view = render(<Board game={game} ui={IDLE} onTap={onTap} onDrop={onDrop} />);
   const card = (name: string) => view.container.querySelector(`[aria-label^="${name},"]`) as HTMLElement;
@@ -52,7 +53,7 @@ describe('drag and drop', () => {
     fireEvent.pointerMove(el, ptr(60, 230)); // past the 8px threshold: drag starts
     expect(container.querySelector('.drag-layer .card.floating')).toBeTruthy();
     expect(el.classList.contains('dragging')).toBe(true);
-    expect(container.querySelector('.column.hl')).toBeTruthy(); // legal destination highlighted
+    expect(container.querySelector('.hl')).toBeNull(); // nothing lights up while dragging
     fireEvent.pointerMove(el, ptr(130, 230));
     fireEvent.pointerUp(el, ptr(130, 230));
     expect(onDrop).toHaveBeenCalledTimes(1);
@@ -74,14 +75,16 @@ describe('drag and drop', () => {
     expect(onTap).toHaveBeenCalledTimes(1);
   });
 
-  it('dropping on an illegal column does not move and the card returns', () => {
+  it('dropping on an illegal column offers that column, and the card returns when refused', () => {
     const { card, onDrop, container } = setup();
+    onDrop.mockReturnValue(false);
     const el = card('a1');
     fireEvent.pointerDown(el, ptr(30, 220));
     fireEvent.pointerMove(el, ptr(60, 230));
     fireEvent.pointerMove(el, ptr(230, 230)); // over column 2 (category b)
     fireEvent.pointerUp(el, ptr(230, 230));
-    expect(onDrop).not.toHaveBeenCalled();
+    expect(onDrop).toHaveBeenCalledTimes(1);
+    expect(onDrop.mock.calls[0]?.[2]).toEqual({ pile: 'column', index: 2 });
     expect(container.querySelector('.card.floating')?.getAttribute('style')).toContain('left: 0px');
   });
 
