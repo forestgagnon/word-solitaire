@@ -1,0 +1,20 @@
+name: Deploy hard experiment
+
+# The site is deployed only by the Pages workflow on main, which also builds this
+# branch into /hard/. A push here asks that workflow to run again.
+on:
+  push:
+    branches: [claude/project-thread-dab10i]
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  redeploy:
+    runs-on: ubuntu-latest
+    steps:
+      - run: gh workflow run pages.yml --ref main --repo "$GITHUB_REPOSITORY"
+        env:
+          GH_TOKEN: ${{ github.token }}
