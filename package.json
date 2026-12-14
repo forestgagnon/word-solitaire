@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "deal": "tsx scripts/print-deal.ts"
+    "deal": "tsx scripts/print-deal.ts",
+    "solve-stats": "tsx scripts/solve-stats.ts"
   },
   "dependencies": {
     "preact": "^10.29.8"
