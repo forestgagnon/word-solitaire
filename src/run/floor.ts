@@ -1,12 +1,20 @@
-import type { DealConfig } from '../game';
+import {
+  addEmptyColumn,
+  addPockets,
+  addSlot,
+  setDrawCount,
+  setPocketRun,
+  type DealConfig,
+  type GameState,
+} from '../game';
 import {
   BASE_DRAW_COUNT,
   CHAINS_LOCK_UNTIL,
   DECOYS_CURSE,
+  DEEP_POCKET_RUN,
   HOARDER_DECOYS,
-  MIN_WORDS,
+  RESERVE_PER_FLOOR,
   SHORT_FUSE_MULT,
-  STAMINA_BUDGET,
   STINGY_RECYCLES,
   TIERS,
   WARDEN_LOCK_UNTIL,
@@ -19,8 +27,8 @@ export function level(run: Pick<RunState, 'upgrades'>, id: UpgradeId): number {
 }
 
 /**
- * Deal shape for a floor. Read at door-choice time, which is after any level-up,
- * so "next floor" upgrades apply from the next floor dealt.
+ * Deal shape for a floor. This is the plain tier deal: upgrades never reshape it
+ * (they are applied to the dealt state by `applyUpgrades`, after par is known).
  */
 export function floorSpec(
   run: Pick<RunState, 'upgrades' | 'curses'>,
@@ -34,32 +42,15 @@ export function floorSpec(
   const hasTrait = (id: TraitId) => traits.includes(id);
 
   const categories = t.categories + (has('crowded') ? 1 : 0);
-  let slots = t.slots + level(run, 'extraSlot') - (hasTrait('hoarder') ? 1 : 0);
-  slots = Math.max(1, Math.min(categories, slots));
-
-  let min = t.words[0];
-  let max = t.words[1];
-  if (level(run, 'thinDeck') > 0) {
-    min -= 1;
-    max -= 1;
-  }
-  min = Math.max(MIN_WORDS, min);
-  max = Math.max(min, max);
-
-  let faceDown = t.faceDown.map((n) => (level(run, 'shallow') > 0 && n >= 2 ? n - 1 : n));
-  faceDown = faceDown.map((n) => Math.max(0, n));
-  // Spare Column adds one column dealt with no face-down cards.
-  for (let i = 0; i < level(run, 'spareColumn'); i++) faceDown.push(0);
-
-  const drawCount = Math.max(1, BASE_DRAW_COUNT - level(run, 'lightTouch')) as DealConfig['drawCount'];
+  const slots = Math.max(1, Math.min(categories, t.slots - (hasTrait('hoarder') ? 1 : 0)));
 
   const config: DealConfig = {
     categories,
-    wordsPerCategory: [min, max],
+    wordsPerCategory: [t.words[0], t.words[1]],
     slots,
-    columns: faceDown.length,
-    faceDown,
-    drawCount,
+    columns: t.faceDown.length,
+    faceDown: t.faceDown.slice(),
+    drawCount: BASE_DRAW_COUNT,
   };
 
   const mods: FloorMods = {};
@@ -69,15 +60,35 @@ export function floorSpec(
   if (locks.length > 0) mods.locks = locks;
   if (has('stingy')) mods.maxRecycles = STINGY_RECYCLES;
 
-  return { config, mods, traits: [...traits], tier, budgetMult: t.mult };
+  return { config, mods, traits: [...traits], tier, grantMult: t.mult, candidates: t.candidates };
 }
 
-/** ceil(par * mult) + 6 per Stamina level, then x0.85 (rounded up) with Short Fuse. */
-export function floorBudget(
+/**
+ * Additive transforms from upgrades, applied to the dealt state after par is computed:
+ * extra slot, empty column, pockets, a shorter stock turn, Deep Pockets runs.
+ * They only add options, so a winnable deal stays winnable.
+ */
+export function applyUpgrades(
+  state: GameState,
+  run: Pick<RunState, 'upgrades' | 'evolutions'>,
+): GameState {
+  let s = state;
+  for (let i = 0; i < level(run, 'extraSlot'); i++) s = addSlot(s);
+  for (let i = 0; i < level(run, 'spareColumn'); i++) s = addEmptyColumn(s);
+  if (level(run, 'pocket') > 0) s = addPockets(s, level(run, 'pocket'));
+  if (level(run, 'lightTouch') > 0) s = setDrawCount(s, BASE_DRAW_COUNT - level(run, 'lightTouch'));
+  if (run.evolutions.includes('deepPockets')) s = setPocketRun(s, DEEP_POCKET_RUN);
+  return s;
+}
+
+/** ceil(par * mult) (x0.85 rounded up with Short Fuse) + Reserve Tank per level. */
+export function floorGrant(
   par: number,
-  budgetMult: number,
+  grantMult: number,
   run: Pick<RunState, 'upgrades' | 'curses'>,
+  parCap = Infinity,
 ): number {
-  const base = Math.ceil(par * budgetMult) + STAMINA_BUDGET * level(run, 'stamina');
-  return run.curses.includes('shortFuse') ? Math.ceil(base * SHORT_FUSE_MULT) : base;
+  const base = Math.ceil(Math.min(par, parCap) * grantMult);
+  const scaled = run.curses.includes('shortFuse') ? Math.ceil(base * SHORT_FUSE_MULT) : base;
+  return scaled + RESERVE_PER_FLOOR * level(run, 'reserve');
 }

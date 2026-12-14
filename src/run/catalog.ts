@@ -16,7 +16,7 @@ export interface UpgradeDef {
   maxLevel: number;
   icon: string;
   group: 'power' | 'rune';
-  /** Changes the deal shape, so it applies from the next floor dealt. */
+  /** Applied to the dealt state, so it starts with the next floor. */
   nextFloor?: boolean;
 }
 
@@ -31,26 +31,27 @@ const up = (
 ): UpgradeDef => ({ id, name, desc, rarity, maxLevel, icon: id, group, nextFloor });
 
 const defs: UpgradeDef[] = [
-  up('rewind', 'Rewind', '+2 undo charges per floor.', 'common', 3, 'power'),
+  up('rewind', 'Rewind', '+1 undo per floor.', 'common', 3, 'power'),
   up('peek', 'Peek', '+1 peek per floor.', 'common', 3, 'power'),
   up('oracle', 'Oracle', '+1 hint per floor.', 'rare', 2, 'power'),
-  up('stamina', 'Stamina', '+6 moves of budget.', 'common', 3, 'power'),
-  up('magnet', 'Magnet', 'Completing a category refunds 3 moves.', 'rare', 2, 'power'),
+  up('pocket', 'Pocket', '+1 pocket: a cell that holds any one card. Next floor.', 'rare', 2, 'power', true),
+  up('bury', 'Bury', '+1 charge per floor: send a column top or the waste top to the bottom of the stock. Free.', 'common', 3, 'power'),
+  up('dig', 'Dig', '+1 charge per floor: flip a column\'s top face-down card onto the waste. Free.', 'rare', 2, 'power'),
+  up('reserve', 'Reserve Tank', '+12 fuel now, and +3 fuel at the start of every floor.', 'common', 3, 'power'),
+  up('magnet', 'Magnet', 'Each category completed gives back 2 fuel.', 'rare', 2, 'power'),
   up('greed', 'Greed', '+25% gold.', 'common', 3, 'power'),
   up('wisdom', 'Wisdom', '+20% XP.', 'common', 3, 'power'),
   up('vitality', 'Vitality', '+1 max heart and heal 1.', 'rare', 2, 'power'),
   up('overdrive', 'Overdrive', 'Combo steps every 2 instead of 3.', 'rare', 1, 'power'),
-  up('extraSlot', 'Extra Slot', '+1 slot from the next floor.', 'epic', 2, 'power', true),
-  up('spareColumn', 'Spare Column', '+1 column from the next floor.', 'epic', 1, 'power', true),
-  up('lightTouch', 'Light Touch', 'The stock turns 1 fewer card from the next floor.', 'epic', 2, 'power', true),
-  up('thinDeck', 'Thin Deck', 'One fewer word per category from the next floor.', 'rare', 1, 'power', true),
-  up('shallow', 'Shallow Graves', 'One fewer face-down card in tall columns from the next floor.', 'rare', 1, 'power', true),
-  up('secondWind', 'Second Wind', 'The first lost floor costs no heart.', 'legendary', 1, 'power'),
+  up('extraSlot', 'Extra Slot', '+1 slot, from the next floor.', 'epic', 1, 'power', true),
+  up('spareColumn', 'Spare Column', '+1 empty column, from the next floor.', 'epic', 1, 'power', true),
+  up('lightTouch', 'Light Touch', 'The stock turns 1 fewer card, from the next floor.', 'epic', 2, 'power', true),
+  up('secondWind', 'Second Wind', 'The first heart you would burn is free.', 'legendary', 1, 'power'),
   up('runeLong', 'Long Rune', 'Words with 8+ letters give +2 XP.', 'common', 3, 'rune'),
-  up('runeShort', 'Short Rune', 'Words with 4 or fewer letters give +1 XP.', 'common', 3, 'rune'),
+  up('runeShort', 'Short Rune', 'Every second word with 4 or fewer letters gives +1 fuel.', 'common', 3, 'rune'),
   up('runeTwin', 'Twin Rune', 'Same first letter as the previous word: +1 combo.', 'rare', 2, 'rune'),
   up('runeEcho', 'Echo Rune', 'First letter matches the category name: +3 XP.', 'rare', 2, 'rune'),
-  up('runeVowel', 'Vowel Rune', 'Words with 4+ vowels refund 1 move.', 'rare', 2, 'rune'),
+  up('runeVowel', 'Vowel Rune', 'Words with 4+ vowels give +1 fuel.', 'rare', 2, 'rune'),
   up('runeDouble', 'Double Rune', 'Words with a doubled letter give +1 gold.', 'common', 2, 'rune'),
   up('runeSpace', 'Space Rune', 'Entries with two or more words give +3 gold.', 'rare', 2, 'rune'),
 ];
@@ -89,7 +90,7 @@ export const EVOLUTIONS: Record<EvolutionId, EvolutionDef> = {
     id: 'chronomancer',
     name: 'Chronomancer',
     desc: 'Undo charges refill on each category completion.',
-    requires: 'Rewind 3 + Stamina 2',
+    requires: 'Rewind 3 + Reserve 2',
     icon: 'chronomancer',
   },
   midas: {
@@ -99,6 +100,13 @@ export const EVOLUTIONS: Record<EvolutionId, EvolutionDef> = {
     requires: 'Greed 3 + Magnet 1',
     icon: 'midas',
   },
+  deepPockets: {
+    id: 'deepPockets',
+    name: 'Deep Pockets',
+    desc: 'Pockets also take a run of up to 3 cards of one category.',
+    requires: 'Pocket 2 + Bury 2',
+    icon: 'deepPockets',
+  },
   polyglot: {
     id: 'polyglot',
     name: 'Polyglot',
@@ -107,7 +115,7 @@ export const EVOLUTIONS: Record<EvolutionId, EvolutionDef> = {
     icon: 'polyglot',
   },
 };
-export const EVOLUTION_IDS: EvolutionId[] = ['thirdEye', 'chronomancer', 'midas', 'polyglot'];
+export const EVOLUTION_IDS: EvolutionId[] = ['thirdEye', 'chronomancer', 'midas', 'polyglot', 'deepPockets'];
 
 export interface CurseDef {
   id: CurseId;
@@ -119,7 +127,7 @@ export interface CurseDef {
 export const CURSES: Record<CurseId, CurseDef> = {
   chains: { id: 'chains', name: 'Chains', desc: 'One column is locked until 1 category is complete.', icon: 'chains' },
   decoys: { id: 'decoys', name: 'Decoys', desc: '+2 decoy cards per floor.', icon: 'decoys' },
-  shortFuse: { id: 'shortFuse', name: 'Short Fuse', desc: 'Move budget x0.85.', icon: 'shortFuse' },
+  shortFuse: { id: 'shortFuse', name: 'Short Fuse', desc: 'Floor fuel grants x0.85.', icon: 'shortFuse' },
   stingy: { id: 'stingy', name: 'Stingy Stock', desc: 'At most 2 recycles per floor.', icon: 'stingy' },
   crowded: { id: 'crowded', name: 'Crowded', desc: '+1 category per floor.', icon: 'crowded' },
   fog: { id: 'fog', name: 'Fog', desc: 'Only the top face-up card in a column shows its text.', icon: 'fog' },

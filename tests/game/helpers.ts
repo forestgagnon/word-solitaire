@@ -33,6 +33,9 @@ export interface MakeStateInput {
   recycles?: number;
   maxRecycles?: number | null;
   locks?: { column: number; until: number }[];
+  /** Pocket cells: a list of card specs per pocket ([] = empty). */
+  pockets?: string[][];
+  pocketRun?: number;
   /** Decoy words; each becomes a decoy card with id "d:<word>" (spec "D:<word>"). */
   decoys?: string[];
 }
@@ -88,6 +91,8 @@ export function makeState(input: MakeStateInput = {}): GameState {
     recycles: input.recycles ?? 0,
     maxRecycles: input.maxRecycles ?? null,
     locks: input.locks ?? [],
+    pockets: (input.pockets ?? []).map((p) => ids(p)),
+    pocketRun: input.pocketRun ?? 1,
   };
 }
 
@@ -96,6 +101,7 @@ export function countCards(state: GameState): number {
   let n = state.stock.length + state.waste.length;
   for (const c of state.columns) n += c.down.length + c.up.length;
   n += state.pit.length;
+  for (const p of state.pockets) n += p.length;
   for (const s of state.slots) n += s.words.length + (s.categoryId === null ? 0 : 1);
   for (const id of state.completed) n += 1 + state.categories[id]!.wordCount;
   return n;

@@ -40,6 +40,12 @@ function sourceRun(state: GameState, from: PileRef, count: number): CardId[] | n
     const run = col.up.slice(col.up.length - count);
     return isValidRun(state, run) ? run : null;
   }
+  if (from.pile === 'pocket') {
+    const cell = state.pockets[from.index];
+    if (!cell || count > cell.length) return null;
+    const run = cell.slice(cell.length - count);
+    return isValidRun(state, run) ? run : null;
+  }
   return null; // slots are never a source
 }
 
@@ -81,6 +87,11 @@ export function canMove(state: GameState, move: Move): boolean {
     const slot = state.slots[move.to.index];
     return slot !== undefined && slotAccepts(state, slot, run);
   }
+  if (move.to.pile === 'pocket') {
+    if (move.from.pile === 'pocket' && move.from.index === move.to.index) return false;
+    const cell = state.pockets[move.to.index];
+    return cell !== undefined && cell.length === 0 && run.length <= state.pocketRun;
+  }
   if (move.to.pile === 'pit') return run.length === 1 && base.kind === 'decoy';
   return false; // the waste is never a destination
 }
@@ -110,6 +121,7 @@ export function applyMove(state: GameState, move: Move): GameState {
   let slots = state.slots;
   let completed = state.completed;
   let pit = state.pit;
+  let pockets = state.pockets;
 
   // Remove from source.
   if (move.from.pile === 'waste') {
@@ -124,6 +136,9 @@ export function applyMove(state: GameState, move: Move): GameState {
       down = down.slice(0, -1);
     }
     columns = columns.map((c, i) => (i === idx ? { down, up } : c));
+  } else if (move.from.pile === 'pocket') {
+    const idx = move.from.index;
+    pockets = pockets.map((p, i) => (i === idx ? p.slice(0, p.length - move.count) : p));
   }
 
   // Add to destination.
@@ -132,6 +147,9 @@ export function applyMove(state: GameState, move: Move): GameState {
     columns = columns.map((c, i) => (i === idx ? { down: c.down, up: [...c.up, ...run] } : c));
   } else if (move.to.pile === 'pit') {
     pit = [...pit, ...run];
+  } else if (move.to.pile === 'pocket') {
+    const idx = move.to.index;
+    pockets = pockets.map((p, i) => (i === idx ? run.slice() : p));
   } else if (move.to.pile === 'slot') {
     const idx = move.to.index;
     const target = slots[idx]!;
@@ -150,7 +168,7 @@ export function applyMove(state: GameState, move: Move): GameState {
     slots = slots.map((s, i) => (i === idx ? next : s));
   }
 
-  return { ...state, waste, columns, slots, completed, pit, moves: state.moves + 1 };
+  return { ...state, waste, columns, slots, completed, pit, pockets, moves: state.moves + 1 };
 }
 
 export function isWon(state: GameState): boolean {
@@ -191,6 +209,15 @@ export function listLegalMoves(state: GameState): Move[] {
     }
   });
 
+  state.pockets.forEach((cell, index) => {
+    if (cell.length > 0) {
+      sources.push({
+        from: { pile: 'pocket', index },
+        counts: Array.from({ length: cell.length }, (_, k) => k + 1),
+      });
+    }
+  });
+
   // 1. To slots.
   for (const { from, counts } of sources) {
     for (const count of counts) {
@@ -222,7 +249,90 @@ export function listLegalMoves(state: GameState): Move[] {
       if (isEmpty(index)) add({ type: 'move', from, to: { pile: 'column', index }, count });
     });
   }
+  // 4. Into the first empty pocket (pockets are interchangeable); never pocket to pocket.
+  const emptyPocket = state.pockets.findIndex((p) => p.length === 0);
+  if (emptyPocket >= 0) {
+    for (const { from, counts } of sources) {
+      if (from.pile === 'pocket') continue;
+      for (const count of counts) {
+        if (count <= state.pocketRun) add({ type: 'move', from, to: { pile: 'pocket', index: emptyPocket }, count });
+      }
+    }
+  }
   add({ type: 'draw' });
   add({ type: 'recycle' });
   return moves;
+}
+
+/**
+ * Bury (power move): the top card of the waste or of an unlocked column goes to the
+ * bottom of the stock. Costs no move. Returns null when impossible.
+ */
+export function applyBury(state: GameState, from: PileRef): GameState | null {
+  if (from.pile === 'waste') {
+    if (state.waste.length === 0) return null;
+    const id = state.waste[state.waste.length - 1] as CardId;
+    return { ...state, waste: state.waste.slice(0, -1), stock: [id, ...state.stock] };
+  }
+  if (from.pile === 'column') {
+    const col = state.columns[from.index];
+    if (!col || col.up.length === 0 || isColumnLocked(state, from.index)) return null;
+    const id = col.up[col.up.length - 1] as CardId;
+    let up = col.up.slice(0, -1);
+    let down = col.down;
+    if (up.length === 0 && down.length > 0) {
+      up = [down[down.length - 1] as CardId];
+      down = down.slice(0, -1);
+    }
+    const columns = state.columns.map((c, i) => (i === from.index ? { down, up } : c));
+    return { ...state, columns, stock: [id, ...state.stock] };
+  }
+  return null;
+}
+
+/**
+ * Dig (power move): the top face-down card of an unlocked column is lifted face up
+ * onto the waste. The column's face-up cards stay. Costs no move.
+ */
+export function applyDig(state: GameState, column: number): GameState | null {
+  const col = state.columns[column];
+  if (!col || col.down.length === 0 || isColumnLocked(state, column)) return null;
+  const id = col.down[col.down.length - 1] as CardId;
+  const columns = state.columns.map((c, i) => (i === column ? { down: c.down.slice(0, -1), up: c.up } : c));
+  return { ...state, columns, waste: [...state.waste, id] };
+}
+
+/** Transform: one more empty slot. */
+export function addSlot(state: GameState): GameState {
+  return {
+    ...state,
+    slots: [...state.slots, { categoryId: null, words: [] }],
+    config: { ...state.config, slots: state.config.slots + 1 },
+  };
+}
+
+/** Transform: one more empty column (appended, so lock indices stay valid). */
+export function addEmptyColumn(state: GameState): GameState {
+  return {
+    ...state,
+    columns: [...state.columns, { down: [], up: [] }],
+    config: { ...state.config, columns: state.config.columns + 1, faceDown: [...state.config.faceDown, 0] },
+  };
+}
+
+/** Transform: n more empty pockets. */
+export function addPockets(state: GameState, n: number): GameState {
+  const extra = Array.from({ length: Math.max(0, Math.floor(n)) }, () => [] as CardId[]);
+  return { ...state, pockets: [...state.pockets, ...extra] };
+}
+
+/** Transform: set how many cards the stock turns (clamped to 1..3). */
+export function setDrawCount(state: GameState, n: number): GameState {
+  const drawCount = Math.min(3, Math.max(1, Math.round(n))) as 1 | 2 | 3;
+  return { ...state, config: { ...state.config, drawCount } };
+}
+
+/** Transform: longest run an empty pocket accepts (Deep Pockets sets 3). */
+export function setPocketRun(state: GameState, n: number): GameState {
+  return { ...state, pocketRun: Math.max(1, Math.floor(n)) };
 }

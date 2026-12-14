@@ -13,6 +13,7 @@ import {
   shopHeal,
   shopReroll,
   UPGRADES,
+  POWER_UPGRADES,
   PRICE,
 } from '../../src/run';
 import type { RunState, UpgradeId } from '../../src/run';
@@ -31,9 +32,10 @@ describe('chests', () => {
   it('gives an evolution when the requirements are met', () => {
     const cases: [Partial<Record<UpgradeId, number>>, string][] = [
       [{ peek: 3, oracle: 1 }, 'thirdEye'],
-      [{ rewind: 3, stamina: 2 }, 'chronomancer'],
+      [{ rewind: 3, reserve: 2 }, 'chronomancer'],
       [{ greed: 3, magnet: 1 }, 'midas'],
       [{ runeLong: 2, runeShort: 2, runeDouble: 2 }, 'polyglot'],
+      [{ pocket: 2, bury: 2 }, 'deepPockets'],
     ];
     for (const [upgrades, id] of cases) {
       const run = chest({ upgrades });
@@ -78,6 +80,15 @@ describe('chests', () => {
 });
 
 describe('shop', () => {
+  it('leans toward the rule-bending powers', () => {
+    for (let i = 0; i < 40; i++) {
+      const run = door('shop', { seed: `lean${i}` });
+      const ids = run.shop!.stock.map((s) => s.id);
+      expect(ids).toHaveLength(4);
+      expect(ids.filter((id) => POWER_UPGRADES.includes(id)).length).toBeGreaterThanOrEqual(2);
+    }
+  });
+
   it('stocks 4 distinct upgrades priced by rarity', () => {
     const run = door('shop');
     expect(run.phase).toBe('shop');
@@ -98,17 +109,17 @@ describe('shop', () => {
     expect(shopBuy(bought, 0)).toBe(bought);
   });
 
-  it('heals for 12 only when hurt, cleanses for 25, rerolls for 5', () => {
+  it('heals for 15 only when hurt, cleanses for 30, rerolls for 5', () => {
     const full = door('shop', { gold: 100 });
     expect(shopHeal(full)).toBe(full);
     const hurt = door('shop', { gold: 100, hearts: 1 });
     const healed = shopHeal(hurt);
     expect(healed.hearts).toBe(2);
-    expect(healed.gold).toBe(88);
+    expect(healed.gold).toBe(85);
     const cursed = door('shop', { gold: 100, curses: ['fog', 'chains'] });
     const clean = shopCleanse(cursed, 'fog');
     expect(clean.curses).toEqual(['chains']);
-    expect(clean.gold).toBe(75);
+    expect(clean.gold).toBe(70);
     expect(shopCleanse(clean, 'fog')).toBe(clean);
     const rolled = shopReroll(door('shop', { gold: 100 }));
     expect(rolled.gold).toBe(95);

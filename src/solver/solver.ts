@@ -40,6 +40,7 @@ export function orderedMoves(state: GameState, legal: Move[]): Move[] {
   const flipping: Move[] = [];
   const other: Move[] = [];
   const toEmpty: Move[] = [];
+  const toPocket: Move[] = [];
   const stockMoves: Move[] = [];
   // Empty slots (and empty columns) are interchangeable: one destination per source run.
   const seenEmptySlot = new Set<string>();
@@ -53,6 +54,8 @@ export function orderedMoves(state: GameState, legal: Move[]): Move[] {
     const sourceKey = JSON.stringify([m.from, m.count]);
     if (m.to.pile === 'pit') {
       toPit.push(m);
+    } else if (m.to.pile === 'pocket') {
+      toPocket.push(m);
     } else if (m.to.pile === 'slot') {
       if (state.slots[m.to.index]!.categoryId === null) {
         if (seenEmptySlot.has(sourceKey)) continue;
@@ -75,7 +78,7 @@ export function orderedMoves(state: GameState, legal: Move[]): Move[] {
       }
     }
   }
-  return [...toPit, ...toSlot, ...flipping, ...other, ...toEmpty, ...stockMoves];
+  return [...toPit, ...toSlot, ...flipping, ...other, ...toEmpty, ...toPocket, ...stockMoves];
 }
 
 interface Frame {

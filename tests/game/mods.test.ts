@@ -185,7 +185,7 @@ describe('dealGame mods', () => {
     expect(fixtures.length).toBeGreaterThanOrEqual(15);
     for (const f of fixtures) {
       const now = dealGame(pack, cfgs[f.name]!, f.seed);
-      expect(now).toEqual({ ...f.state, pit: [], recycles: 0, maxRecycles: null, locks: [] });
+      expect(now).toEqual({ ...f.state, pit: [], recycles: 0, maxRecycles: null, locks: [], pockets: [], pocketRun: 1 });
       expect(JSON.stringify(Object.keys(now.cards))).toBe(JSON.stringify(Object.keys(f.state.cards)));
     }
   });

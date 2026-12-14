@@ -14,6 +14,7 @@ export function stateKey(state: GameState): string {
     .map((s) => (s.categoryId === null ? '-' : `${s.categoryId}:${s.words.length}`))
     .sort();
   const completed = state.completed.slice().sort();
+  const pockets = state.pockets.map((p) => p.join('+')).sort();
   return [
     state.stock.join(','),
     state.waste.join(','),
@@ -22,5 +23,6 @@ export function stateKey(state: GameState): string {
     completed.join(','),
     String(state.pit.length),
     state.maxRecycles === null ? '' : String(state.recycles),
+    pockets.join(','),
   ].join('#');
 }

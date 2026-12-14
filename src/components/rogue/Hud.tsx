@@ -1,21 +1,19 @@
 import { useEffect, useState } from 'preact/hooks';
 import { comboMultiplier, DOOR_DEFS, xpToNext, type RunState } from '../../run';
-import { movesUsed } from '../../run';
 import type { FxBatch } from '../../app/useRun';
 import { Hearts, GoldBadge, Tray, traitInfo, useRoll } from './common';
 import { Icon } from './icons';
 
-const FLOORS = 9;
+const FLOORS = 7;
 
 export function Hud({ run, fx, reduced }: { run: RunState; fx: FxBatch; reduced: boolean }) {
   const f = run.floor!;
   const need = xpToNext(run.level);
   const xpShown = useRoll(run.xp, reduced);
   const pct = Math.min(100, (xpShown / need) * 100);
-  const used = movesUsed(f);
-  const left = Math.max(0, f.budget - used);
-  const frac = f.budget > 0 ? left / f.budget : 0;
-  const heat = frac < 0.1 ? ' critical hot' : frac < 0.25 ? ' hot' : '';
+  const left = Math.max(0, run.fuel);
+  const frac = Math.min(1, left / 40);
+  const heat = left < 5 ? ' critical hot' : left < 15 ? ' hot' : '';
 
   const [shattering, setShattering] = useState(0);
   useEffect(() => {
@@ -64,14 +62,14 @@ export function Hud({ run, fx, reduced }: { run: RunState; fx: FxBatch; reduced:
           ))}
         </span>
       </div>
-      <div class={'fuse' + heat} data-fx="fuse" role="img" aria-label={`Moves ${used} of ${f.budget}`}>
+      <div class={'fuse' + heat} data-fx="fuse" role="img" aria-label={`Fuel ${left}`}>
         <i style={{ width: `${frac * 100}%` }} />
         <span class="fuse-label">
           <Icon name="shortFuse" size={16} />
           <b>
-            {used} / {f.budget}
+            {left}
           </b>
-          <small>moves</small>
+          <small>fuel</small>
         </span>
       </div>
       <Tray run={run} compact />

@@ -114,7 +114,7 @@ export function effectsFor(events: readonly FxEvent[], ctx: EffectContext): Effe
           out.push({ kind: 'burst', at: { target: 'center' }, n: 30, palette: 'violet', power: 1.6 });
         }
         break;
-      case 'budgetLow':
+      case 'fuelLow':
         out.push({ kind: 'sfx', name: 'fuse' });
         out.push({ kind: 'sparks', at: { target: 'fuse' }, n: r ? 3 : 20, palette: 'red' });
         break;

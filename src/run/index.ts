@@ -6,3 +6,4 @@ export * from './floor';
 export * from './score';
 export * from './run';
 export * from './storage';
+export * from './deal';

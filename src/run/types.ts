@@ -6,7 +6,10 @@ export type PowerId =
   | 'rewind'
   | 'peek'
   | 'oracle'
-  | 'stamina'
+  | 'pocket'
+  | 'bury'
+  | 'dig'
+  | 'reserve'
   | 'magnet'
   | 'greed'
   | 'wisdom'
@@ -15,8 +18,6 @@ export type PowerId =
   | 'extraSlot'
   | 'spareColumn'
   | 'lightTouch'
-  | 'thinDeck'
-  | 'shallow'
   | 'secondWind';
 
 export type RuneId =
@@ -29,7 +30,7 @@ export type RuneId =
   | 'runeSpace';
 
 export type UpgradeId = PowerId | RuneId;
-export type EvolutionId = 'thirdEye' | 'chronomancer' | 'midas' | 'polyglot';
+export type EvolutionId = 'thirdEye' | 'chronomancer' | 'midas' | 'polyglot' | 'deepPockets';
 export type CurseId = 'chains' | 'decoys' | 'shortFuse' | 'stingy' | 'crowded' | 'fog';
 export type TraitId = 'censor' | 'mirror' | 'warden' | 'hoarder';
 
@@ -66,7 +67,10 @@ export interface FloorSpec {
   mods: FloorMods;
   traits: TraitId[];
   tier: Tier;
-  budgetMult: number;
+  /** Fuel grant multiplier on par. */
+  grantMult: number;
+  /** Solver-checked deals compared for this floor (the highest par is kept). */
+  candidates: number;
 }
 
 export interface PendingDeal {
@@ -82,10 +86,22 @@ export interface FloorState {
   tier: Tier;
   traits: TraitId[];
   history: History;
+  /** The solver's line length before upgrades were applied. */
   par: number;
-  budget: number;
-  /** Moves given back by Magnet and Vowel runes. movesUsed = game.moves - refund. */
+  /** Fuel added when the floor began (par grant plus Reserve Tank). */
+  grant: number;
+  /** Fuel in the tank before the grant. */
+  fuelBefore: number;
+  /** Fuel given back by Magnet and runes. movesUsed = game.moves - refund. */
   refund: number;
+  /** Fuel gained from burning hearts on this floor. */
+  burned: number;
+  buryLeft: number;
+  digLeft: number;
+  /** Charge counts before each entry of history.past, so undo can give power charges back. */
+  charges: { bury: number; dig: number }[];
+  /** Short words placed this floor (Short Rune refunds every second one). */
+  shortWords: number;
   undosLeft: number;
   peeksLeft: number;
   hintsLeft: number;
@@ -93,9 +109,8 @@ export interface FloorState {
   scoredCards: CardId[];
   completedRewarded: CategoryId[];
   lastPlacedWord: CardId | null;
-  lowWarned: boolean;
   result: 'won' | 'lost' | null;
-  rewards: { xp: number; gold: number; leftoverGold: number };
+  rewards: { xp: number; gold: number; efficiencyGold: number };
   heartsLost: number;
 }
 
@@ -139,6 +154,8 @@ export interface RunState {
   phase: Phase;
   hearts: number;
   maxHearts: number;
+  /** One move pool for the whole run. */
+  fuel: number;
   xp: number;
   level: number;
   gold: number;
@@ -169,11 +186,14 @@ export type FxEvent =
   | { type: 'rune'; id: RuneId; label: string; cardId: CardId }
   | { type: 'category'; categoryId: CategoryId; slot: number }
   | { type: 'levelUp'; level: number }
-  | { type: 'budgetLow' }
+  | { type: 'fuelLow' }
+  | { type: 'fuelGrant'; amount: number }
+  | { type: 'fuelBurn'; amount: number; free: boolean }
   | { type: 'floorWon' }
   | { type: 'floorLost' }
   | { type: 'heartLost'; amount: number }
   | { type: 'secondWind' }
+  /** Fuel given back (Magnet, runes). */
   | { type: 'refund'; amount: number };
 
 export interface FxResult {
@@ -185,7 +205,7 @@ export interface Records {
   bestScore: number;
   runsStarted: number;
   runsWon: number;
-  /** Highest floor number reached (1 to 9). */
+  /** Highest floor number reached (1 to 7). */
   bestStep: number;
 }
 

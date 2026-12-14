@@ -1,13 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { generateWinnableDeal } from '../../src/solver';
+import { shortestLine, solve } from '../../src/solver';
 import { loadCorePack } from '../game/helpers';
 import {
   altar,
+  applyUpgrades,
   beginFloor,
   campfire,
   chooseDoor,
   closeChest,
   continueAfterFloor,
+  dealWithRepair,
   leaveShop,
   newRun,
   openChest,
@@ -26,15 +28,24 @@ function simulate(seed: string): { run: RunState; floors: number } {
       case 'map': {
         if (run.pendingDeal) {
           const p = run.pendingDeal;
-          const deal = generateWinnableDeal(pack, p.spec.config, p.seed, { mods: p.spec.mods });
+          const { deal } = dealWithRepair(pack, p, { maxNodes: 5000 });
           run = beginFloor(run, { state: deal.state, par: deal.par });
-          for (const move of deal.solution) {
+          let line = deal.solution;
+          const start = applyUpgrades(deal.state, run);
+          if (start.config.drawCount !== deal.state.config.drawCount) {
+            // Light Touch changed the stock turn, so the line has to be found again.
+            const re = solve(start, { maxNodes: 200_000 });
+            expect(re.status).toBe('solved');
+            line = re.status === 'solved' ? shortestLine(start, re.moves, { maxNodes: 80_000, timeBudgetMs: 20_000 }) : [];
+          }
+          for (const move of line) {
             if (run.phase === 'levelup') run = pickLevelUp(run, 0);
             expect(run.phase).toBe('floor');
             const next = playMove(run, move);
             expect(next.run).not.toBe(run);
             run = next.run;
           }
+          expect(run.fuel).toBeGreaterThan(0);
           floors++;
         } else {
           run = chooseDoor(run, 0);

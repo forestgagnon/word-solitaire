@@ -20,14 +20,14 @@ export const DRAW: Move = { type: 'draw' };
 /** A run standing on the first floor with a hand-made state. */
 export function runOn(
   input: MakeStateInput,
-  opts: { budget?: number; par?: number; patch?: Partial<RunState>; floor?: Partial<FloorState> } = {},
+  opts: { fuel?: number; par?: number; patch?: Partial<RunState>; floor?: Partial<FloorState> } = {},
 ): RunState {
   let run: RunState = { ...newRun('t'), ...opts.patch };
   run = chooseDoor(run, 0);
   const state: GameState = makeState(input);
   run = beginFloor(run, { state, par: opts.par ?? 10 });
-  if (opts.budget !== undefined || opts.floor) {
-    run = { ...run, floor: { ...(run.floor as FloorState), ...(opts.budget !== undefined ? { budget: opts.budget } : {}), ...opts.floor } };
+  if (opts.fuel !== undefined || opts.floor) {
+    run = { ...run, ...(opts.fuel !== undefined ? { fuel: opts.fuel } : {}), floor: { ...(run.floor as FloorState), ...opts.floor } };
   }
   return run;
 }

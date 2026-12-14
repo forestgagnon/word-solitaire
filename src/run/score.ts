@@ -70,7 +70,7 @@ export interface RuneHit {
   refund: number;
 }
 
-/** Rune checks for one word. Only the word, its category name and the previous word are looked at. */
+/** Rune checks for one word (refund is fuel; Short Rune's every-second-word rule is applied by the caller). Only the word, its category name and the previous word are looked at. */
 export function checkRunes(
   text: string,
   categoryName: string,
@@ -87,7 +87,7 @@ export function checkRunes(
     hits.push({ id, label: RUNE_LABELS[id], xp: 0, gold: 0, combo: 0, refund: 0, ...scale(part, lv * mult) });
   };
   if (l.length >= LONG_LETTERS) add('runeLong', { xp: RUNE_XP.runeLong });
-  if (l.length > 0 && l.length <= SHORT_LETTERS) add('runeShort', { xp: RUNE_XP.runeShort });
+  if (l.length > 0 && l.length <= SHORT_LETTERS) add('runeShort', { refund: RUNE_REFUND });
   if (prevText !== null && l.length > 0) {
     const p = letters(prevText);
     if (p.length > 0 && p[0] === l[0]) add('runeTwin', { combo: RUNE_COMBO });

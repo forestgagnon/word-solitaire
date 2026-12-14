@@ -50,13 +50,21 @@ export interface GameState {
   maxRecycles: number | null; // null = unlimited
   /** A lock is active while fewer than `until` categories are completed. */
   locks: { column: number; until: number }[];
+  /**
+   * Pocket cells added by upgrades. Each cell is a list of cards (a run, base first);
+   * an empty list is an empty cell. Without upgrades there are none.
+   */
+  pockets: CardId[][];
+  /** Longest run an empty pocket accepts (1, or 3 with Deep Pockets). */
+  pocketRun: number;
 }
 
 export type PileRef =
   | { pile: 'waste' }
   | { pile: 'column'; index: number }
   | { pile: 'slot'; index: number }
-  | { pile: 'pit' }; // destination only
+  | { pile: 'pit' } // destination only
+  | { pile: 'pocket'; index: number }; // source, and destination when empty
 
 export type Move =
   | { type: 'draw' }

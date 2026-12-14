@@ -22,7 +22,7 @@ import {
   type Settings,
 } from '../run';
 import * as G from '../game';
-import { generateWinnableDeal } from '../solver/generate';
+import { generateToughDeal } from '../solver/generate';
 import { solve } from '../solver/solver';
 import { applyHint, handleTap, IDLE, type Tap, type UiState } from '../ui/controller';
 import { setMotionOverride } from '../ui/flip';
@@ -32,6 +32,8 @@ import { getSolver } from './solver';
 const PEEK_MS = 1500;
 const REVEAL_MS = 1200;
 const DEAL_NODES = 5000;
+// Boss deals carry locks and decoys; a lower node cap keeps five candidates under about 1.2 s (R4 engine notes).
+const BOSS_DEAL_NODES = 2000;
 const DEAL_ATTEMPTS = 50;
 
 export interface FxBatch {
@@ -177,20 +179,22 @@ export function useRun(store?: KV | null): RunApi {
     let cancelled = false;
     setDealing(true);
     void (async () => {
-      const opts = { mods: p.spec.mods, maxNodes: DEAL_NODES, maxAttempts: DEAL_ATTEMPTS };
+      const opts = {
+        mods: p.spec.mods,
+        maxNodes: p.spec.tier === 'boss' ? BOSS_DEAL_NODES : DEAL_NODES,
+        maxAttempts: DEAL_ATTEMPTS,
+        candidates: p.spec.candidates,
+      };
       let deal;
       try {
-        deal = await getSolver().generate(pack(), p.spec.config, p.seed, opts);
+        // No worker request exists for tough deals yet, so this runs on the main thread.
+        deal = generateToughDeal(pack(), p.spec.config, p.seed, opts);
       } catch {
-        try {
-          deal = generateWinnableDeal(pack(), p.spec.config, p.seed, opts);
-        } catch {
-          if (!cancelled) {
-            setDealing(false);
-            showToast('Could not deal a floor. Try again.');
-          }
-          return;
+        if (!cancelled) {
+          setDealing(false);
+          showToast('Could not deal a floor. Try again.');
         }
+        return;
       }
       if (cancelled) return;
       setDealing(false);

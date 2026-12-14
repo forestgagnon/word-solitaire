@@ -58,6 +58,7 @@ function isGameState(x: unknown): x is GameState {
     isArr(x.categoryOrder) &&
     isArr(x.stock) &&
     isArr(x.waste) &&
+    isArr(x.pockets) &&
     isArr(x.columns) &&
     isArr(x.slots) &&
     isArr(x.completed) &&
@@ -71,7 +72,7 @@ function validRun(x: unknown): x is RunState {
   if (!isInt(x.step, 0, BOSS_STEP)) return false;
   if (typeof x.phase !== 'string' || !PHASES.includes(x.phase as Phase)) return false;
   if (!isInt(x.hearts) || !isInt(x.maxHearts, 1) || x.hearts > x.maxHearts) return false;
-  if (!isInt(x.xp) || !isInt(x.level, 1) || !isInt(x.gold)) return false;
+  if (!isInt(x.fuel) || !isInt(x.xp) || !isInt(x.level, 1) || !isInt(x.gold)) return false;
   if (!isObj(x.upgrades)) return false;
   for (const [k, v] of Object.entries(x.upgrades)) {
     const def = (UPGRADES as Record<string, { maxLevel: number }>)[k];
@@ -94,7 +95,7 @@ function validRun(x: unknown): x is RunState {
   if (x.floor !== null) {
     const f = x.floor;
     if (!isObj(f) || !isObj(f.history) || !isGameState(f.history.present) || !isArr(f.history.past)) return false;
-    if (!isInt(f.budget) || !isInt(f.par) || !isInt(f.undosLeft) || !isInt(f.combo)) return false;
+    if (!isInt(f.grant) || !isInt(f.par) || !isInt(f.buryLeft) || !isInt(f.digLeft) || !isArr(f.charges) || !isInt(f.undosLeft) || !isInt(f.combo)) return false;
     if (!isArr(f.scoredCards) || !isArr(f.completedRewarded)) return false;
   }
   if (x.phase === 'chest' && !isObj(x.chest)) return false;

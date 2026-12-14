@@ -38,3 +38,36 @@ export function generateWinnableDeal(
   }
   throw new Error(`No winnable deal found for "${baseSeed}" in ${maxAttempts} attempts`);
 }
+
+export interface ToughOptions {
+  /** Number of candidate deals to compare (at least 1). */
+  candidates: number;
+  mods?: DealMods;
+  maxNodes?: number;
+  maxAttempts?: number;
+  shorten?: ShortenOptions;
+}
+
+/**
+ * Generates `candidates` winnable deals from seeds `seed`, `seed/1`, `seed/2`, ...
+ * and returns the one with the highest par (the first of equals). Deterministic.
+ */
+export function generateToughDeal(
+  pack: Pack,
+  config: DealConfig,
+  seed: string,
+  opts: ToughOptions,
+): WinnableDeal {
+  const n = Math.max(1, Math.floor(opts.candidates));
+  const gen: GenerateOptions = {};
+  if (opts.mods !== undefined) gen.mods = opts.mods;
+  if (opts.maxNodes !== undefined) gen.maxNodes = opts.maxNodes;
+  if (opts.maxAttempts !== undefined) gen.maxAttempts = opts.maxAttempts;
+  if (opts.shorten !== undefined) gen.shorten = opts.shorten;
+  let best: WinnableDeal | null = null;
+  for (let i = 0; i < n; i++) {
+    const deal = generateWinnableDeal(pack, config, i === 0 ? seed : `${seed}/${i}`, gen);
+    if (best === null || deal.par > best.par) best = deal;
+  }
+  return best as WinnableDeal;
+}

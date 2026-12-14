@@ -59,7 +59,7 @@ export function FloorEnd({ run, api }: { run: RunState; api: RunApi }) {
   const f = run.floor!;
   const won = f.result === 'won';
   const used = movesUsed(f);
-  const left = Math.max(0, f.budget - used);
+  const left = Math.max(0, run.fuel);
   const bossAgain = !won && f.kind === 'boss' && run.hearts > 0;
   return (
     <Dialog labelledBy="fe-title" onClose={noop} class={'floor-end ' + (won ? 'won' : 'lost')}>
@@ -77,7 +77,7 @@ export function FloorEnd({ run, api }: { run: RunState; api: RunApi }) {
         <li style={{ '--delay': '250ms' }}>
           <span>Moves used</span>
           <b>
-            {used} / {f.budget}
+            {used} moves
           </b>
         </li>
         {won && (
@@ -88,13 +88,13 @@ export function FloorEnd({ run, api }: { run: RunState; api: RunApi }) {
             </li>
             <li style={{ '--delay': '650ms' }}>
               <span>Floor gold</span>
-              <b class="gold">+{f.rewards.gold - f.rewards.leftoverGold}</b>
+              <b class="gold">+{f.rewards.gold - f.rewards.efficiencyGold}</b>
             </li>
             <li style={{ '--delay': '850ms' }}>
               <span>
-                {left} moves left
+                {left} fuel banked
               </span>
-              <b class="gold">+{f.rewards.leftoverGold}</b>
+              <b class="gold">+{f.rewards.efficiencyGold}</b>
             </li>
           </>
         )}

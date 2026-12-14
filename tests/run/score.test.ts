@@ -2,12 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { applyXp, checkRunes, comboMultiplier, computeScore, goldGain, plainXp, wordXp, xpToNext } from '../../src/run';
 
 describe('score helpers', () => {
-  it('xp thresholds are 4 + 3L', () => {
-    expect(xpToNext(1)).toBe(7);
-    expect(xpToNext(2)).toBe(10);
-    expect(applyXp(1, 5, 2)).toEqual({ level: 2, xp: 0, levels: 1 });
-    expect(applyXp(1, 0, 17)).toEqual({ level: 3, xp: 0, levels: 2 });
-    expect(applyXp(1, 0, 6)).toEqual({ level: 1, xp: 6, levels: 0 });
+  it('xp thresholds are 20 + 10L', () => {
+    expect(xpToNext(1)).toBe(30);
+    expect(xpToNext(2)).toBe(40);
+    expect(applyXp(1, 28, 2)).toEqual({ level: 2, xp: 0, levels: 1 });
+    expect(applyXp(1, 0, 70)).toEqual({ level: 3, xp: 0, levels: 2 });
+    expect(applyXp(1, 0, 29)).toEqual({ level: 1, xp: 29, levels: 0 });
   });
 
   it('combo multiplier steps every 3, or 2 with Overdrive', () => {
@@ -46,9 +46,10 @@ describe('runes', () => {
     expect(ids('elephan', 'zoo', null)).not.toContain('runeLong');
     expect(checkRunes('elephants', 'zoo', null, { runeLong: 3 }, false)[0]?.xp).toBe(6);
   });
-  it('short: 4 or fewer letters', () => {
+  it('short: 4 or fewer letters, pays fuel', () => {
     expect(ids('ant', 'zoo', null)).toContain('runeShort');
     expect(ids('moose', 'zoo', null)).not.toContain('runeShort');
+    expect(checkRunes('ant', 'zoo', null, { runeShort: 2 }, false)[0]).toMatchObject({ refund: 2, xp: 0 });
   });
   it('twin: same first letter as the previous word, case-insensitive', () => {
     expect(ids('Bear', 'zoo', 'bee')).toContain('runeTwin');
@@ -76,7 +77,7 @@ describe('runes', () => {
     expect(checkRunes('hot dog', 'x', null, { runeSpace: 2 }, false)[0]?.gold).toBe(6);
   });
   it('polyglot doubles every reward', () => {
-    expect(checkRunes('ant', 'x', null, { runeShort: 2 }, true)[0]?.xp).toBe(4);
+    expect(checkRunes('ant', 'x', null, { runeShort: 2 }, true)[0]?.refund).toBe(4);
   });
   it('unowned runes never fire', () => {
     expect(ids('elephants', 'zoo', null, {} as typeof all)).toEqual([]);

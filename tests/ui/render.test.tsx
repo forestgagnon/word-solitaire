@@ -51,14 +51,14 @@ describe('Word Rogue shell', () => {
     expect(screen.getAllByRole('button', { name: /^Battle\./ }).length).toBe(1); // step 0 is one battle
   });
 
-  it('choosing a door deals a floor and the HUD shows moves against the budget', async () => {
+  it('choosing a door deals a floor and the HUD shows the fuel tank', async () => {
     const store = fakeStore();
     const { container } = await startFloor(store);
     const fuse = container.querySelector('.fuse');
-    expect(fuse?.getAttribute('aria-label')).toMatch(/^Moves 0 of \d+$/);
-    expect(container.querySelector('.fuse-label b')?.textContent).toMatch(/^0 \/ \d+$/);
-    expect(container.querySelector('.floor-tag')?.textContent).toContain('FLOOR 1 / 9');
-    expect(container.querySelectorAll('.column').length).toBe(4);
+    expect(fuse?.getAttribute('aria-label')).toMatch(/^Fuel \d+$/);
+    expect(container.querySelector('.fuse-label b')?.textContent).toMatch(/^\d+$/);
+    expect(container.querySelector('.floor-tag')?.textContent).toContain('FLOOR 1 / 7');
+    expect(container.querySelectorAll('.column').length).toBe(5);
     expect(screen.getByRole('button', { name: /^Undo/ })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Pause' })).toBeTruthy();
     // the run is saved under the rogue keys
@@ -67,8 +67,9 @@ describe('Word Rogue shell', () => {
 
   it('a stock tap spends a move and no card or slot carries a per-category colour', async () => {
     const { container } = await startFloor(fakeStore());
+    const before = Number(container.querySelector('.fuse-label b')?.textContent);
     fireEvent.click(screen.getByRole('button', { name: /^Stock, \d+ cards$/ }));
-    expect(container.querySelector('.fuse-label b')?.textContent).toMatch(/^1 \/ \d+$/);
+    expect(Number(container.querySelector('.fuse-label b')?.textContent)).toBe(before - 1);
     for (const el of Array.from(container.querySelectorAll('.card, .slot'))) {
       expect(el.getAttribute('style') ?? '').not.toMatch(/--cat|color|background|border/i);
     }
@@ -106,9 +107,9 @@ describe('Word Rogue shell', () => {
   }, 20000);
 
   it('a saved run in the level-up phase shows the modal, and picking a card goes back to the floor', async () => {
-    let run = runOn(TWO_CATS, { patch: { xp: 6 } });
+    let run = runOn(TWO_CATS, { patch: { xp: 29 } });
     run = playMove(run, toSlot(0, 1)).run; // opens the animals slot
-    run = playMove(run, toSlot(1, 1)).run; // first word: the seventh XP
+    run = playMove(run, toSlot(1, 1)).run; // first word: the thirtieth XP
     expect(run.phase).toBe('levelup');
     const store = fakeStore();
     saveRun(run, store);

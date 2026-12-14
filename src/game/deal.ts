@@ -205,5 +205,7 @@ export function dealGame(pack: Pack, config: DealConfig, seed: string, mods: Dea
     recycles: 0,
     maxRecycles: mods.maxRecycles ?? null,
     locks,
+    pockets: [],
+    pocketRun: 1,
   };
 }

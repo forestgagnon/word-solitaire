@@ -23,8 +23,8 @@ function popsFor(events: FxEvent[], run: RunState): { pops: Pop[]; banner: Pop |
     if (e.type === 'xp') xp += e.amount;
     else if (e.type === 'gold') gold += e.amount;
     else if (e.type === 'rune') pops.push({ key: `r${order}`, cls: 'pop-rune', text: e.label, delay: 120 * order++ });
-    else if (e.type === 'refund') pops.push({ key: `f${order}`, cls: 'pop-refund', text: `-${e.amount} MOVES`, delay: 120 * order++ });
-    else if (e.type === 'budgetLow') pops.push({ key: 'low', cls: 'pop-low', text: 'FUSE IS LOW!', delay: 200 });
+    else if (e.type === 'refund') pops.push({ key: `f${order}`, cls: 'pop-refund', text: `+${e.amount} FUEL`, delay: 120 * order++ });
+    else if (e.type === 'fuelLow') pops.push({ key: 'low', cls: 'pop-low', text: 'FUEL IS LOW!', delay: 200 });
     else if (e.type === 'secondWind') banner = { key: 'sw', cls: 'banner-cat', text: 'SECOND WIND', delay: 0 };
     else if (e.type === 'floorWon') banner = { key: 'won', cls: 'banner-cat won', text: 'FLOOR CLEARED', delay: 0 };
     else if (e.type === 'floorLost') banner = { key: 'lost', cls: 'banner-cat lost', text: 'FLOOR LOST', delay: 0 };

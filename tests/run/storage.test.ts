@@ -89,10 +89,10 @@ describe('storage', () => {
   it('updates records', () => {
     let rec = recordRunStart(DEFAULT_RECORDS);
     expect(rec.runsStarted).toBe(1);
-    const run = runOn(TWO_CATS, { patch: { gold: 20, won: true, step: 8 } });
+    const run = runOn(TWO_CATS, { patch: { gold: 20, won: true, step: 6 } });
     rec = recordRunEnd(rec, run, score(run));
-    expect(rec).toEqual({ bestScore: 20 + 20, runsStarted: 1, runsWon: 1, bestStep: 9 });
+    expect(rec).toEqual({ bestScore: 20 + 20, runsStarted: 1, runsWon: 1, bestStep: 7 });
     rec = recordRunEnd(rec, { ...run, won: false, step: 2 }, 5);
-    expect(rec).toMatchObject({ bestScore: 40, runsWon: 1, bestStep: 9 });
+    expect(rec).toMatchObject({ bestScore: 40, runsWon: 1, bestStep: 7 });
   });
 });

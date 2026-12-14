@@ -1,4 +1,6 @@
 import {
+  applyBury,
+  applyDig,
   canMove,
   canUndo,
   createHistory,
@@ -9,6 +11,7 @@ import {
   type CardId,
   type GameState,
   type Move,
+  type PileRef,
   type Rng,
 } from '../game';
 import {
@@ -18,27 +21,32 @@ import {
   UPGRADES,
   UPGRADE_IDS,
 } from './catalog';
-import { floorBudget, floorSpec, level as lvl } from './floor';
+import { applyUpgrades, floorGrant, floorSpec, level as lvl } from './floor';
 import { makeDoors } from './map';
 import { applyXp, checkRunes, computeScore, goldGain, plainXp, undoCharges, wordXp } from './score';
 import {
   BOSS_HEART_COST,
-  BUDGET_LOW,
+  BURN_FUEL,
   CHEST_ROLLS,
   CLEANSE_PRICE,
+  FUEL_LOW,
   GOLD_CATEGORY,
-  GOLD_LEFTOVER_DIV,
   GOLD_WIN,
   HEAL_PRICE,
   MAGNET_REFUND,
   OFFER_SIZE,
+  PERFECT_GOLD,
   PRICE,
   RARITY_WEIGHT,
+  RESERVE_NOW,
+  SHOP_POWER_OFFERS,
   SHOP_REROLL_PRICE,
   SHOP_STOCK,
   SKIP_GOLD,
-  STAMINA_BUDGET,
+  START_FUEL,
   START_HEARTS,
+  TIERS,
+  UNDER_GRANT_GOLD,
   XP_CATEGORY,
   XP_WIN,
   XP_WORD,
@@ -116,6 +124,7 @@ export function newRun(seed: string): RunState {
     phase: 'map',
     hearts: START_HEARTS,
     maxHearts: START_HEARTS,
+    fuel: START_FUEL,
     xp: 0,
     level: 1,
     gold: 0,
@@ -192,22 +201,34 @@ export function chooseDoor(run: RunState, index: number): RunState {
   return r;
 }
 
-/** Starts the floor for `pendingDeal` with the solver-checked deal the UI fetched. */
-export function beginFloor(run: RunState, deal: { state: GameState; par: number }): RunState {
+/**
+ * Starts the floor for `pendingDeal` with the solver-checked deal the UI fetched.
+ * The grant comes from the deal's par as the solver saw it; upgrade transforms
+ * (slot, column, pockets, stock turn) are applied to the state afterwards.
+ */
+export function beginFloorFx(run: RunState, deal: { state: GameState; par: number }): FxResult {
   const p = run.pendingDeal;
-  if (run.phase !== 'map' || !p) return run;
+  if (run.phase !== 'map' || !p) return { run, events: [] };
   const r = draft(run);
   r.pendingDeal = null;
   r.phase = 'floor';
+  const grant = floorGrant(deal.par, p.spec.grantMult, run, TIERS[p.spec.tier].parCap);
+  r.fuel = run.fuel + grant;
   r.floor = {
     step: p.step,
     kind: p.kind,
     tier: p.spec.tier,
     traits: p.spec.traits,
-    history: createHistory(deal.state),
+    history: createHistory(applyUpgrades(deal.state, run)),
     par: deal.par,
-    budget: floorBudget(deal.par, p.spec.budgetMult, run),
+    grant,
+    fuelBefore: run.fuel,
     refund: 0,
+    burned: 0,
+    buryLeft: lvl(run, 'bury'),
+    digLeft: lvl(run, 'dig'),
+    charges: [],
+    shortWords: 0,
     undosLeft: undoCharges(lvl(run, 'rewind')),
     peeksLeft: lvl(run, 'peek'),
     hintsLeft: lvl(run, 'oracle'),
@@ -215,12 +236,15 @@ export function beginFloor(run: RunState, deal: { state: GameState; par: number 
     scoredCards: [],
     completedRewarded: [],
     lastPlacedWord: null,
-    lowWarned: false,
     result: null,
-    rewards: { xp: 0, gold: 0, leftoverGold: 0 },
+    rewards: { xp: 0, gold: 0, efficiencyGold: 0 },
     heartsLost: 0,
   };
-  return r;
+  return { run: r, events: [{ type: 'fuelGrant', amount: grant }] };
+}
+
+export function beginFloor(run: RunState, deal: { state: GameState; par: number }): RunState {
+  return beginFloorFx(run, deal).run;
 }
 
 /* ---------- upgrades ---------- */
@@ -235,12 +259,14 @@ function grantUpgrade(r: RunState, id: UpgradeId): boolean {
     r.maxHearts += 1;
     r.hearts = Math.min(r.maxHearts, r.hearts + 1);
   }
+  if (id === 'reserve') r.fuel += RESERVE_NOW;
   if (floorLive(r)) {
     const f = r.floor as FloorState;
     if (id === 'rewind') f.undosLeft += REWIND_UNDOS;
+    if (id === 'bury') f.buryLeft += 1;
+    if (id === 'dig') f.digLeft += 1;
     if (id === 'peek') f.peeksLeft += 1;
     if (id === 'oracle') f.hintsLeft += 1;
-    if (id === 'stamina') f.budget += STAMINA_BUDGET;
   }
   return true;
 }
@@ -286,21 +312,40 @@ function movedCards(prev: GameState, move: Move): CardId[] {
   return [];
 }
 
-function lose(r: RunState, ev: FxEvent[]): void {
+/** Ends the floor as lost. `cost` hearts are taken (the caller has already applied any free pass). */
+function lose(r: RunState, ev: FxEvent[], cost: number): void {
   const f = r.floor as FloorState;
   f.result = 'lost';
   ev.push({ type: 'floorLost' });
-  let cost = f.kind === 'boss' ? BOSS_HEART_COST : 1;
-  if (cost > 0 && (r.upgrades.secondWind ?? 0) > 0 && !r.secondWindUsed) {
-    r.secondWindUsed = true;
-    cost = 0;
-    ev.push({ type: 'secondWind' });
-  }
   if (cost > 0) {
     r.hearts = Math.max(0, r.hearts - cost);
-    f.heartsLost = cost;
+    f.heartsLost += cost;
     ev.push({ type: 'heartLost', amount: cost });
   }
+}
+
+/** Fuel hit 0: lose a heart (the first is free with Second Wind) and gain BURN_FUEL, or lose the floor at 0 hearts. */
+function burn(r: RunState, ev: FxEvent[]): void {
+  const f = r.floor as FloorState;
+  let free = false;
+  if ((r.upgrades.secondWind ?? 0) > 0 && !r.secondWindUsed) {
+    r.secondWindUsed = true;
+    free = true;
+    ev.push({ type: 'secondWind' });
+  }
+  if (!free) {
+    r.hearts = Math.max(0, r.hearts - 1);
+    f.heartsLost += 1;
+    ev.push({ type: 'heartLost', amount: 1 });
+    if (r.hearts <= 0) {
+      f.result = 'lost';
+      ev.push({ type: 'floorLost' });
+      return;
+    }
+  }
+  r.fuel += BURN_FUEL;
+  f.burned += BURN_FUEL;
+  ev.push({ type: 'fuelBurn', amount: BURN_FUEL, free });
 }
 
 function win(r: RunState, ev: FxEvent[]): void {
@@ -310,9 +355,10 @@ function win(r: RunState, ev: FxEvent[]): void {
   if (f.kind === 'boss') r.bossCleared = true;
   ev.push({ type: 'floorWon' });
   const xp = plainXp(XP_WIN[f.kind], lvl(r, 'wisdom'));
-  const leftover = Math.max(0, Math.floor((f.budget - movesUsed(f)) / GOLD_LEFTOVER_DIV));
-  const base = GOLD_WIN[f.kind] + leftover;
-  f.rewards = { xp, gold: goldGain(base, lvl(r, 'greed')), leftoverGold: leftover };
+  const used = movesUsed(f);
+  const efficiency = used <= f.par ? PERFECT_GOLD : used < f.grant ? UNDER_GRANT_GOLD : 0;
+  const base = GOLD_WIN[f.kind] + efficiency;
+  f.rewards = { xp, gold: goldGain(base, lvl(r, 'greed')), efficiencyGold: efficiency };
   addXp(r, xp, ev);
   addGold(r, base, ev);
 }
@@ -320,7 +366,7 @@ function win(r: RunState, ev: FxEvent[]): void {
 /**
  * Sets the phase after an action that may have queued level-ups or ended the floor.
  * Order: the move is scored in full (words, categories, runes, refunds), then the
- * win or budget loss is checked and its rewards are added, then, if any level-ups
+ * win or a fuel burn is checked and its rewards are added, then, if any level-ups
  * are queued, play stops in 'levelup' (resuming in 'floorEnd' when the floor is over),
  * otherwise the phase becomes 'floorEnd' when the floor ended.
  */
@@ -349,6 +395,9 @@ export function playMove(run: RunState, move: Move): FxResult {
   const r = draft(run);
   const f = r.floor as FloorState;
   f.history = history;
+  f.charges = [...f0.charges, { bury: f0.buryLeft, dig: f0.digLeft }];
+  const fuelBefore = r.fuel;
+  r.fuel -= 1;
   const ev: FxEvent[] = [];
 
   const prevSet = slotWordSet(prev);
@@ -387,6 +436,11 @@ export function playMove(run: RunState, move: Move): FxResult {
     const catName = prev.categories[card.categoryId]?.name ?? '';
     const prevText = last ? (prev.cards[last]?.text ?? null) : null;
     for (const hit of checkRunes(card.text, catName, prevText, r.upgrades, polyglot)) {
+      if (hit.id === 'runeShort') {
+        // Every second short word pays out.
+        f.shortWords += 1;
+        if (f.shortWords % 2 === 1) continue;
+      }
       ev.push({ type: 'rune', id: hit.id, label: hit.label, cardId: id });
       if (hit.xp > 0) addXp(r, hit.xp, ev, id);
       if (hit.gold > 0) addGold(r, hit.gold, ev, id);
@@ -417,11 +471,9 @@ export function playMove(run: RunState, move: Move): FxResult {
   }
 
   if (refund > 0) {
-    const applied = Math.min(refund, Math.max(0, next.moves - f.refund));
-    if (applied > 0) {
-      f.refund += applied;
-      ev.push({ type: 'refund', amount: applied });
-    }
+    f.refund += refund;
+    r.fuel += refund;
+    ev.push({ type: 'refund', amount: refund });
   }
 
   f.combo = combo;
@@ -432,13 +484,8 @@ export function playMove(run: RunState, move: Move): FxResult {
   if (isWon(next)) {
     win(r, ev);
   } else {
-    const used = movesUsed(f);
-    if (used >= f.budget) {
-      lose(r, ev);
-    } else if (!f.lowWarned && (f.budget - used) / f.budget < BUDGET_LOW) {
-      f.lowWarned = true;
-      ev.push({ type: 'budgetLow' });
-    }
+    if (r.fuel <= 0) burn(r, ev);
+    else if (fuelBefore >= FUEL_LOW && r.fuel < FUEL_LOW) ev.push({ type: 'fuelLow' });
   }
   settle(r);
   return { run: r, events: ev };
@@ -453,6 +500,14 @@ export function undo(run: RunState): FxResult {
   const nf = r.floor as FloorState;
   nf.history = undoHistory(f.history);
   nf.undosLeft -= 1;
+  // The taken-back move gives its fuel back; power moves cost none, and give their charge back.
+  r.fuel += f.history.present.moves - nf.history.present.moves;
+  const snap = f.charges[f.charges.length - 1];
+  if (snap) {
+    nf.buryLeft = snap.bury;
+    nf.digLeft = snap.dig;
+  }
+  nf.charges = f.charges.slice(0, -1);
   const events: FxEvent[] = f.combo > 0 ? [{ type: 'comboBreak' }] : [];
   nf.combo = 0;
   return { run: r, events };
@@ -485,9 +540,44 @@ export function giveUp(run: RunState): FxResult {
   if (run.phase !== 'floor' || !f || f.result) return { run, events: [] };
   const r = draft(run);
   const ev: FxEvent[] = [];
-  lose(r, ev);
+  lose(r, ev, f.kind === 'boss' ? BOSS_HEART_COST : 1);
   settle(r);
   return { run: r, events: ev };
+}
+
+/**
+ * Power move: sends the top card of a column or the waste to the bottom of the stock.
+ * Costs a Bury charge, no fuel. It goes through the history, so undo takes it back.
+ */
+export function bury(run: RunState, from: PileRef): RunState {
+  const f = run.floor;
+  if (run.phase !== 'floor' || !f || f.result || f.buryLeft <= 0) return run;
+  const next = applyBury(f.history.present, from);
+  if (!next) return run;
+  return pushPower(run, next, 'bury');
+}
+
+/**
+ * Power move: lifts the top face-down card of a column onto the waste, face up.
+ * Costs a Dig charge, no fuel. Undo takes it back.
+ */
+export function dig(run: RunState, column: number): RunState {
+  const f = run.floor;
+  if (run.phase !== 'floor' || !f || f.result || f.digLeft <= 0) return run;
+  const next = applyDig(f.history.present, column);
+  if (!next) return run;
+  return pushPower(run, next, 'dig');
+}
+
+function pushPower(run: RunState, next: GameState, kind: 'bury' | 'dig'): RunState {
+  const f = run.floor as FloorState;
+  const r = draft(run);
+  const nf = r.floor as FloorState;
+  nf.history = { past: [...f.history.past, f.history.present], present: next };
+  nf.charges = [...f.charges, { bury: f.buryLeft, dig: f.digLeft }];
+  if (kind === 'bury') nf.buryLeft -= 1;
+  else nf.digLeft -= 1;
+  return r;
 }
 
 /* ---------- level-ups ---------- */
@@ -589,9 +679,11 @@ export function eligibleEvolution(run: RunState): EvolutionId | null {
       case 'thirdEye':
         return lvl(run, 'peek') >= 3 && lvl(run, 'oracle') >= 1;
       case 'chronomancer':
-        return lvl(run, 'rewind') >= 3 && lvl(run, 'stamina') >= 2;
+        return lvl(run, 'rewind') >= 3 && lvl(run, 'reserve') >= 2;
       case 'midas':
         return lvl(run, 'greed') >= 3 && lvl(run, 'magnet') >= 1;
+      case 'deepPockets':
+        return lvl(run, 'pocket') >= 2 && lvl(run, 'bury') >= 2;
       case 'polyglot':
         return RUNE_IDS.filter((id) => lvl(run, id) >= 2).length >= 3;
     }
@@ -634,13 +726,28 @@ export function closeChest(run: RunState): RunState {
 
 /* ---------- shop ---------- */
 
+/** Upgrades that bend the rules; the shop always leans toward them. */
+export const POWER_UPGRADES: UpgradeId[] = ['pocket', 'bury', 'dig', 'extraSlot', 'spareColumn', 'lightTouch'];
+
 function shopStock(r: RunState, rerolls: number): ShopState['stock'] {
   const rng = createRng(`${r.seed}:shop:${r.step}:${rerolls}`);
-  return weightedSample(rng, open(r), SHOP_STOCK, rarityWeight).map((id) => ({
-    id,
-    price: PRICE[UPGRADES[id].rarity],
-    sold: false,
-  }));
+  const pool = open(r);
+  const powers = weightedSample(
+    rng,
+    pool.filter((id) => POWER_UPGRADES.includes(id)),
+    SHOP_POWER_OFFERS,
+    rarityWeight,
+  );
+  const rest = weightedSample(
+    rng,
+    pool.filter((id) => !powers.includes(id)),
+    SHOP_STOCK - powers.length,
+    rarityWeight,
+  );
+  const ids = [...powers, ...rest];
+  const keys = new Map(ids.map((id) => [id, rng()]));
+  ids.sort((a, b) => (keys.get(a) as number) - (keys.get(b) as number));
+  return ids.map((id) => ({ id, price: PRICE[UPGRADES[id].rarity], sold: false }));
 }
 
 export function shopBuy(run: RunState, index: number): RunState {

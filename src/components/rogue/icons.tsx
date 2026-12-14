@@ -187,7 +187,7 @@ const ART: Record<string, () => JSX.Element> = {
       <path d="M6.5 18.5h11l1.5 3h-14z" fill="#5a4a9a" />
     </>
   ),
-  stamina: () => <path d="M13.5 2L5 13.5h5.8L9.5 22l9-12H12.8z" fill={GOLD} />,
+  reserve: () => <path d="M13.5 2L5 13.5h5.8L9.5 22l9-12H12.8z" fill={GOLD} />,
   magnet: () => (
     <>
       <path d="M4.5 3.5v8.5a7.5 7.5 0 0 0 15 0V3.5H15V12a3 3 0 0 1-6 0V3.5z" fill={RED} />
@@ -242,18 +242,29 @@ const ART: Record<string, () => JSX.Element> = {
       <path d="M5.5 19L16 8" fill="none" />
     </>
   ),
-  thinDeck: () => (
+  pocket: () => (
     <>
-      <rect x="4" y="4.5" width="16" height="3.8" rx="1.4" fill={PALE} />
-      <rect x="4" y="10" width="16" height="3.8" rx="1.4" fill="#8f98c8" />
-      <rect x="4" y="15.5" width="16" height="3.8" rx="1.4" fill="#4a3f94" stroke-dasharray="3 2" />
+      <path d="M4.5 5h15v8.5a7.5 7.5 0 0 1-15 0z" fill="#8f98c8" />
+      <path d="M4.5 5h15" stroke={PALE} stroke-width="2.4" fill="none" />
+      <path d="M9 11.5l3 3 3-3" stroke={K} stroke-width="2" fill="none" />
     </>
   ),
-  shallow: () => (
+  deepPockets: () => (
     <>
-      <path d="M5.5 21V10.5a6.5 6.5 0 0 1 13 0V21z" fill="#9aa3c7" />
-      <path d="M12 8.5v7M9 11.5h6" stroke={K} stroke-width="2" />
-      <path d="M3 21h18" fill="none" />
+      <path d="M3.5 6h11v7a5.5 5.5 0 0 1-11 0z" fill="#8f98c8" />
+      <path d="M9.5 9h11v7a5.5 5.5 0 0 1-11 0z" fill={PALE} />
+    </>
+  ),
+  bury: () => (
+    <>
+      <rect x="6.5" y="3.5" width="11" height="9" rx="2" fill={PALE} />
+      <path d="M12 21V14.5M8.5 17.5l3.5 3.5 3.5-3.5" stroke={RED} stroke-width="2.6" fill="none" />
+    </>
+  ),
+  dig: () => (
+    <>
+      <rect x="6.5" y="11.5" width="11" height="9" rx="2" fill="#4a3f94" />
+      <path d="M12 12V4.5M8.5 8l3.5-3.5L15.5 8" stroke={CYAN} stroke-width="2.6" fill="none" />
     </>
   ),
   secondWind: () => (
