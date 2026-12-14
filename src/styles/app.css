@@ -173,7 +173,8 @@ button {
 }
 .word-text {
   /* --em is the width of the longest unbreakable piece; two-word entries wrap onto two lines */
-  font-size: min(calc(var(--card-w) * 0.22), calc((var(--card-w) - 8px) / var(--em)));
+  /* Georgia bold runs wider than the estimate in --em, hence the 1.18 factor and the left padding allowance */
+  font-size: min(calc(var(--card-w) * 0.22), calc((var(--card-w) * 0.9 - 8px) / (var(--em) * 1.18)));
   font-weight: 600;
   max-width: 100%;
   padding: 0 2px;
