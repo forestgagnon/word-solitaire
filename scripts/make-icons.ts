@@ -6,10 +6,10 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 type RGBA = [number, number, number, number];
-const BG: RGBA = [244, 241, 234, 255];
-const ACCENT: RGBA = [47, 111, 219, 255];
-const ACCENT_SOFT: RGBA = [150, 182, 238, 255];
-const WHITE: RGBA = [255, 255, 255, 255];
+const BG: RGBA = [35, 111, 62, 255];
+const ACCENT: RGBA = [255, 253, 247, 255]; // white card face
+const ACCENT_SOFT: RGBA = [142, 27, 27, 255]; // red card back
+const WHITE: RGBA = [21, 23, 27, 255]; // dark word lines
 
 // Shapes are in a 100x100 design space.
 interface Shape {
