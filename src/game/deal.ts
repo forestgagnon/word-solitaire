@@ -1,0 +1,131 @@
+import { normalizeWord, type Pack, type PackCategory } from './content';
+import { createRng, pickN, randInt, shuffle } from './rng';
+import type {
+  Card,
+  CardId,
+  CategoryId,
+  CategoryInDeal,
+  Column,
+  DealConfig,
+  GameState,
+  Slot,
+} from './types';
+
+export const PRESETS = {
+  easy: { categories: 4, wordsPerCategory: [4, 5], slots: 4, columns: 4, faceDown: [0, 1, 1, 2], drawCount: 1 },
+  medium: { categories: 6, wordsPerCategory: [4, 6], slots: 4, columns: 5, faceDown: [0, 1, 2, 2, 3], drawCount: 1 },
+  hard: { categories: 8, wordsPerCategory: [5, 7], slots: 4, columns: 6, faceDown: [1, 2, 2, 3, 3, 4], drawCount: 1 },
+} satisfies Record<string, DealConfig>;
+
+export type PresetName = keyof typeof PRESETS;
+
+/** Returns a list of problems; empty if the config is valid. */
+export function validateConfig(config: DealConfig): string[] {
+  const problems: string[] = [];
+  if (config.drawCount !== 1 && config.drawCount !== 3) problems.push('drawCount must be 1 or 3');
+  if (!Number.isInteger(config.categories) || config.categories < 2) {
+    problems.push('categories must be at least 2');
+  }
+  if (!Number.isInteger(config.slots) || config.slots < 1 || config.slots > config.categories) {
+    problems.push('slots must be between 1 and categories');
+  }
+  if (!Number.isInteger(config.columns) || config.columns < 1) {
+    problems.push('columns must be at least 1');
+  }
+  if (config.faceDown.length !== config.columns) {
+    problems.push('faceDown length must equal columns');
+  }
+  if (config.faceDown.some((n) => !Number.isInteger(n) || n < 0)) {
+    problems.push('faceDown entries must be non-negative integers');
+  }
+  const [min, max] = config.wordsPerCategory;
+  if (!Number.isInteger(min) || !Number.isInteger(max) || min < 1 || min > max) {
+    problems.push('wordsPerCategory must satisfy 1 <= min <= max');
+  }
+  return problems;
+}
+
+function chooseCategories(pack: Pack, config: DealConfig, rng: () => number): PackCategory[] {
+  const chosen: PackCategory[] = [];
+  const usedWords = new Set<string>();
+  for (const cat of shuffle(rng, pack.categories)) {
+    if (chosen.length >= config.categories) break;
+    const clashes = chosen.some(
+      (other) =>
+        (other.excludeWith ?? []).includes(cat.id) || (cat.excludeWith ?? []).includes(other.id),
+    );
+    if (clashes) continue;
+    const words = cat.words.map(normalizeWord);
+    if (words.some((w) => usedWords.has(w))) continue;
+    chosen.push(cat);
+    for (const w of words) usedWords.add(w);
+  }
+  if (chosen.length < config.categories) {
+    throw new Error(
+      `Pack "${pack.id}" cannot supply ${config.categories} compatible categories (found ${chosen.length})`,
+    );
+  }
+  return chosen;
+}
+
+export function dealGame(pack: Pack, config: DealConfig, seed: string): GameState {
+  const problems = validateConfig(config);
+  if (problems.length > 0) throw new Error(`Invalid deal config: ${problems.join('; ')}`);
+
+  const rng = createRng(seed);
+  const chosen = chooseCategories(pack, config, rng);
+
+  const cards: Record<CardId, Card> = {};
+  const categories: Record<CategoryId, CategoryInDeal> = {};
+  const categoryOrder: CategoryId[] = [];
+  const deck: CardId[] = [];
+
+  for (const cat of chosen) {
+    const [min, max] = config.wordsPerCategory;
+    const n = Math.min(randInt(rng, min, max), cat.words.length);
+    const words = pickN(rng, cat.words.map(normalizeWord), n);
+    categories[cat.id] = { id: cat.id, name: cat.name, wordCount: words.length };
+    categoryOrder.push(cat.id);
+    const catId = `c:${cat.id}`;
+    cards[catId] = { id: catId, kind: 'category', categoryId: cat.id, text: cat.name };
+    deck.push(catId);
+    for (const word of words) {
+      const id = `w:${cat.id}:${word}`;
+      cards[id] = { id, kind: 'word', categoryId: cat.id, text: word };
+      deck.push(id);
+    }
+  }
+
+  const shuffled = shuffle(rng, deck);
+  let next = 0;
+  const take = (): CardId => {
+    const id = shuffled[next++];
+    if (id === undefined) throw new Error('Not enough cards to deal the tableau');
+    return id;
+  };
+
+  const columns: Column[] = config.faceDown.map((downCount) => {
+    const down: CardId[] = [];
+    for (let k = 0; k < downCount; k++) down.push(take());
+    return { down, up: [take()] };
+  });
+
+  const slots: Slot[] = Array.from({ length: config.slots }, () => ({
+    categoryId: null,
+    words: [],
+  }));
+
+  return {
+    seed,
+    config: { ...config, wordsPerCategory: [...config.wordsPerCategory], faceDown: [...config.faceDown] },
+    categories,
+    categoryOrder,
+    cards,
+    stock: shuffled.slice(next),
+    waste: [],
+    columns,
+    slots,
+    completed: [],
+    moves: 0,
+  };
+}
