@@ -1,33 +1,77 @@
-import type { GameState } from '../game';
+import { useRef, useState } from 'preact/hooks';
+import type { CardId, CategoryId, GameState, PileRef } from '../game';
+import { useDrag } from '../app/useDrag';
+import { useFlip } from '../app/useFlip';
+import { useBoardLayout } from '../app/useLayout';
 import type { Tap, UiState } from '../ui/controller';
-import { samePile } from '../ui/destinations';
+import { samePile, type Pick } from '../ui/destinations';
+import type { Point } from '../ui/drag';
+import { CARD_RATIO } from '../ui/layout';
+import { CardView } from './CardView';
 import { ColumnView } from './ColumnView';
+import { Popover, type PopoverInfo } from './Popover';
 import { SlotView } from './SlotView';
 import { StockWaste } from './StockWaste';
 
 export interface BoardProps {
   game: GameState;
   ui: UiState;
+  celebrate?: boolean;
   onTap(t: Tap): void;
+  onDrop(from: PileRef, count: number, to: PileRef): boolean;
 }
 
-export function Board({ game, ui, onTap }: BoardProps) {
+export function Board({ game, ui, celebrate, onTap, onDrop }: BoardProps) {
+  const ref = useRef<HTMLDivElement>(null);
   const cols = Math.max(game.columns.length, game.slots.length + 2);
+  const layout = useBoardLayout(ref, game.columns.length, game.slots.length);
+  const flip = useFlip(ref, game.seed);
+  const [popover, setPopover] = useState<PopoverInfo | null>(null);
+
+  const { drag, press } = useDrag({
+    game,
+    onDrop: (from, count, to, at: Map<CardId, Point>) => {
+      for (const [id, p] of at) flip.override(id, p);
+      return onDrop(from, count, to);
+    },
+    onLongPress: (categoryId: CategoryId, rect) => setPopover({ categoryId, rect }),
+    onPressEnd: () => setPopover(null),
+  });
+
   const hl = (pile: { pile: 'column' | 'slot'; index: number }) =>
-    ui.highlights.some((h) => samePile(h, pile));
+    ui.highlights.some((h) => samePile(h, pile)) || (drag?.highlights.some((h) => samePile(h, pile)) ?? false);
   const sel = ui.selection;
   const shaking = (pile: { pile: 'column' | 'slot' | 'waste'; index?: number }) =>
     ui.shake !== null && samePile(ui.shake, pile as never);
+  const dragFrom = drag?.pick.from;
+
+  const columnPick = (index: number, cardIndex: number): Pick => ({
+    from: { pile: 'column', index },
+    count: game.columns[index]!.up.length - cardIndex,
+  });
+
+  const style: Record<string, string | number> = { '--cols': cols };
+  if (layout) {
+    style['--card-w'] = `${layout.cardW}px`;
+    style['--avail-h'] = `${layout.tableauH}px`;
+  }
+  const availUnits = layout ? layout.tableauH / layout.cardH : 99;
+
   return (
-    <div class="board" style={{ '--cols': cols }}>
+    <div
+      ref={ref}
+      class={'board' + (layout?.landscape ? ' landscape' : '') + (celebrate ? ' celebrate' : '')}
+      style={style}
+    >
       <div class="top-row">
         <div class="slots">
-          {game.slots.map((_, i) => (
+          {game.slots.map((slot, i) => (
             <SlotView
               key={i}
               game={game}
               index={i}
               highlight={hl({ pile: 'slot', index: i })}
+              onDown={press({ pick: null, category: slot.categoryId })}
               onTap={() => onTap({ on: 'slot', index: i })}
             />
           ))}
@@ -36,6 +80,15 @@ export function Board({ game, ui, onTap }: BoardProps) {
           game={game}
           selected={sel?.from.pile === 'waste'}
           shake={shaking({ pile: 'waste' })}
+          dragging={dragFrom?.pile === 'waste'}
+          onDown={(e) => {
+            const id = game.waste[game.waste.length - 1];
+            if (!id) return;
+            press({
+              pick: { from: { pile: 'waste' }, count: 1 },
+              category: game.cards[id]?.kind === 'category' ? game.cards[id]!.categoryId : null,
+            })(e);
+          }}
           onTap={onTap}
         />
       </div>
@@ -44,19 +97,56 @@ export function Board({ game, ui, onTap }: BoardProps) {
           const from = sel?.from;
           const selectedFrom =
             from && from.pile === 'column' && from.index === i && sel ? col.up.length - sel.count : null;
+          const dragCol = dragFrom?.pile === 'column' && dragFrom.index === i && drag ? col.up.length - drag.pick.count : null;
           return (
             <ColumnView
               key={i}
               game={game}
               index={i}
               selectedFrom={selectedFrom}
+              dragFrom={dragCol}
+              availUnits={availUnits}
               highlight={hl({ pile: 'column', index: i })}
               shake={shaking({ pile: 'column', index: i })}
+              onDown={(index, cardIndex, e) => {
+                const card = game.cards[game.columns[index]!.up[cardIndex]!];
+                press({
+                  pick: columnPick(index, cardIndex),
+                  category: card?.kind === 'category' ? card.categoryId : null,
+                })(e);
+              }}
               onTap={onTap}
             />
           );
         })}
       </div>
+      {drag && (
+        <div class="drag-layer" aria-hidden="true">
+          {drag.cards.map((c) => {
+            const card = game.cards[c.id]!;
+            return (
+              <CardView
+                key={c.id}
+                game={game}
+                card={card}
+                label={card.text}
+                floating
+                style={{
+                  position: 'fixed',
+                  left: `${drag.x + c.dx}px`,
+                  top: `${drag.y + c.dy}px`,
+                  width: `${drag.w}px`,
+                  height: `${drag.w * CARD_RATIO}px`,
+                  transition: drag.returning ? 'left 150ms ease-out, top 150ms ease-out' : 'none',
+                  pointerEvents: 'none',
+                }}
+              />
+            );
+          })}
+        </div>
+      )}
+      {popover && <Popover game={game} info={popover} />}
     </div>
   );
 }
+

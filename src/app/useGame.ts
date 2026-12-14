@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'preact/hooks';
 import {
+  canMove,
   createHistory,
   dealGame,
   isWon,
@@ -7,6 +8,7 @@ import {
   undo as undoHistory,
   type GameState,
   type History,
+  type PileRef,
 } from '../game';
 import { activePack } from '../content/packs';
 import { handleTap, IDLE, type Tap, type UiState } from '../ui/controller';
@@ -39,6 +41,7 @@ export interface GameApi {
   won: boolean;
   canUndo: boolean;
   tap(t: Tap): void;
+  dropMove(from: PileRef, count: number, to: PileRef): boolean;
   clearShake(): void;
   undo(): void;
   newGame(): void;
@@ -64,6 +67,17 @@ export function useGame(storage: StorageLike): GameApi {
     [history, ui],
   );
 
+  const dropMove = useCallback(
+    (from: PileRef, count: number, to: PileRef) => {
+      const move = { type: 'move' as const, from, to, count };
+      if (!canMove(history.present, move)) return false;
+      setHistory(play(history, move));
+      setUi(IDLE);
+      return true;
+    },
+    [history],
+  );
+
   return {
     game: history.present,
     ui,
@@ -71,6 +85,7 @@ export function useGame(storage: StorageLike): GameApi {
     won: isWon(history.present),
     canUndo: history.past.length > 0,
     tap,
+    dropMove,
     clearShake: useCallback(() => setUi((u) => (u.shake ? { ...u, shake: null } : u)), []),
     undo: useCallback(() => {
       setHistory((h) => undoHistory(h));

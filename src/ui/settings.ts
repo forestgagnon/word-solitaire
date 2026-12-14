@@ -8,6 +8,7 @@ export interface Settings {
   drawCount: 1 | 3;
   showMoves: boolean; // "Counted mode"
   theme: Theme;
+  haptics: boolean; // vibration feedback, off by default
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -15,6 +16,7 @@ export const DEFAULT_SETTINGS: Settings = {
   drawCount: 1,
   showMoves: false,
   theme: 'system',
+  haptics: false,
 };
 
 export function configFor(s: Settings): DealConfig {

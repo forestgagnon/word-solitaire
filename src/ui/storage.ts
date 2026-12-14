@@ -22,6 +22,7 @@ export function loadSettings(storage: StorageLike): Settings {
     }
     if (v.drawCount === 1 || v.drawCount === 3) out.drawCount = v.drawCount;
     if (typeof v.showMoves === 'boolean') out.showMoves = v.showMoves;
+    if (typeof v.haptics === 'boolean') out.haptics = v.haptics;
     if (v.theme === 'system' || v.theme === 'light' || v.theme === 'dark') out.theme = v.theme;
   } catch {
     // fall through to defaults
