@@ -10,14 +10,15 @@ export interface CardViewProps {
   label: string;
   selected?: boolean;
   shake?: boolean;
+  hint?: boolean;
   style?: Record<string, string | number>;
   onClick?: (e: MouseEvent) => void;
 }
 
-export function CardView({ game, card, label, selected, shake, style, onClick }: CardViewProps) {
+export function CardView({ game, card, label, selected, shake, hint, style, onClick }: CardViewProps) {
   const total = game.categories[card.categoryId]?.wordCount ?? 0;
   const cls =
-    `card ${card.kind}` + (selected ? ' selected' : '') + (shake ? ' shake' : '');
+    `card ${card.kind}` + (selected ? ' selected' : '') + (shake ? ' shake' : '') + (hint ? ' hint' : '');
   return (
     <button
       type="button"

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createHistory, dealGame, play, type History } from '../../src/game';
 import { DEFAULT_SETTINGS, configFor } from '../../src/ui/settings';
-import { GAME_KEY, MAX_PAST, SETTINGS_KEY, loadGame, loadSettings, saveGame, saveSettings } from '../../src/ui/storage';
+import { GAME_KEY, MAX_PAST, SETTINGS_KEY, defaultMeta, loadGame, loadSavedGame, loadSettings, saveGame, saveSettings } from '../../src/ui/storage';
 import { loadCorePack } from '../game/helpers';
 
 function fake() {
@@ -30,12 +30,33 @@ describe('storage', () => {
     expect(loadGame(s)).toEqual(h);
   });
 
+  it('loads a v1 save with default meta', () => {
+    const s = fake();
+    const h = newHistory();
+    s.m.set(GAME_KEY, JSON.stringify({ version: 1, past: h.past, present: h.present }));
+    expect(loadSavedGame(s)).toEqual({ history: h, meta: defaultMeta() });
+    expect(defaultMeta()).toMatchObject({ par: null, mode: 'random', hintsUsed: 0 });
+  });
+
+  it('round-trips a v2 save with meta', () => {
+    const s = fake();
+    const h = play(newHistory(), { type: 'draw' });
+    const meta = { par: 61, mode: 'daily' as const, date: '2026-12-14', hintsUsed: 2, counted: true, recorded: true };
+    saveGame(s, h, meta);
+    expect(JSON.parse(s.m.get(GAME_KEY)!).version).toBe(2);
+    expect(loadSavedGame(s)).toEqual({ history: h, meta });
+  });
+
   it('round-trips settings and merges over defaults, ignoring invalid fields', () => {
     const s = fake();
     saveSettings(s, { ...DEFAULT_SETTINGS, theme: 'dark', drawCount: 3 });
     expect(loadSettings(s)).toEqual({ ...DEFAULT_SETTINGS, theme: 'dark', drawCount: 3 });
     s.m.set(SETTINGS_KEY, JSON.stringify({ difficulty: 'nope', showMoves: true, extra: 1, theme: 5 }));
     expect(loadSettings(s)).toEqual({ ...DEFAULT_SETTINGS, showMoves: true });
+    s.m.set(SETTINGS_KEY, JSON.stringify({ packs: ['trivia', 'bogus'] }));
+    expect(loadSettings(s).packs).toEqual(['trivia']);
+    s.m.set(SETTINGS_KEY, JSON.stringify({ packs: [] }));
+    expect(loadSettings(s).packs).toEqual(DEFAULT_SETTINGS.packs);
   });
 
   it('returns null / defaults for corrupt data', () => {
@@ -44,7 +65,7 @@ describe('storage', () => {
     s.m.set(SETTINGS_KEY, '{not json');
     expect(loadGame(s)).toBeNull();
     expect(loadSettings(s)).toEqual(DEFAULT_SETTINGS);
-    s.m.set(GAME_KEY, JSON.stringify({ version: 2, past: [], present: {} }));
+    s.m.set(GAME_KEY, JSON.stringify({ version: 3, past: [], present: {} }));
     expect(loadGame(s)).toBeNull();
     s.m.set(GAME_KEY, JSON.stringify({ version: 1, past: [], present: { seed: 1 } }));
     expect(loadGame(s)).toBeNull();

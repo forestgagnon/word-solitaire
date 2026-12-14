@@ -1,10 +1,18 @@
 import { canMove, type GameState, type Move, type PileRef } from '../game';
+import type { HintResult } from '../solver/hint';
 import { destinationsFor, samePile, type Pick } from './destinations';
 
 export interface UiState {
   selection: Pick | null;
   highlights: PileRef[];
   shake: PileRef | null;
+  hint: HintMark | null;
+}
+
+export interface HintMark {
+  from: PileRef | 'stock';
+  count: number;
+  to: PileRef | null;
 }
 
 export type Tap =
@@ -18,7 +26,7 @@ export interface TapResult {
   move: Move | null;
 }
 
-export const IDLE: UiState = { selection: null, highlights: [], shake: null };
+export const IDLE: UiState = { selection: null, highlights: [], shake: null, hint: null };
 
 function pickFor(game: GameState, tap: Tap): Pick | null {
   if (tap.on === 'waste') {
@@ -46,7 +54,7 @@ function freshTap(game: GameState, pick: Pick): TapResult {
   if (first.pile === 'slot' || dests.length === 1) {
     return { ui: IDLE, move: { type: 'move', from: pick.from, to: first, count: pick.count } };
   }
-  return { ui: { selection: pick, highlights: dests, shake: null }, move: null };
+  return { ui: { selection: pick, highlights: dests, shake: null, hint: null }, move: null };
 }
 
 export function handleTap(game: GameState, ui: UiState, tap: Tap): TapResult {
@@ -72,4 +80,19 @@ export function handleTap(game: GameState, ui: UiState, tap: Tap): TapResult {
 
   if (!pick) return { ui: IDLE, move: null };
   return freshTap(game, pick);
+}
+
+export const HINT_STUCK_TOAST = 'No winning line from here. Undo a few moves to get back on track.';
+export const HINT_NONE_TOAST = 'No moves left.';
+
+/** Turns a solver hint into UI state (a mark, never a played move) and an optional toast. */
+export function applyHint(ui: UiState, result: HintResult): { ui: UiState; toast: string | null } {
+  if (result.kind === 'stuck') return { ui, toast: HINT_STUCK_TOAST };
+  if (result.kind === 'none') return { ui, toast: HINT_NONE_TOAST };
+  const m = result.move;
+  const hint: HintMark =
+    m.type === 'move'
+      ? { from: m.from, count: m.count, to: m.to }
+      : { from: 'stock', count: 1, to: null };
+  return { ui: { ...IDLE, hint }, toast: null };
 }

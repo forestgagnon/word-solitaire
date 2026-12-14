@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { describe, expect, it, vi } from 'vitest';
 import { afterEach } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/preact';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/preact';
 import { App } from '../../src/app/App';
 
 vi.mock('virtual:pwa-register/preact', () => ({
@@ -35,7 +35,37 @@ describe('App', () => {
     const { container } = render(<App storage={fakeStorage()} />);
     expect(container.querySelector('.moves')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Settings' }));
-    fireEvent.click(screen.getByRole('checkbox'));
-    expect(container.querySelector('.moves')?.textContent).toContain('Moves: 0');
+    fireEvent.click(screen.getByRole('checkbox', { name: /Counted mode/ }));
+    expect(container.querySelector('.moves')?.textContent).toContain('Moves 0');
   });
+
+  it('offers new game and daily deal from the New button', () => {
+    render(<App storage={fakeStorage()} />);
+    fireEvent.click(screen.getByRole('button', { name: 'New' }));
+    expect(screen.getByRole('button', { name: /^New game · Medium$/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /^Daily deal · \w{3} \d+/ })).toBeTruthy();
+  });
+
+  it('keeps the last pack checked', () => {
+    render(<App storage={fakeStorage()} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Settings' }));
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Trivia' }));
+    expect((screen.getByRole('checkbox', { name: 'Everyday' }) as HTMLInputElement).disabled).toBe(true);
+  });
+
+  it('shows stats from settings', () => {
+    render(<App storage={fakeStorage()} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Settings' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Stats' }));
+    expect(screen.getByText(/Hints used: 0/)).toBeTruthy();
+  });
+
+  it('shows par next to moves once the solver deal arrives', async () => {
+    const { container } = render(<App storage={fakeStorage()} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Settings' }));
+    fireEvent.click(screen.getByRole('checkbox', { name: /Counted mode/ }));
+    await waitFor(() => expect(container.querySelector('.moves')?.textContent).toMatch(/Moves 0 · Par \d+/), {
+      timeout: 15000,
+    });
+  }, 20000);
 });

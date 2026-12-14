@@ -1,4 +1,5 @@
 import type { GameState, History } from '../game';
+import { PACKS } from '../content/packs';
 import { DEFAULT_SETTINGS, type Settings } from './settings';
 
 export interface StorageLike {
@@ -23,6 +24,10 @@ export function loadSettings(storage: StorageLike): Settings {
     if (v.drawCount === 1 || v.drawCount === 3) out.drawCount = v.drawCount;
     if (typeof v.showMoves === 'boolean') out.showMoves = v.showMoves;
     if (v.theme === 'system' || v.theme === 'light' || v.theme === 'dark') out.theme = v.theme;
+    if (isArray(v.packs)) {
+      const ids = PACKS.map((p) => p.id).filter((id) => (v.packs as unknown[]).includes(id));
+      if (ids.length > 0) out.packs = ids;
+    }
   } catch {
     // fall through to defaults
   }
@@ -73,25 +78,67 @@ export function looksLikeGameState(v: unknown): v is GameState {
   );
 }
 
-export function saveGame(storage: StorageLike, history: History): void {
+export interface GameMeta {
+  par: number | null;
+  mode: 'random' | 'daily';
+  date?: string;
+  hintsUsed: number;
+  counted: boolean;
+  /** Set once the first move has been counted in stats. */
+  recorded?: boolean;
+  /** Set once the win has been counted in stats. */
+  wonRecorded?: boolean;
+}
+
+export function defaultMeta(): GameMeta {
+  return { par: null, mode: 'random', hintsUsed: 0, counted: false };
+}
+
+export interface SavedGame {
+  history: History;
+  meta: GameMeta;
+}
+
+export function saveGame(storage: StorageLike, history: History, meta: GameMeta = defaultMeta()): void {
   try {
     const past = history.past.slice(-MAX_PAST);
-    storage.setItem(GAME_KEY, JSON.stringify({ version: 1, past, present: history.present }));
+    storage.setItem(GAME_KEY, JSON.stringify({ version: 2, past, present: history.present, meta }));
   } catch {
     // ignore
   }
 }
 
-export function loadGame(storage: StorageLike): History | null {
+function readMeta(v: unknown): GameMeta {
+  const out = defaultMeta();
+  if (v === null || typeof v !== 'object') return out;
+  const m = v as Record<string, unknown>;
+  if (typeof m.par === 'number' || m.par === null) out.par = m.par;
+  if (m.mode === 'random' || m.mode === 'daily') out.mode = m.mode;
+  if (typeof m.date === 'string') out.date = m.date;
+  if (typeof m.hintsUsed === 'number') out.hintsUsed = m.hintsUsed;
+  if (typeof m.counted === 'boolean') out.counted = m.counted;
+  if (typeof m.recorded === 'boolean') out.recorded = m.recorded;
+  if (typeof m.wonRecorded === 'boolean') out.wonRecorded = m.wonRecorded;
+  return out;
+}
+
+export function loadSavedGame(storage: StorageLike): SavedGame | null {
   try {
     const raw = storage.getItem(GAME_KEY);
     if (!raw) return null;
     const v = JSON.parse(raw) as Record<string, unknown> | null;
-    if (v === null || typeof v !== 'object' || v.version !== 1) return null;
+    if (v === null || typeof v !== 'object' || (v.version !== 1 && v.version !== 2)) return null;
     if (!isArray(v.past) || !v.past.every(looksLikeGameState)) return null;
     if (!looksLikeGameState(v.present)) return null;
-    return { past: v.past as GameState[], present: v.present };
+    return {
+      history: { past: v.past as GameState[], present: v.present },
+      meta: v.version === 2 ? readMeta(v.meta) : defaultMeta(),
+    };
   } catch {
     return null;
   }
+}
+
+export function loadGame(storage: StorageLike): History | null {
+  return loadSavedGame(storage)?.history ?? null;
 }

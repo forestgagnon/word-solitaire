@@ -423,3 +423,103 @@ button.primary {
     transition: none;
   }
 }
+
+/* Hints: dashed blue, distinct from the amber selection and destination highlights */
+.card.hint {
+  outline: 3px dashed var(--accent);
+  outline-offset: 2px;
+}
+.column.hint-to,
+.slot.hint-to {
+  outline: 3px dashed var(--accent);
+  outline-offset: 2px;
+}
+.card.stock.hint {
+  outline-offset: 3px;
+}
+
+.toolbar button {
+  min-width: 56px;
+  padding: 0 8px;
+}
+.toolbar .moves,
+.toolbar .spacer {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 0.8rem;
+  line-height: 1.2;
+}
+.toolbar .moves .sep {
+  display: none;
+}
+
+.dealing {
+  position: fixed;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--muted);
+  border: 1px solid var(--card-border);
+  font-size: 0.85rem;
+  opacity: 0.9;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--toolbar-h) + 16px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  max-width: min(92vw, 420px);
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: var(--fg);
+  color: var(--bg);
+  font-size: 0.9rem;
+  z-index: 9;
+  text-align: center;
+}
+
+.menu-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.menu-list button {
+  text-align: left;
+}
+.pack-list {
+  display: flex;
+  gap: 12px;
+}
+.pack-option {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+}
+.pack-option input {
+  width: 22px;
+  height: 22px;
+}
+.stats-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.stats-table th,
+.stats-table td {
+  padding: 6px 4px;
+  text-align: right;
+}
+.stats-table th:first-child {
+  text-align: left;
+}

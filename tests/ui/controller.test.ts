@@ -12,7 +12,7 @@ describe('handleTap', () => {
   });
 
   it('stock tap clears the selection', () => {
-    const ui: UiState = { selection: { from: { pile: 'waste' }, count: 1 }, highlights: [], shake: null };
+    const ui: UiState = { selection: { from: { pile: 'waste' }, count: 1 }, highlights: [], shake: null, hint: null };
     const r = handleTap(makeState({ stock: ['a:a1'] }), ui, { on: 'stock' });
     expect(r.ui).toEqual(IDLE);
   });
