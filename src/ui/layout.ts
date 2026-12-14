@@ -13,6 +13,8 @@ export interface LayoutInput {
   cols: number;
   slots: number;
   landscape: boolean;
+  /** The Pit sits in the top row (it takes one more card width). */
+  pit?: boolean;
 }
 
 export interface Layout {
@@ -28,15 +30,16 @@ export function computeLayout(i: LayoutInput): Layout {
   let cardW: number;
   let tableauH: number;
   if (i.landscape) {
-    const railRows = Math.ceil(i.slots / 2) + 1; // slots in two columns, plus the stock row
+    const rail = i.pit ? 3 : 2; // the stock row is two cards wide, three with the pit
+    const railRows = Math.ceil(i.slots / 2) + 1; // slots in two columns, plus the stock row (the pit shares it)
     const byRail = (i.height - (railRows - 1) * GAP) / railRows / CARD_RATIO;
     const byTableau = (i.height / MIN_TABLEAU_CARDS) / CARD_RATIO;
-    const byWidth = (i.width - 2 * (GAP * 2) - (i.cols + 2 - 1) * GAP) / (i.cols + 2);
+    const byWidth = (i.width - 2 * (GAP * 2) - (i.cols + rail - 1) * GAP) / (i.cols + rail);
     cardW = Math.min(byRail, byTableau, byWidth, MAX_CARD_W);
     tableauH = i.height;
   } else {
-    // the top row holds every slot plus the stock and the waste, so it may be wider than the tableau
-    const cols = Math.max(i.cols, i.slots + 2);
+    // the top row holds every slot plus the stock, the waste and maybe the pit, so it may be wider than the tableau
+    const cols = Math.max(i.cols, i.slots + 2 + (i.pit ? 1 : 0));
     const byWidth = (i.width - (cols - 1) * GAP) / cols;
     // the top row (one card) plus at least MIN_TABLEAU_CARDS card heights must fit
     const byHeight = (i.height - 2 * GAP) / ((1 + MIN_TABLEAU_CARDS) * CARD_RATIO);

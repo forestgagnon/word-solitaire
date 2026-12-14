@@ -12,7 +12,7 @@ export interface BoardLayout extends Layout {
  * Measures the room the board has (its parent's content box) and derives the card size from both
  * width and height. Returns null when nothing can be measured; CSS fallbacks apply then.
  */
-export function useBoardLayout(board: RefObject<HTMLElement>, cols: number, slots: number): BoardLayout | null {
+export function useBoardLayout(board: RefObject<HTMLElement>, cols: number, slots: number, pit = false): BoardLayout | null {
   const [layout, setLayout] = useState<BoardLayout | null>(null);
 
   useEffect(() => {
@@ -25,19 +25,23 @@ export function useBoardLayout(board: RefObject<HTMLElement>, cols: number, slot
       const height = parent.clientHeight - px(cs.paddingTop) - px(cs.paddingBottom);
       if (width <= 0 || height <= 0) return;
       const landscape = typeof window.matchMedia === 'function' && window.matchMedia(LANDSCAPE_QUERY).matches;
-      const next = { ...computeLayout({ width, height, cols, slots, landscape }), landscape };
+      const next = { ...computeLayout({ width, height, cols, slots, landscape, pit }), landscape };
       setLayout((p) =>
         p && p.cardW === next.cardW && p.tableauH === next.tableauH && p.landscape === landscape ? p : next,
       );
     };
     measure();
+    const parent = board.current?.parentElement;
+    const watcher = typeof ResizeObserver === 'function' && parent ? new ResizeObserver(measure) : null;
+    if (watcher && parent) watcher.observe(parent);
     window.addEventListener('resize', measure);
     window.addEventListener('orientationchange', measure);
     return () => {
+      watcher?.disconnect();
       window.removeEventListener('resize', measure);
       window.removeEventListener('orientationchange', measure);
     };
-  }, [cols, slots]);
+  }, [cols, slots, pit]);
 
   return layout;
 }

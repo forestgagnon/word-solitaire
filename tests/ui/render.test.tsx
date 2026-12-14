@@ -1,111 +1,137 @@
 // @vitest-environment happy-dom
-import { describe, expect, it, vi } from 'vitest';
-import { afterEach } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/preact';
 import { App } from '../../src/app/App';
+import { KEYS, playMove, saveRun, type KV } from '../../src/run';
+import { runOn, toSlot, TWO_CATS } from '../run/helpers';
 
 vi.mock('virtual:pwa-register/preact', () => ({
   useRegisterSW: () => ({ needRefresh: [false, () => {}], offlineReady: [false, () => {}], updateServiceWorker: async () => {} }),
 }));
 
-function fakeStorage() {
-  const m = new Map<string, string>();
-  return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v) };
+function fakeStore(): KV & { map: Map<string, string> } {
+  const map = new Map<string, string>();
+  return {
+    map,
+    getItem: (k) => map.get(k) ?? null,
+    setItem: (k, v) => void map.set(k, v),
+    removeItem: (k) => void map.delete(k),
+  };
 }
 
-afterEach(cleanup);
+beforeEach(() => {
+  // happy-dom has no Worker, so the solver client runs in-process; make sure of it
+  vi.stubGlobal('Worker', undefined);
+});
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
 
-describe('App', () => {
-  it('renders the board and responds to the stock', () => {
-    const { container } = render(<App storage={fakeStorage()} />);
-    expect(screen.getByRole('button', { name: 'New' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Undo' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Settings' })).toBeTruthy();
-    expect(container.querySelectorAll('.column').length).toBeGreaterThanOrEqual(4);
-    expect(container.querySelectorAll('.waste .card').length).toBe(0); // empty outline only
-    expect(container.querySelector('.waste .waste-empty')).toBeTruthy();
+async function startFloor(store: KV) {
+  const view = render(<App store={store} />);
+  fireEvent.click(screen.getByRole('button', { name: 'Start run' }));
+  expect(screen.getByRole('main', { name: 'Map' })).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: /^Battle\./ }));
+  await waitFor(() => expect(view.container.querySelector('.hud')).toBeTruthy(), { timeout: 15000 });
+  // saving runs in an effect after the render
+  await waitFor(() => expect(JSON.parse(store.getItem(KEYS.run) ?? '{}').phase).toBe('floor'));
+  return view;
+}
 
-    fireEvent.click(screen.getByRole('button', { name: /^Stock, \d+ cards$/ }));
-    expect(container.querySelector('.waste .waste-empty')).toBeNull();
-    expect(container.querySelector('.waste .card.word, .waste .card.category')).toBeTruthy();
-    expect((screen.getByRole('button', { name: 'Undo' }) as HTMLButtonElement).disabled).toBe(false);
+describe('Word Rogue shell', () => {
+  it('shows the title, then the map after starting a run', () => {
+    const { container } = render(<App store={fakeStore()} />);
+    expect(screen.getByRole('heading', { name: 'Word Rogue' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Start run' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Continue' })).toBeNull();
+    expect(container.querySelector('.records')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Start run' }));
+    expect(screen.getByRole('main', { name: 'Map' })).toBeTruthy();
+    expect(screen.getAllByRole('button', { name: /^Battle\./ }).length).toBe(1); // step 0 is one battle
   });
 
-  it('shows the how-to-play overlay once and remembers it', () => {
-    const storage = fakeStorage();
-    render(<App storage={storage} />);
-    expect(screen.getByRole('dialog', { name: 'How to play' })).toBeTruthy();
-    fireEvent.keyDown(document, { key: 'Escape' });
-    expect(screen.queryByRole('dialog')).toBeNull();
-    cleanup();
-    render(<App storage={storage} />);
-    expect(screen.queryByRole('dialog')).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Settings' }));
-    fireEvent.click(screen.getByRole('button', { name: 'How to play' }));
-    expect(screen.getByRole('dialog', { name: 'How to play' })).toBeTruthy();
-  });
-
-  it('no card or slot carries a per-category colour', () => {
-    const storage = fakeStorage();
-    storage.setItem('ws:v1:settings', JSON.stringify({ seenIntro: true }));
-    const { container } = render(<App storage={storage} />);
-    fireEvent.click(screen.getByRole('button', { name: /^Stock, \d+ cards$/ }));
-    const els = container.querySelectorAll('.card, .slot');
-    expect(els.length).toBeGreaterThan(5);
-    for (const el of Array.from(els)) {
-      const style = el.getAttribute('style') ?? '';
-      expect(style).not.toMatch(/--cat|color|background|border/i);
-    }
-    expect(container.querySelector('.colour-hints')).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Settings' }));
-    expect(screen.queryByRole('checkbox', { name: /colour/i })).toBeNull();
-  });
-
-  it('asks before replacing a game in progress', () => {
-    const storage = fakeStorage();
-    storage.setItem('ws:v1:settings', JSON.stringify({ seenIntro: true }));
-    render(<App storage={storage} />);
-    fireEvent.click(screen.getByRole('button', { name: /^Stock, \d+ cards$/ }));
-    fireEvent.click(screen.getByRole('button', { name: 'New' }));
-    fireEvent.click(screen.getByRole('button', { name: /^New game$/ }));
-    expect(screen.getByRole('dialog', { name: 'Start a new game?' })).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
-    expect(screen.queryByRole('dialog')).toBeNull();
-  });
-
-  it('shows the score bar by default and hides it from settings', () => {
-    const { container } = render(<App storage={fakeStorage()} />);
-    expect(container.querySelector('.scorebar')?.textContent).toContain('Moves');
-    fireEvent.click(screen.getByRole('button', { name: 'Settings' }));
-    fireEvent.click(screen.getByRole('checkbox', { name: /Show score/ }));
-    expect(container.querySelector('.scorebar')).toBeNull();
-  });
-
-  it('offers new game and daily deal from the New button', () => {
-    render(<App storage={fakeStorage()} />);
-    fireEvent.click(screen.getByRole('button', { name: 'New' }));
-    expect(screen.getByRole('button', { name: /^New game$/ })).toBeTruthy();
-    expect(screen.getByRole('button', { name: /^Daily deal · \w{3} \d+/ })).toBeTruthy();
-  });
-
-  it('keeps the last pack checked', () => {
-    render(<App storage={fakeStorage()} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Settings' }));
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Trivia' }));
-    expect((screen.getByRole('checkbox', { name: 'Everyday' }) as HTMLInputElement).disabled).toBe(true);
-  });
-
-  it('shows stats from settings', () => {
-    render(<App storage={fakeStorage()} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Settings' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Stats' }));
-    expect(screen.getByText(/Hints used: 0/)).toBeTruthy();
-  });
-
-  it('shows par next to moves once the solver deal arrives', async () => {
-    const { container } = render(<App storage={fakeStorage()} />);
-    await waitFor(() => expect(container.querySelector('.scorebar')?.textContent).toMatch(/Moves 0 · Par \d+/), {
-      timeout: 15000,
-    });
+  it('choosing a door deals a floor and the HUD shows moves against the budget', async () => {
+    const store = fakeStore();
+    const { container } = await startFloor(store);
+    const fuse = container.querySelector('.fuse');
+    expect(fuse?.getAttribute('aria-label')).toMatch(/^Moves 0 of \d+$/);
+    expect(container.querySelector('.fuse-label b')?.textContent).toMatch(/^0 \/ \d+$/);
+    expect(container.querySelector('.floor-tag')?.textContent).toContain('FLOOR 1 / 9');
+    expect(container.querySelectorAll('.column').length).toBe(4);
+    expect(screen.getByRole('button', { name: /^Undo/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Pause' })).toBeTruthy();
+    // the run is saved under the rogue keys
+    expect(store.map.has(KEYS.run)).toBe(true);
   }, 20000);
+
+  it('a stock tap spends a move and no card or slot carries a per-category colour', async () => {
+    const { container } = await startFloor(fakeStore());
+    fireEvent.click(screen.getByRole('button', { name: /^Stock, \d+ cards$/ }));
+    expect(container.querySelector('.fuse-label b')?.textContent).toMatch(/^1 \/ \d+$/);
+    for (const el of Array.from(container.querySelectorAll('.card, .slot'))) {
+      expect(el.getAttribute('style') ?? '').not.toMatch(/--cat|color|background|border/i);
+    }
+    expect(container.querySelector('.hl, .legal')).toBeNull();
+  }, 20000);
+
+  it('pause then restart run starts again from the map', async () => {
+    const { container } = await startFloor(fakeStore());
+    fireEvent.click(screen.getByRole('button', { name: 'Pause' }));
+    expect(screen.getByRole('dialog', { name: 'PAUSED' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Give up floor' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Restart run' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.getByRole('main', { name: 'Map' })).toBeTruthy();
+    expect(container.querySelector('.hud')).toBeNull();
+  }, 20000);
+
+  it('offers Continue when a run is saved', async () => {
+    const store = fakeStore();
+    await startFloor(store);
+    cleanup();
+    render(<App store={store} />);
+    expect(screen.getByRole('button', { name: 'Continue' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+    expect(screen.getByRole('button', { name: 'Pause' })).toBeTruthy();
+  }, 20000);
+
+  it('give up ends the floor and shows the floor-lost panel', async () => {
+    await startFloor(fakeStore());
+    fireEvent.click(screen.getByRole('button', { name: 'Pause' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Give up floor' }));
+    expect(await screen.findByRole('dialog', { name: 'FLOOR LOST' }, { timeout: 3000 })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+    expect(screen.getByRole('main', { name: 'Map' })).toBeTruthy();
+  }, 20000);
+
+  it('a saved run in the level-up phase shows the modal, and picking a card goes back to the floor', async () => {
+    let run = runOn(TWO_CATS, { patch: { xp: 6 } });
+    run = playMove(run, toSlot(0, 1)).run; // opens the animals slot
+    run = playMove(run, toSlot(1, 1)).run; // first word: the seventh XP
+    expect(run.phase).toBe('levelup');
+    const store = fakeStore();
+    saveRun(run, store);
+    const { container } = render(<App store={store} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+    const dialog = await screen.findByRole('dialog', { name: 'LEVEL UP!' }, { timeout: 3000 });
+    expect(dialog.querySelectorAll('.item-card').length).toBe(3);
+    expect(container.querySelector('.rays')).toBeTruthy();
+    fireEvent.click(dialog.querySelector('.item-card') as HTMLElement);
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(container.querySelector('.hud')).toBeTruthy();
+  });
+
+  it('a saved run at the shop shows prices and disables what cannot be afforded', () => {
+    const base = runOn(TWO_CATS, { patch: { gold: 20 } });
+    const store = fakeStore();
+    saveRun({ ...base, phase: 'shop', floor: null, shop: { stock: [{ id: 'rewind', price: 15, sold: false }, { id: 'oracle', price: 25, sold: false }], rerolls: 0 } }, store);
+    render(<App store={store} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+    expect((screen.getByRole('button', { name: /^Rewind\./ }) as HTMLButtonElement).disabled).toBe(false);
+    expect((screen.getByRole('button', { name: /^Oracle\./ }) as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByRole('button', { name: /Heal 1 heart/ }) as HTMLButtonElement).disabled).toBe(true); // hearts are full
+    fireEvent.click(screen.getByRole('button', { name: /^Rewind\./ }));
+    expect(screen.getByText('SOLD')).toBeTruthy();
+  });
 });

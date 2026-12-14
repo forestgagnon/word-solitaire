@@ -3,22 +3,23 @@
   top: env(safe-area-inset-top, 0);
   left: 0;
   right: 0;
-  z-index: 50;
+  z-index: 90;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 12px;
   padding: 8px 12px;
-  background: var(--accent);
-  color: #fff;
+  background: var(--violet);
+  color: var(--ink);
+  font-weight: 800;
   font-size: 0.9rem;
 }
 .update-notice button {
   min-height: 44px;
   min-width: 44px;
   padding: 0 12px;
-  border: 1px solid rgba(255, 255, 255, 0.7);
-  border-radius: 8px;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
   background: transparent;
   color: inherit;
   font: inherit;

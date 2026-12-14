@@ -1,10 +1,13 @@
 import type { Card, GameState } from '../game';
 import { textEm } from '../ui/layout';
+import { Icon } from './rogue/icons';
 
 export interface CardViewProps {
   game: GameState;
   card: Card;
   label: string;
+  /** Text to draw instead of the card's own (curses and traits). */
+  text?: string;
   selected?: boolean;
   shake?: boolean;
   hint?: boolean;
@@ -16,11 +19,13 @@ export interface CardViewProps {
   onPointerDown?: (e: PointerEvent) => void;
 }
 
-export function CardView({ game, card, label, selected, shake, hint, dragging, floating, decorative, style, onClick, onPointerDown }: CardViewProps) {
+export function CardView({ game, card, label, text, selected, shake, hint, dragging, floating, decorative, style, onClick, onPointerDown }: CardViewProps) {
   const total = game.categories[card.categoryId]?.wordCount ?? 0;
+  const shown = text ?? card.text;
+  const warped = text !== undefined && text !== card.text;
   const cls =
     `card ${card.kind}` + (selected ? ' selected' : '') + (shake ? ' shake' : '') + (hint ? ' hint' : '') +
-    (dragging ? ' dragging' : '') + (floating ? ' floating' : '');
+    (dragging ? ' dragging' : '') + (floating ? ' floating' : '') + (warped ? ' warped' : '');
   return (
     <button
       type="button"
@@ -29,22 +34,49 @@ export function CardView({ game, card, label, selected, shake, hint, dragging, f
       data-card={floating || decorative ? undefined : card.id}
       aria-hidden={floating || decorative ? true : undefined}
       tabIndex={floating || decorative ? -1 : undefined}
-      style={{ '--em': textEm(card.text).toFixed(2), ...style }}
+      style={{ '--em': textEm(shown).toFixed(2), ...style }}
       onClick={onClick}
       onPointerDown={onPointerDown}
     >
       {card.kind === 'category' ? (
         <>
-          <span class="cat-name">{card.text}</span>
-          <span class="cat-count">{total} words</span>
+          <span class="crown" aria-hidden="true">
+            <Icon name="crown" size="100%" />
+          </span>
+          <span class="cat-name">{shown}</span>
+          {!warped && <span class="cat-count">{total} words</span>}
         </>
       ) : (
-        <span class="word-text">{card.text}</span>
+        <span class="word-text">{shown}</span>
       )}
     </button>
   );
 }
 
-export function CardBack({ style }: { style?: Record<string, string | number> }) {
+export interface CardBackProps {
+  style?: Record<string, string | number>;
+  /** Tap target while peeking. */
+  peekable?: boolean;
+  /** Text to show for a moment (peek or Third Eye). */
+  text?: string;
+  onPeek?: () => void;
+}
+
+export function CardBack({ style, peekable, text, onPeek }: CardBackProps) {
+  if (text !== undefined) {
+    return (
+      <div class="card back revealed" style={{ '--em': textEm(text).toFixed(2), ...style }} role="img" aria-label={text}>
+        <span class="word-text">{text}</span>
+      </div>
+    );
+  }
+  if (peekable) {
+    return (
+      <button type="button" class="card back peekable" style={style} aria-label="Face-down card, tap to peek" onClick={(e) => {
+        e.stopPropagation();
+        onPeek?.();
+      }} />
+    );
+  }
   return <div class="card back" style={style} aria-hidden="true" />;
 }

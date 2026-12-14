@@ -46,6 +46,25 @@ describe('top row', () => {
   }
 });
 
+describe('top row with the pit', () => {
+  it('slots, stock, waste and pit fit on a phone at the boss tier and with Extra Slot', () => {
+    for (const [cols, slots] of [[6, 3], [7, 4], [5, 3]] as const) {
+      const width = 390 - 16;
+      const l = computeLayout({ width, height: 700, cols, slots, landscape: false, pit: true });
+      const topRow = (slots + 3) * l.cardW + (slots + 2) * 6;
+      const tableau = cols * l.cardW + (cols - 1) * 6;
+      expect(topRow).toBeLessThanOrEqual(width + 0.5);
+      expect(tableau).toBeLessThanOrEqual(width + 0.5);
+    }
+  });
+
+  it('is never wider than the layout without a pit', () => {
+    const a = computeLayout({ width: 374, height: 700, cols: 5, slots: 3, landscape: false });
+    const b = computeLayout({ width: 374, height: 700, cols: 5, slots: 3, landscape: false, pit: true });
+    expect(b.cardW).toBeLessThanOrEqual(a.cardW);
+  });
+});
+
 describe('column growth', () => {
   it('stays at 1 when the tallest column fills the room', () => {
     expect(growFor(columnSpan(4, 6), 3)).toBe(1);

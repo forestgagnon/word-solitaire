@@ -1,5 +1,5 @@
 import { useRef, useState } from 'preact/hooks';
-import type { CardId, CategoryId, GameState, PileRef } from '../game';
+import { isColumnLocked, type CardId, type CategoryId, type GameState, type PileRef } from '../game';
 import { useDrag } from '../app/useDrag';
 import { useFlip } from '../app/useFlip';
 import { useBoardLayout } from '../app/useLayout';
@@ -7,8 +7,10 @@ import type { Tap, UiState } from '../ui/controller';
 import { samePile, type Pick } from '../ui/destinations';
 import type { Point } from '../ui/drag';
 import { CARD_RATIO, columnSpan, growFor } from '../ui/layout';
+import { HIDDEN_LABEL, isCardWarped, NO_WARP, warpText, type WarpMode } from '../ui/warp';
 import { CardView } from './CardView';
-import { ColumnView } from './ColumnView';
+import { ColumnView, type PeekProps } from './ColumnView';
+import { PitView } from './PitView';
 import { Popover, type PopoverInfo } from './Popover';
 import { SlotView } from './SlotView';
 import { StockWaste } from './StockWaste';
@@ -17,15 +19,17 @@ export interface BoardProps {
   game: GameState;
   ui: UiState;
   dealing?: boolean;
-  celebrate?: boolean;
+  warp?: WarpMode;
+  peek?: PeekProps;
   onTap(t: Tap): void;
   onDrop(from: PileRef, count: number, to: PileRef): boolean;
 }
 
-export function Board({ game, ui, dealing, celebrate, onTap, onDrop }: BoardProps) {
+export function Board({ game, ui, dealing, warp = NO_WARP, peek, onTap, onDrop }: BoardProps) {
   const ref = useRef<HTMLDivElement>(null);
-  const cols = Math.max(game.columns.length, game.slots.length + 2);
-  const layout = useBoardLayout(ref, game.columns.length, game.slots.length);
+  const hasPit = game.pit.length > 0 || Object.values(game.cards).some((c) => c.kind === 'decoy');
+  const cols = Math.max(game.columns.length, game.slots.length + 2 + (hasPit ? 1 : 0));
+  const layout = useBoardLayout(ref, game.columns.length, game.slots.length, hasPit);
   const flip = useFlip(ref, game.seed);
   const [popover, setPopover] = useState<PopoverInfo | null>(null);
 
@@ -41,9 +45,8 @@ export function Board({ game, ui, dealing, celebrate, onTap, onDrop }: BoardProp
 
   const sel = ui.selection;
   const hint = ui.hint;
-  const hintTo = (pile: { pile: 'column' | 'slot'; index: number }) =>
-    hint?.to != null && samePile(hint.to, pile);
-  const shaking = (pile: { pile: 'column' | 'slot' | 'waste'; index?: number }) =>
+  const hintTo = (pile: PileRef) => hint?.to != null && samePile(hint.to, pile);
+  const shaking = (pile: { pile: 'column' | 'slot' | 'waste' | 'pit'; index?: number }) =>
     ui.shake !== null && samePile(ui.shake, pile as never);
   const dragFrom = drag?.pick.from;
 
@@ -65,7 +68,7 @@ export function Board({ game, ui, dealing, celebrate, onTap, onDrop }: BoardProp
   return (
     <div
       ref={ref}
-      class={'board' + (layout?.landscape ? ' landscape' : '') + (celebrate ? ' celebrate' : '')}
+      class={'board' + (layout?.landscape ? ' landscape' : '')}
       style={style}
     >
       <div class="top-row">
@@ -82,6 +85,15 @@ export function Board({ game, ui, dealing, celebrate, onTap, onDrop }: BoardProp
             />
           ))}
         </div>
+        <div class="stock-group">
+        {hasPit && (
+          <PitView
+            game={game}
+            shake={shaking({ pile: 'pit' })}
+            hintTo={hintTo({ pile: 'pit' })}
+            onTap={() => onTap({ on: 'pit' })}
+          />
+        )}
         <StockWaste
           game={game}
           selected={sel?.from.pile === 'waste'}
@@ -99,6 +111,7 @@ export function Board({ game, ui, dealing, celebrate, onTap, onDrop }: BoardProp
           }}
           onTap={onTap}
         />
+        </div>
       </div>
       <div class="tableau">
         {game.columns.map((col, i) => {
@@ -121,9 +134,13 @@ export function Board({ game, ui, dealing, celebrate, onTap, onDrop }: BoardProp
               availUnits={availUnits}
               grow={grow}
               shake={shaking({ pile: 'column', index: i })}
+              warp={warp}
+              peek={peek}
+              lockNeeded={isColumnLocked(game, i) ? (game.locks.find((l) => l.column === i)?.until ?? 0) - game.completed.length : null}
               hintFrom={hintFrom}
               hintTo={hintTo({ pile: 'column', index: i })}
               onDown={(index, cardIndex, e) => {
+                if (isColumnLocked(game, index)) return;
                 const card = game.cards[game.columns[index]!.up[cardIndex]!];
                 press({
                   pick: columnPick(index, cardIndex),
@@ -144,12 +161,14 @@ export function Board({ game, ui, dealing, celebrate, onTap, onDrop }: BoardProp
         <div class="drag-layer" aria-hidden="true">
           {drag.cards.map((c) => {
             const card = game.cards[c.id]!;
+            const warped = isCardWarped(game, c.id, warp);
             return (
               <CardView
                 key={c.id}
                 game={game}
                 card={card}
-                label={card.text}
+                label={warped ? HIDDEN_LABEL : card.text}
+                text={warped ? warpText(card.text, warp) : undefined}
                 floating
                 style={{
                   position: 'fixed',

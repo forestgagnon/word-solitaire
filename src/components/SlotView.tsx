@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import type { GameState } from '../game';
 import { prefersReducedMotion } from '../ui/flip';
 import { textEm } from '../ui/layout';
+import { Icon } from './rogue/icons';
 
 export const GATHER_MS = 300;
 export const CHECK_MS = 600;
@@ -82,11 +83,14 @@ export function SlotView({ game, index, shake = false, hintTo, onDown, onTap }: 
       type="button"
       class={cls + ' open'}
       data-pile={pile}
-      style={{ '--em': textEm(cat.name).toFixed(2) }}
+      style={{ '--em': textEm(cat.name).toFixed(2), '--p': (slot.words.length / Math.max(1, cat.wordCount)).toFixed(3) }}
       aria-label={`Slot ${index + 1}, ${cat.name}, ${slot.words.length} of ${cat.wordCount}`}
       onPointerDown={onDown}
       onClick={onTap}
     >
+      <span class="crown" aria-hidden="true">
+        <Icon name="crown" size="100%" />
+      </span>
       <span class="cat-name">{cat.name}</span>
       <span class="slot-last">{last}</span>
       <span class="slot-progress">

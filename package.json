@@ -17,6 +17,7 @@
     "lint:content": "tsx scripts/lint-content.ts"
   },
   "dependencies": {
+    "@fontsource/pixelify-sans": "^5.3.1",
     "preact": "^10.29.8"
   },
   "devDependencies": {

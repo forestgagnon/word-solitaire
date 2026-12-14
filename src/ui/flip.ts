@@ -10,7 +10,15 @@ export function flipDelta(prev: Pt, next: Pt, min = 5): Pt | null {
   return Math.hypot(dx, dy) < min ? null : { x: dx, y: dy };
 }
 
+let motionOverride: boolean | null = null;
+
+/** The in-app setting wins over the system one. null follows the system. */
+export function setMotionOverride(reduced: boolean | null): void {
+  motionOverride = reduced;
+}
+
 export function prefersReducedMotion(): boolean {
+  if (motionOverride !== null) return motionOverride;
   return typeof window !== 'undefined' && typeof window.matchMedia === 'function'
     ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
     : false;

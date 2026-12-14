@@ -62,6 +62,7 @@ describe('chooseDropTarget', () => {
 describe('parsePileAttr', () => {
   it('parses data-pile values', () => {
     expect(parsePileAttr('column-2')).toEqual({ pile: 'column', index: 2 });
+    expect(parsePileAttr('pit')).toEqual({ pile: 'pit' });
     expect(parsePileAttr('slot-0')).toEqual({ pile: 'slot', index: 0 });
     expect(parsePileAttr('waste')).toBeNull();
     expect(parsePileAttr(undefined)).toBeNull();

@@ -59,6 +59,7 @@ export function chooseDropTarget(pointer: Point, dragged: Box, boxes: PileBox[])
 }
 
 export function parsePileAttr(v: string | null | undefined): PileRef | null {
+  if (v === 'pit') return { pile: 'pit' };
   const m = /^(column|slot)-(\d+)$/.exec(v ?? '');
   return m ? { pile: m[1] as 'column' | 'slot', index: Number(m[2]) } : null;
 }

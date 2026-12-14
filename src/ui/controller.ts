@@ -1,4 +1,4 @@
-import { canMove, isValidRun, type GameState, type Move, type PileRef } from '../game';
+import { canMove, isColumnLocked, isValidRun, type GameState, type Move, type PileRef } from '../game';
 import type { HintResult } from '../solver/hint';
 import type { Pick } from './destinations';
 
@@ -18,7 +18,8 @@ export type Tap =
   | { on: 'stock' }
   | { on: 'waste' }
   | { on: 'column'; index: number; cardIndex: number | null }
-  | { on: 'slot'; index: number };
+  | { on: 'slot'; index: number }
+  | { on: 'pit' };
 
 export interface TapResult {
   ui: UiState;
@@ -44,6 +45,7 @@ function tapPile(tap: Tap): PileRef | null {
   if (tap.on === 'waste') return { pile: 'waste' };
   if (tap.on === 'column') return { pile: 'column', index: tap.index };
   if (tap.on === 'slot') return { pile: 'slot', index: tap.index };
+  if (tap.on === 'pit') return { pile: 'pit' };
   return null;
 }
 
@@ -71,6 +73,11 @@ export function handleTap(game: GameState, ui: UiState, tap: Tap): TapResult {
     if (canMove(game, { type: 'draw' })) return { ui: IDLE, move: { type: 'draw' } };
     if (canMove(game, { type: 'recycle' })) return { ui: IDLE, move: { type: 'recycle' } };
     return { ui: IDLE, move: null };
+  }
+
+  // a locked column is neither a source nor a destination: it just shakes
+  if (tap.on === 'column' && isColumnLocked(game, tap.index)) {
+    return { ui: { ...IDLE, shake: { pile: 'column', index: tap.index } }, move: null };
   }
 
   const pick = pickFor(game, tap);

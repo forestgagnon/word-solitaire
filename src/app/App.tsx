@@ -1,173 +1,127 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { Board } from '../components/Board';
-import { ConfirmLeave, ConfirmNew, NewMenu } from '../components/NewMenu';
-import { Intro } from '../components/Intro';
-import { SettingsSheet } from '../components/SettingsSheet';
-import { StatsSheet } from '../components/StatsSheet';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { Toast } from '../components/Toast';
-import { Toolbar } from '../components/Toolbar';
-import { ScoreBar } from '../components/ScoreBar';
-import { WinDialog } from '../components/WinDialog';
-import { dailyKey, dailyLabel } from '../ui/daily';
-import { announceMove } from '../ui/announce';
+import { Backdrop } from '../components/rogue/common';
+import { FloorScreen } from '../components/rogue/FloorScreen';
+import { MapScreen } from '../components/rogue/MapScreen';
+import { AltarScreen, CampfireScreen, ChestScreen, FloorEnd, LevelUpModal, ShopScreen } from '../components/rogue/Places';
+import { PauseMenu, RunOverScreen, TitleScreen } from '../components/rogue/Title';
+import type { FxEvent, KV, RunState } from '../run';
 import { haptic } from '../ui/haptics';
-import { prefersReducedMotion } from '../ui/flip';
-import type { StorageLike } from '../ui/storage';
 import { UpdateNotice } from './UpdateNotice';
-import { defaultStorage, useGame } from './useGame';
+import { useRun } from './useRun';
 
-type Sheet = 'none' | 'settings' | 'stats' | 'new' | 'confirm-daily' | 'confirm-new' | 'intro';
-const CELEBRATE_MS = 1400;
+const SETTLE_MS = 450;
 
-export function App({ storage }: { storage?: StorageLike }) {
-  const g = useGame(storage ?? defaultStorage());
-  const [sheet, setSheet] = useState<Sheet>('none');
-  const [winDismissed, setWinDismissed] = useState(false);
-  const [introOpen, setIntroOpen] = useState(!g.settings.seenIntro);
+function describe(e: FxEvent, run: RunState): string | null {
+  switch (e.type) {
+    case 'levelUp':
+      return `Level up. Level ${e.level}.`;
+    case 'category':
+      return `${run.floor?.history.present.categories[e.categoryId]?.name ?? 'Category'} cleared.`;
+    case 'floorWon':
+      return 'Floor cleared.';
+    case 'floorLost':
+      return 'Floor lost.';
+    case 'heartLost':
+      return `Lost ${e.amount} ${e.amount === 1 ? 'heart' : 'hearts'}.`;
+    case 'rune':
+      return e.label.replace('!', '');
+    default:
+      return null;
+  }
+}
+
+export function App({ store }: { store?: KV | null }) {
+  const api = useRun(store);
+  const { run } = api;
+  const [paused, setPaused] = useState(false);
   const [announcement, setAnnouncement] = useState('');
-  const prevGame = useRef(g.game);
+  const [modalReady, setModalReady] = useState(false);
 
+  // Key events are spoken once, in order.
   useEffect(() => {
-    const root = document.documentElement;
-    if (g.settings.theme === 'system') root.removeAttribute('data-theme');
-    else root.setAttribute('data-theme', g.settings.theme);
-  }, [g.settings.theme]);
-
-  useEffect(() => {
-    if (!g.won) setWinDismissed(false);
-  }, [g.won]);
-
-  useEffect(() => {
-    if (!g.ui.shake) return;
-    const t = setTimeout(g.clearShake, 400);
-    return () => clearTimeout(t);
-  }, [g.ui.shake]);
-
-  useEffect(() => {
-    const text = announceMove(prevGame.current, g.game);
-    prevGame.current = g.game;
+    if (!run || api.fx.id === 0) return;
+    const text = api.fx.events.map((e) => describe(e, run)).filter(Boolean).join(' ');
     if (text) setAnnouncement(text);
-  }, [g.game]);
-
-  const closeIntro = () => {
-    setIntroOpen(false);
-    if (sheet === 'intro') setSheet('settings');
-    if (!g.settings.seenIntro) g.setSettings({ seenIntro: true });
-  };
-
-  const prevMoves = useRef(g.game.moves);
-  const prevDone = useRef(g.game.completed.length);
-  const prevSeed = useRef(g.game.seed);
-  useEffect(() => {
-    const sameGame = prevSeed.current === g.game.seed;
-    if (sameGame && g.game.completed.length > prevDone.current) haptic('complete', g.settings.haptics);
-    else if (sameGame && g.game.moves > prevMoves.current) haptic('move', g.settings.haptics);
-    prevSeed.current = g.game.seed;
-    prevMoves.current = g.game.moves;
-    prevDone.current = g.game.completed.length;
-  }, [g.game]);
+    const kinds = api.fx.events.map((e) => e.type);
+    if (kinds.includes('category')) haptic('complete', api.settings.haptics);
+    else if (kinds.includes('xp') || kinds.includes('combo')) haptic('move', api.settings.haptics);
+  }, [api.fx.id]);
 
   useEffect(() => {
-    if (g.ui.shake) haptic('invalid', g.settings.haptics);
-  }, [g.ui.shake]);
+    if (api.ui.shake) haptic('invalid', api.settings.haptics);
+  }, [api.ui.shake]);
 
-  const [celebrating, setCelebrating] = useState(false);
-  const wasWon = useRef(g.won);
-  useLayoutEffect(() => {
-    const started = g.won && !wasWon.current;
-    wasWon.current = g.won;
-    if (!g.won) setCelebrating(false);
-    if (!started || prefersReducedMotion()) return;
-    setCelebrating(true);
-    const t = setTimeout(() => setCelebrating(false), CELEBRATE_MS);
+  // The level-up and floor-end panels wait a moment so the move that caused them can play out.
+  const phase = run?.phase ?? null;
+  const queue = run?.levelUp.queue ?? 0;
+  const readyFor = useRef('');
+  useEffect(() => {
+    if (phase !== 'levelup' && phase !== 'floorEnd') {
+      setModalReady(false);
+      readyFor.current = '';
+      return;
+    }
+    const key = `${phase}:${queue}`;
+    if (readyFor.current === key) return;
+    const chained = readyFor.current.startsWith('levelup') && phase === 'levelup';
+    readyFor.current = key;
+    if (chained || api.reduced) {
+      setModalReady(true);
+      return;
+    }
+    setModalReady(false);
+    const t = setTimeout(() => setModalReady(true), SETTLE_MS);
     return () => clearTimeout(t);
-  }, [g.won]);
+  }, [phase, queue]);
 
-  const startNew = () => {
-    setSheet('none');
-    g.newGame();
-    setWinDismissed(false);
-  };
-  const startDaily = () => {
-    setSheet('none');
-    g.startDaily();
-    setWinDismissed(false);
-  };
-  const chooseDaily = () => {
-    const key = dailyKey(new Date());
-    const resuming = g.meta.mode === 'daily' && g.meta.date === key;
-    if (!resuming && g.inProgress) setSheet('confirm-daily');
-    else startDaily();
-  };
-
-  const askNew = () => {
-    if (g.inProgress) setSheet('confirm-new');
-    else startNew();
-  };
-
-  const today = dailyKey(new Date());
+  let body;
+  if (!run || api.onTitle) {
+    body = <TitleScreen api={api} />;
+  } else {
+    switch (run.phase) {
+      case 'map':
+        body = <MapScreen api={api} onPause={() => setPaused(true)} />;
+        break;
+      case 'floor':
+      case 'levelup':
+      case 'floorEnd':
+        body = (
+          <>
+            <FloorScreen api={api} onPause={() => setPaused(true)} />
+            {run.phase === 'levelup' && modalReady && <LevelUpModal run={run} api={api} />}
+            {run.phase === 'floorEnd' && modalReady && <FloorEnd run={run} api={api} />}
+          </>
+        );
+        break;
+      case 'chest':
+        body = <ChestScreen run={run} api={api} />;
+        break;
+      case 'shop':
+        body = <ShopScreen run={run} api={api} />;
+        break;
+      case 'campfire':
+        body = <CampfireScreen run={run} api={api} />;
+        break;
+      case 'altar':
+        body = <AltarScreen run={run} api={api} />;
+        break;
+      case 'over':
+        body = <RunOverScreen run={run} api={api} />;
+        break;
+    }
+  }
 
   return (
-    <div class={g.settings.showScore ? "app with-score" : "app"}>
+    <div class={'app' + (api.reduced ? ' reduced' : '') + (api.settings.reducedMotion === 'off' ? ' motion-full' : '')} data-phase={api.onTitle || !run ? 'title' : run.phase}>
+      <Backdrop />
       <UpdateNotice />
-      {g.settings.showScore && <ScoreBar moves={g.game.moves} par={g.meta.par} />}
-      <Board game={g.game} ui={g.ui} dealing={g.dealing} celebrate={celebrating} onTap={g.tap} onDrop={(from, count, to) => {
-          const ok = g.dropMove(from, count, to);
-          if (!ok) haptic('invalid', g.settings.haptics);
-          return ok;
-        }} />
-      {celebrating && (
-        <div class="confetti" aria-hidden="true">
-          {Object.values(g.game.categories).flatMap((c, i) =>
-            [c.name, ...Object.values(g.game.cards).filter((k) => k.kind === 'word' && k.categoryId === c.id).slice(0, 2).map((k) => k.text)].map(
-              (text, j) => (
-                <span key={`${c.id}-${j}`} style={{ '--x': `${(i * 37 + j * 23) % 90}%`, '--d': `${((i + j) % 5) * 90}ms` }}>
-                  {text}
-                </span>
-              ),
-            ),
-          )}
-        </div>
-      )}
-      <Toolbar
-        canUndo={g.canUndo}
-        hinting={g.hinting}
-        onNew={() => setSheet('new')}
-        onUndo={g.undo}
-        onHint={g.hint}
-        onSettings={() => setSheet('settings')}
-      />
-      {g.toast && <Toast id={g.toast.id} text={g.toast.text} onDone={g.dismissToast} />}
-      {sheet === 'settings' && (
-        <SettingsSheet
-          settings={g.settings}
-          onChange={g.setSettings}
-          onStats={() => setSheet('stats')}
-          onIntro={() => setSheet('intro')}
-          onClose={() => setSheet('none')}
-        />
-      )}
-      {sheet === 'stats' && (
-        <StatsSheet stats={g.stats} onReset={g.resetStats} onClose={() => setSheet('settings')} />
-      )}
-      {sheet === 'new' && (
-        <NewMenu
-          dailyLabel={dailyLabel(today)}
-          dailyMoves={g.stats.dailyResults[today] ?? null}
-          onNew={askNew}
-          onDaily={chooseDaily}
-          onClose={() => setSheet('none')}
-        />
-      )}
-      {sheet === 'confirm-new' && <ConfirmNew onNew={startNew} onCancel={() => setSheet('none')} />}
-      {sheet === 'confirm-daily' && <ConfirmLeave onLeave={startDaily} onStay={() => setSheet('none')} />}
-      {(introOpen || sheet === 'intro') && <Intro onClose={closeIntro} />}
+      {body}
+      {paused && run && !api.onTitle && <PauseMenu api={api} onClose={() => setPaused(false)} />}
+      {api.toast && <Toast id={api.toast.id} text={api.toast.text} onDone={api.dismissToast} />}
       <div class="sr-only" role="status" aria-live="polite" aria-atomic="true">
         {announcement}
       </div>
-      {g.won && !celebrating && !winDismissed && (
-        <WinDialog moves={g.game.moves} par={g.meta.par} onNew={startNew} onClose={() => setWinDismissed(true)} />
-      )}
     </div>
   );
 }

@@ -167,3 +167,37 @@ describe('random tapping', () => {
     }
   });
 });
+
+describe('pit and locks', () => {
+  it('a tap on the pit with a decoy selected moves it there', () => {
+    const s = makeState({ decoys: ['sofa'], waste: ['D:sofa'], slots: [{ categoryId: null }, { categoryId: null }] });
+    const picked = handleTap(s, IDLE, { on: 'waste' });
+    expect(picked.ui.selection).toEqual({ from: { pile: 'waste' }, count: 1 });
+    const r = handleTap(s, picked.ui, { on: 'pit' });
+    expect(r.move).toEqual({ type: 'move', from: { pile: 'waste' }, to: { pile: 'pit' }, count: 1 });
+  });
+
+  it('the pit refuses a normal word and shakes', () => {
+    const s = makeState({ waste: ['a:a1'] });
+    const picked = handleTap(s, IDLE, { on: 'waste' });
+    const r = handleTap(s, picked.ui, { on: 'pit' });
+    expect(r.move).toBeNull();
+    expect(r.ui.shake).toEqual({ pile: 'pit' });
+  });
+
+  it('a locked column cannot be picked up and shakes when tapped', () => {
+    const s = makeState({ columns: [{ up: ['a:a1'] }, {}], locks: [{ column: 0, until: 1 }] });
+    const r = handleTap(s, IDLE, { on: 'column', index: 0, cardIndex: 0 });
+    expect(r.move).toBeNull();
+    expect(r.ui.selection).toBeNull();
+    expect(r.ui.shake).toEqual({ pile: 'column', index: 0 });
+  });
+
+  it('a locked column is not a destination either', () => {
+    const s = makeState({ waste: ['a:a1'], columns: [{}, {}], locks: [{ column: 1, until: 1 }] });
+    const picked = handleTap(s, IDLE, { on: 'waste' });
+    const r = handleTap(s, picked.ui, { on: 'column', index: 1, cardIndex: null });
+    expect(r.move).toBeNull();
+    expect(r.ui.shake).toEqual({ pile: 'column', index: 1 });
+  });
+});
